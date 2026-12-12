@@ -14,6 +14,14 @@ go run ./cmd/editor
 
 Press Enter to start. Use WASD to walk, Shift to run, the mouse to look and Escape to pause. For a lighter graphics preset run `go run ./cmd/game -preset=Low`.
 
+## Find the first changed tick
+
+The pumps should start at tick 729. A broken fuse pickup changes the game 200 ticks earlier. [Run the missing fuse demo](examples/pumps) to see how the same recording catches the change.
+
+```sh
+bash examples/pumps/demo.sh
+```
+
 ## Reproduce a playthrough
 
 ```sh
