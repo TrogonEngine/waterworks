@@ -9,7 +9,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/trogonengine/trogon/editor/experiment"
+	"github.com/trogonengine/playtest/experiment"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"

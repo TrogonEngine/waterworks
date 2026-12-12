@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 // The hierarchy filter narrows the listed rows to names containing the

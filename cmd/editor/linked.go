@@ -10,8 +10,8 @@ import (
 	"strings"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/editor/document"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/document"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

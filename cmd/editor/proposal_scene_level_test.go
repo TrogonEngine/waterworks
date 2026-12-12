@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/editor/proposal"
+	"github.com/trogonengine/agents/proposal"
+	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

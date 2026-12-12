@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
+	widgets "github.com/trogonengine/editor/ui"
 )
 
 func TestConflictViewRetry(t *testing.T) {

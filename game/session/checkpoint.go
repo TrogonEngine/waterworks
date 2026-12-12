@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"uuid"
 
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
 )
 
 // Checkpoint captures a session at a completed input tick. Input ticks

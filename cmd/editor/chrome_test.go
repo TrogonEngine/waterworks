@@ -4,9 +4,9 @@ import (
 	"image"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/ui"
 )
 
 func TestChromeCommands(t *testing.T) {

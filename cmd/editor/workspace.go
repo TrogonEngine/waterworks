@@ -9,10 +9,10 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/document"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/editor/document"
 )
 
 // Workspace files contain navigation state only. Scene edits live in

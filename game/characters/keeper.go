@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/plugins/anim"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/core/contracts/assets"
 )
 
 type keeperData struct {

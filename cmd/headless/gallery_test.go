@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )

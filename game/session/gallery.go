@@ -6,7 +6,7 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/core/script"
 )
 
 const galleryGate = "e09abc96-e374-5fba-bb84-cf113c709a6e"

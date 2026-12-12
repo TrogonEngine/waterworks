@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	base "github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
+	base "github.com/trogonengine/render/testscene"
 )
 
 func TestWaterworksExtendsEngineMeshes(t *testing.T) {

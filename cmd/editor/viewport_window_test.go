@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/plugins/render"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/render"
 )
 
 // Observe packets and actual GPU output across a splitter drag, including

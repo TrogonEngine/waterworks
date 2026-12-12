@@ -5,7 +5,7 @@ import (
 	"math"
 	"sync/atomic"
 
-	"github.com/trogonengine/trogon/contracts/audio"
+	"github.com/trogonengine/core/contracts/audio"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 

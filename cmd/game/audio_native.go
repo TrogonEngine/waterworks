@@ -3,7 +3,7 @@
 package main
 
 import (
-	"github.com/trogonengine/trogon/contracts/audio"
+	"github.com/trogonengine/core/contracts/audio"
 	"github.com/trogonengine/trogon/plugins/audio/gogpu"
 )
 

@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 // Run only on an isolated Xvfb display; the capture reads the root window.

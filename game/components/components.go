@@ -14,11 +14,11 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/world"
 )
 
-//go:generate go run github.com/trogonengine/trogon/tools/schemagen -lock ../schema.lock -first 1000000
+//go:generate go run github.com/trogonengine/core/tools/schemagen -lock ../schema.lock -first 1000000
 
 // doorSides names the sides a door may swing toward, as flag bits.
 const doorSides = "front|back"

@@ -3,8 +3,8 @@
 package ui
 
 import (
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )

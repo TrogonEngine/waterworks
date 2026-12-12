@@ -4,8 +4,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )

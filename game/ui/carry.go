@@ -5,7 +5,7 @@ import (
 	"image/color"
 	"image/draw"
 
-	"github.com/trogonengine/trogon/contracts/ui"
+	"github.com/trogonengine/core/contracts/ui"
 )
 
 const (

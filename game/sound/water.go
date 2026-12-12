@@ -5,8 +5,8 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	a "github.com/trogonengine/trogon/contracts/audio"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	a "github.com/trogonengine/core/contracts/audio"
 	"github.com/trogonengine/waterworks/game/session"
 )
 

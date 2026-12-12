@@ -6,9 +6,9 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 // Inactive rooms contribute rows but own no live viewport proxies. The

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 const (

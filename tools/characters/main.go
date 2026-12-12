@@ -13,7 +13,7 @@ import (
 	"path/filepath"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/plugins/assets/bake/glbtest"
+	"github.com/trogonengine/assets/bake/glbtest"
 )
 
 type object = map[string]any

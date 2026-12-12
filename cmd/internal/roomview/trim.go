@@ -5,8 +5,8 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render/testscene"
 )
 
 // The hall's mouldings and tile joints have no behaviour, colliders or

@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/editor/document"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/editor/document"
 )
 
 func TestEditorRoomRoundTrip(t *testing.T) {

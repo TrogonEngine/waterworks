@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 

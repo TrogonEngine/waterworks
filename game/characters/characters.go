@@ -9,9 +9,9 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/plugins/anim"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
 )
 
 //go:generate go run -C ../internal/characterbake .

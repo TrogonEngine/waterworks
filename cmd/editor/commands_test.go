@@ -1,9 +1,9 @@
 package main
 
 import (
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/ui"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/ui"
+	widgets "github.com/trogonengine/editor/ui"
 	"testing"
 )
 

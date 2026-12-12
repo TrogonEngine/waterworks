@@ -51,3 +51,23 @@ F5 and the Play button were measured separately from input to the first running 
 | XWayland | 77.66 ms | 80.54 ms | 17.12 ms | 17.61 ms | 155,741 |
 
 Both scroll samples exceeded the 16.6 ms goal. The test checks that scrolling actually advances and reports timing separately. Average whole-process allocation does not bound peak allocation.
+
+## Module split verification
+
+After the [SDK split](https://github.com/TrogonEngine/trogon/blob/41a2f512ee004ce67111283ad7300fd86cc70edb/docs/modules.md), the previous Waterworks build (`c535a6c`) and the modular build each recorded all eleven scenarios. The game, editor and headless executables of the other build played each recording. All 66 replays matched. Both builds used their own pinned dependencies with `GOWORK=off`.
+
+The modular playtest command produced the same SHA-256 for the fault report as the run above. The game supplies the scenario parser and simulation. The [shared runner](https://github.com/TrogonEngine/playtest) handles file selection, evidence and execution.
+
+| Route | Ticks | Final state hash |
+| --- | ---: | --- |
+| decoys | 2677 | `91679fdcbe6ac48b` |
+| drop | 669 | `b12d74fd2e994336` |
+| fuse | 993 | `1bc408f394ade533` |
+| gallery | 1723 | `c5d7ba936a4a6287` |
+| limits | 1228 | `46326ae10731e431` |
+| maps | 3284 | `fa7f7c38cd2a671f` |
+| patrol | 6605 | `3791280f652504a8` |
+| ramps | 896 | `0289ad4ba5890449` |
+| slice | 729 | `8b5898914496adee` |
+| stairs | 1359 | `14e1f7ada48e6348` |
+| store | 1727 | `6482401fad515770` |

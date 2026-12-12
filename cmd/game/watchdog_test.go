@@ -11,8 +11,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/script"
 )
 
 func TestRunawayScriptRelease(t *testing.T) {

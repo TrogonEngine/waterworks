@@ -5,9 +5,9 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/material"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/editor/material"
 )
 
 // Keep a reversible scale for HDR radiance. Do not fold a light's independent

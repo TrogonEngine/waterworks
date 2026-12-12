@@ -7,26 +7,6 @@ import (
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 
-const (
-	Detected = "detected"
-	Failed   = "failed"
-	Skipped  = "skipped"
-)
-
-// Fault captures the first failure on a disposable route. All step numbers
-// here and in Case are one-based, including the replaced input.
-type Fault struct {
-	Status       string `json:"status"`
-	Hook         string `json:"hook,omitempty"`
-	MutationStep int    `json:"mutation_step,omitempty"`
-	Expected     string `json:"expected,omitempty"`
-	Predicate    string `json:"predicate,omitempty"`
-	Step         int    `json:"step,omitempty"`
-	Tick         uint64 `json:"tick,omitempty"`
-	Hash         string `json:"hash,omitempty"`
-	Detail       string `json:"detail"`
-}
-
 func checkInteraction(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario) *Fault {
 	m := sc.Mutation
 	if m == nil {

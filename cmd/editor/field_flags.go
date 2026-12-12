@@ -3,8 +3,8 @@ package main
 import (
 	"strings"
 
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/inspector"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/editor/inspector"
 )
 
 // Only explicitly set or cleared bits change. Mixed bits can cycle back to

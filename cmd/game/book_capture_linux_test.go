@@ -14,7 +14,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/trogon/plugins/text/shape"
 )
 

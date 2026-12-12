@@ -5,9 +5,9 @@ import (
 	"sync"
 	"testing"
 
-	a "github.com/trogonengine/trogon/contracts/audio"
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	a "github.com/trogonengine/core/contracts/audio"
+	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/waterworks/game/sound"
 	menu "github.com/trogonengine/waterworks/game/ui"

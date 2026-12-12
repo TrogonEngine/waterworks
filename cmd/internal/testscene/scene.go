@@ -3,10 +3,10 @@ package testscene
 import (
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/world"
-	base "github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/world"
+	base "github.com/trogonengine/render/testscene"
 )
 
 // Keep one shape namespace for rooms containing both generic primitives

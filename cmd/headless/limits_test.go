@@ -12,14 +12,14 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/core"
+	assetsplugin "github.com/trogonengine/assets"
+	"github.com/trogonengine/assets/bake"
+	"github.com/trogonengine/assets/bake/glbtest"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
-	assetsplugin "github.com/trogonengine/trogon/plugins/assets"
-	"github.com/trogonengine/trogon/plugins/assets/bake"
-	"github.com/trogonengine/trogon/plugins/assets/bake/glbtest"
-	"github.com/trogonengine/trogon/plugins/render"
 )
 
 // TestDrawMeshPast16BitIndices is the hard-limit case of §15.12 end to

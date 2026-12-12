@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/document"
-	"github.com/trogonengine/trogon/editor/material"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/editor/material"
 )
 
 func materialProject(t *testing.T) string {

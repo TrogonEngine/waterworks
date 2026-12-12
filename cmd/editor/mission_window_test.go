@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 // Exercise ID-buffer selection and dragging in the startup dock using real

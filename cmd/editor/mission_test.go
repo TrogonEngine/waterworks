@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/proposal"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/agents/proposal"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	widgets "github.com/trogonengine/editor/ui"
 )
 
 func TestMissionControl(t *testing.T) {

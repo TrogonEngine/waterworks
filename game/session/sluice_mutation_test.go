@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/physics"
-	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 // MutateSluiceForTest changes the real fixed-step collision inputs between ticks.

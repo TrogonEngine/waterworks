@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	a "github.com/trogonengine/trogon/contracts/audio"
+	a "github.com/trogonengine/core/contracts/audio"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"

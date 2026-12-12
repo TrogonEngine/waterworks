@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	a "github.com/trogonengine/trogon/contracts/audio"
+	a "github.com/trogonengine/core/contracts/audio"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/trogon/plugins/audio/null"
 	"github.com/trogonengine/waterworks/game/autopilot"

@@ -9,10 +9,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

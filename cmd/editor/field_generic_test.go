@@ -8,9 +8,9 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 // refFixture is a test-only component with the two UUID shapes the

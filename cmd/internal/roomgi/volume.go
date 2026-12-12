@@ -6,7 +6,7 @@ import (
 	"encoding/binary"
 	"strings"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/gfx"
 )
 
 //go:generate go run ./gen

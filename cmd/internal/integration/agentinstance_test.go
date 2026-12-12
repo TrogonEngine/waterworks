@@ -11,9 +11,9 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/agent"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/agent"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 func rack(i int) agent.BatchCommand {

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/game/session"
 )
 

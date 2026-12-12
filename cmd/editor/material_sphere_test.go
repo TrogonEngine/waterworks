@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/browser"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/editor/browser"
+	widgets "github.com/trogonengine/editor/ui"
 )
 
 func TestMaterialInspectorSphere(t *testing.T) {

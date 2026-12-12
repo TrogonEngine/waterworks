@@ -3,10 +3,10 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/ui"
+	widgets "github.com/trogonengine/editor/ui"
 )
 
 func TestDockSplitsAndTabs(t *testing.T) {

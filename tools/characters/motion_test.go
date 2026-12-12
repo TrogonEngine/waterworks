@@ -3,15 +3,15 @@ package main
 import (
 	"encoding/binary"
 	"encoding/json"
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/assets/bake"
 	"math"
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/plugins/anim"
-	"github.com/trogonengine/trogon/plugins/assets/bake/glbtest"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/assets/bake/glbtest"
+	"github.com/trogonengine/core/contracts/assets"
 )
 
 func animatedCube(t *testing.T, flat bool) []byte {

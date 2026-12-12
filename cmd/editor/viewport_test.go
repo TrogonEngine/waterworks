@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/ui"
+	"github.com/trogonengine/core/contracts/ui"
 )
 
 func TestViewportInspectorMinimum(t *testing.T) {

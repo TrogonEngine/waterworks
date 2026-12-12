@@ -6,10 +6,10 @@ import (
 	"math"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/plugins/assets/bake/meshopt"
-	base "github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/assets/bake/meshopt"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
+	base "github.com/trogonengine/render/testscene"
 )
 
 // The store's three bottle shapes. They share one envelope, a cylinder of

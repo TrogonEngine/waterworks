@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"uuid"
 
-	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/core/script"
 )
 
 // GalleryStress tracks marker scripts in the same scheduler as the doors

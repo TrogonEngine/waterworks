@@ -10,11 +10,11 @@ import (
 	"testing"
 	"uuid"
 
-	cw "github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/document"
-	store "github.com/trogonengine/trogon/plugins/world"
-	"github.com/trogonengine/trogon/tools/schemagen/schemalock"
+	"github.com/trogonengine/core"
+	cw "github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/core/tools/schemagen/schemalock"
+	store "github.com/trogonengine/core/world"
+	"github.com/trogonengine/editor/document"
 	"github.com/trogonengine/waterworks/game/components"
 )
 
@@ -355,9 +355,9 @@ func mustTypes(t *testing.T) *cw.Types {
 // game builds against (the workspace checkout or the module cache).
 func engineLockPath(t *testing.T) string {
 	t.Helper()
-	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/trogonengine/trogon").Output()
+	out, err := exec.Command("go", "list", "-m", "-f", "{{.Dir}}", "github.com/trogonengine/core").Output()
 	if err != nil {
-		t.Fatalf("locating the trogon module: %v", err)
+		t.Fatalf("locating the core module: %v", err)
 	}
 	return filepath.Join(strings.TrimSpace(string(out)), "schema.lock")
 }

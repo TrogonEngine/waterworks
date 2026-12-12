@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/editor/document"
-	"github.com/trogonengine/trogon/editor/merge"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/editor/merge"
 )
 
 func TestGitConflictView(t *testing.T) {

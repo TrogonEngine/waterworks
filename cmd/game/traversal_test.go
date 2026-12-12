@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	a "github.com/trogonengine/trogon/contracts/audio"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	a "github.com/trogonengine/core/contracts/audio"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"

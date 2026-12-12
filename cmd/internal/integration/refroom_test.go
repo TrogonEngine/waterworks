@@ -39,10 +39,10 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/agent"
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/agent"
+	"github.com/trogonengine/core/contracts/gfx"
 
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/assets/bake"
 )
 
 const roomToken = "room1-builder-token-0123456789"
@@ -102,7 +102,7 @@ func buildRoomBinaries(t *testing.T, dir string) (headless, bridge string) {
 	headless, bridge = filepath.Join(dir, "headless"), filepath.Join(dir, "mcp-bridge")
 	for _, b := range []struct{ out, pkg, tags string }{
 		{headless, "../../headless", "agentapi"},
-		{bridge, "github.com/trogonengine/trogon/cmd/mcp-bridge", ""},
+		{bridge, "github.com/trogonengine/agents/cmd/mcp-bridge", ""},
 	} {
 		args := []string{"build", "-o", b.out}
 		if b.tags != "" {

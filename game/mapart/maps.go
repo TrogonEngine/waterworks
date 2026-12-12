@@ -4,7 +4,7 @@ package mapart
 import (
 	"fmt"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/gfx"
 )
 
 const (

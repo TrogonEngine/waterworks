@@ -4,10 +4,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/editor/browser"
-	"github.com/trogonengine/trogon/editor/merge"
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/assets/bake"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/editor/browser"
+	"github.com/trogonengine/editor/merge"
 )
 
 // The game owns the assertions about its authored models and rooms.

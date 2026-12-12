@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/physics"
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/document"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
-	store "github.com/trogonengine/trogon/plugins/world"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
+	store "github.com/trogonengine/core/world"
+	"github.com/trogonengine/editor/document"
+	widgets "github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

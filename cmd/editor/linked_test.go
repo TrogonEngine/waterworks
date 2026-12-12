@@ -7,8 +7,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 func TestLinkedRoomLifecycle(t *testing.T) {

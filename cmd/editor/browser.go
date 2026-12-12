@@ -11,11 +11,11 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/browser"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/browser"
 )
 
 type assetPage struct {

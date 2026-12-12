@@ -2,7 +2,7 @@ package session
 
 import (
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/physics"
+	"github.com/trogonengine/core/contracts/physics"
 )
 
 // Camera uses an interpolated foot position and look input queued since

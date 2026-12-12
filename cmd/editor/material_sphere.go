@@ -4,8 +4,8 @@ import (
 	"context"
 	"image"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/editor/browser"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/editor/browser"
 )
 
 type sphereRequest struct {

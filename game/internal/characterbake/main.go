@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/assets/bake"
+	"github.com/trogonengine/core/contracts/assets"
 )
 
 // Bake beside the runtime loader so release binaries need no glTF importer.

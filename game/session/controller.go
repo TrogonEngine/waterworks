@@ -3,7 +3,7 @@ package session
 import (
 	"fmt"
 
-	"github.com/trogonengine/trogon/contracts/physics"
+	"github.com/trogonengine/core/contracts/physics"
 )
 
 // SetStepHeight changes the player controller between ticks. The setting

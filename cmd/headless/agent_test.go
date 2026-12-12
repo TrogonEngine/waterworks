@@ -29,8 +29,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/agent"
-	"github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/core/contracts/agent"
+	"github.com/trogonengine/render/testscene"
 )
 
 const hostToken = "host-token-0123456789abcdef"
@@ -48,7 +48,7 @@ func buildHostBinaries(t *testing.T, dir string) (headless, bridge string) {
 	headless, bridge = filepath.Join(dir, "headless"), filepath.Join(dir, "mcp-bridge")
 	for _, b := range []struct{ out, pkg, tags string }{
 		{headless, ".", "agentapi"},
-		{bridge, "github.com/trogonengine/trogon/cmd/mcp-bridge", ""},
+		{bridge, "github.com/trogonengine/agents/cmd/mcp-bridge", ""},
 	} {
 		args := []string{"build", "-o", b.out}
 		if b.tags != "" {

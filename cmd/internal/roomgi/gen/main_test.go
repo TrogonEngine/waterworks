@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/trogon/plugins/assets/bake/gi"
-	"github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/assets/bake/gi"
+	"github.com/trogonengine/render/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi/layout"
 	"github.com/trogonengine/waterworks/game/session"

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
-	"github.com/trogonengine/trogon/plugins/render"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )

@@ -8,10 +8,10 @@ import (
 	"testing/synctest"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/core"
-	registry "github.com/trogonengine/trogon/plugins/assets"
+	registry "github.com/trogonengine/assets"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 

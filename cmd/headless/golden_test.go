@@ -21,10 +21,10 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
-	"github.com/trogonengine/trogon/plugins/render"
 )
 
 // The golden-image test (§6): render the test scene on each backend and

@@ -6,10 +6,10 @@ import (
 	"flag"
 	"io/fs"
 
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/trogon/plugins/diag"
-	"github.com/trogonengine/trogon/plugins/window"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )

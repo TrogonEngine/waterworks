@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/editor/checkout"
-	"github.com/trogonengine/trogon/editor/document"
-	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/editor/checkout"
+	"github.com/trogonengine/editor/document"
+	widgets "github.com/trogonengine/editor/ui"
 )
 
 func TestCheckoutReview(t *testing.T) {

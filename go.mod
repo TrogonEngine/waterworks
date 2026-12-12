@@ -31,5 +31,14 @@ replace github.com/gogpu/audio => github.com/trogonengine/audio v0.1.1-0.2026121
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/trogon v0.0.0-20261212214717-397f5c803608
+	github.com/trogonengine/agents v0.0.0-20261212224443-37f5b3e9d601
+	github.com/trogonengine/animation v0.0.0-20261212224027-b1d705812a35
+	github.com/trogonengine/assets v0.0.0-20261212224027-9776d0908d53
+	github.com/trogonengine/core v0.0.0-20261212223907-65a733c78d64
+	github.com/trogonengine/editor v0.0.0-20261212224330-be0e07ddbdb3
+	github.com/trogonengine/navigation v0.0.0-20261212224027-810325c2009b
+	github.com/trogonengine/physics v0.0.0-20261212224027-b701ad2f861e
+	github.com/trogonengine/playtest v0.0.0-20261212223907-54fdf2164d59
+	github.com/trogonengine/render v0.0.0-20261212224027-e77aa1039cdd
+	github.com/trogonengine/trogon v0.0.0-20261212224629-41a2f512ee00
 )

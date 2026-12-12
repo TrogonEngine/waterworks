@@ -243,7 +243,7 @@ func buildModules(t *testing.T) []string {
 	set := map[string]bool{}
 	for _, target := range crossTargets {
 		for _, p := range listDeps(t, target, false, nil, "./...") {
-			if p.Module != nil && p.Module.Path != modulePath && p.Module.Path != "github.com/trogonengine/trogon" {
+			if p.Module != nil && p.Module.Path != modulePath && !engineModule(p.Module.Path) {
 				set[p.Module.Path] = true
 			}
 		}
@@ -306,4 +306,9 @@ func parseLicences(text string) (map[string]string, error) {
 		out[f[0]] = f[1]
 	}
 	return out, nil
+}
+
+// Only project source is exempt. Audio forks and Audio3D keep their own licence records.
+func engineModule(path string) bool {
+	return slices.Contains([]string{"github.com/trogonengine/core", "github.com/trogonengine/physics", "github.com/trogonengine/navigation", "github.com/trogonengine/animation", "github.com/trogonengine/assets", "github.com/trogonengine/render", "github.com/trogonengine/playtest", "github.com/trogonengine/editor", "github.com/trogonengine/agents", "github.com/trogonengine/trogon"}, path)
 }

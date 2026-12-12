@@ -5,8 +5,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/plugins/anim"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/game/characters"
 	"github.com/trogonengine/waterworks/game/session"
 )

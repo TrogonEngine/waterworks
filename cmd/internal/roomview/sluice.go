@@ -4,9 +4,9 @@ import (
 	"fmt"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/render/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi/layout"
 	"github.com/trogonengine/waterworks/game/session"
 )

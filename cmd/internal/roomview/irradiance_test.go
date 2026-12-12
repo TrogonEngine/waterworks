@@ -7,8 +7,8 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"

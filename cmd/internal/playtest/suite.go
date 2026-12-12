@@ -4,66 +4,34 @@ package playtest
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
-	"os"
 	"path/filepath"
 	"strings"
 
+	runner "github.com/trogonengine/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 
-// Case describes the final attempted step (one-based). Step zero means
-// the scenario could not start. Hash and tick come from this simulation.
-type Case struct {
-	Name         string `json:"name"`
-	ScenarioHash string `json:"scenario_hash,omitempty"` // SHA-256 of the validated input bytes
-	Seed         uint64 `json:"seed"`
-	Tick         uint64 `json:"tick"`
-	Hash         string `json:"hash,omitempty"`
-	Step         int    `json:"step"`
-	Action       string `json:"action,omitempty"`
-	Predicate    string `json:"predicate,omitempty"`
-	Previous     string `json:"previous_actions,omitempty"`
-	Failure      string `json:"failure,omitempty"`
-}
+type Case = runner.Case
+type Fault = runner.Fault
 
-func (c Case) Evidence() string {
-	b, _ := json.Marshal(c)
-	return string(b)
-}
+const (
+	Detected = runner.Detected
+	Failed   = runner.Failed
+	Skipped  = runner.Skipped
+)
 
 func directory(root string) string {
 	return filepath.Join(root, "testdata", "scenarios", "refgame")
 }
 
-func validName(s string) bool {
-	return s != "" && s != "." && s != ".." && !strings.ContainsAny(s, "/\\") && filepath.IsLocal(s)
-}
-
-// Files returns scenario stems in lexical order, excluding links.
+// Files lists the Waterworks scenario corpus.
 func Files(root string) ([]string, error) {
-	entries, err := os.ReadDir(directory(root))
-	if err != nil {
-		return nil, errors.New("cannot open testdata/scenarios/refgame")
-	}
-	var out []string
-	for _, f := range entries {
-		name, ok := strings.CutSuffix(f.Name(), ".json")
-		if ok && f.Type().IsRegular() && validName(name) {
-			out = append(out, name)
-		}
-	}
-	if len(out) == 0 {
-		return nil, errors.New("no scenarios in testdata/scenarios/refgame")
-	}
-	return out, nil
+	return runner.Files(directory(root))
 }
 
 // Run collects individual failures, continuing with a fresh session for
@@ -85,73 +53,22 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 	if level == nil || len(level.Scenes) == 0 {
 		return errors.New("missing level")
 	}
-	if report == nil || len(names) == 0 {
-		return errors.New("missing scenario list or reporter")
-	}
-	for _, name := range names {
-		if !validName(name) {
-			return errors.New("invalid scenario name")
-		}
-	}
-	dir, err := os.OpenRoot(directory(root))
-	if err != nil {
-		return errors.New("cannot open scenario directory")
-	}
-	defer dir.Close()
 	// Keep the editor's inventory cache independent from the worker.
 	snapshot := *level
 	snapshot.Stock = nil
 	snapshot.Cache = nil
-	for _, name := range names {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		c := Case{Name: name}
-		sc, err := readScenario(dir, &c)
-		if err == nil {
-			err = simulate(ctx, &snapshot, sc, &c)
-		}
-		var f *Fault
-		if err != nil {
-			c.Failure = err.Error()
-		}
-		if checkFaults && ctx.Err() == nil {
-			if err != nil {
-				f = &Fault{Status: Skipped, Detail: "baseline failed"}
-			} else {
-				f = checkInteraction(ctx, &snapshot, sc)
-			}
-		}
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-		report(c, f)
+	suite := runner.Suite[autopilot.Scenario]{
+		Parse: autopilot.Parse,
+		Simulate: func(ctx context.Context, sc autopilot.Scenario, c *Case) error {
+			return simulate(ctx, &snapshot, sc, c)
+		},
 	}
-	return ctx.Err()
-}
-
-func readScenario(dir *os.Root, c *Case) (autopilot.Scenario, error) {
-	path := c.Name + ".json"
-	info, err := dir.Lstat(path)
-	if err != nil || !info.Mode().IsRegular() {
-		return autopilot.Scenario{}, errors.New("scenario file unavailable")
+	if checkFaults {
+		suite.CheckFault = func(ctx context.Context, sc autopilot.Scenario) Fault {
+			return *checkInteraction(ctx, &snapshot, sc)
+		}
 	}
-	f, err := dir.Open(path)
-	if err != nil {
-		return autopilot.Scenario{}, errors.New("cannot open scenario")
-	}
-	// Parse enforces the scenario size and step limits.
-	digest := sha256.New()
-	sc, err := autopilot.Parse(io.TeeReader(f, digest))
-	if closeErr := f.Close(); closeErr != nil {
-		return autopilot.Scenario{}, errors.New("cannot close scenario")
-	}
-	if err != nil {
-		// Decode errors may quote untrusted contents of arbitrary size.
-		return autopilot.Scenario{}, errors.New("invalid scenario file")
-	}
-	c.ScenarioHash = fmt.Sprintf("%x", digest.Sum(nil))
-	return sc, nil
+	return suite.Run(ctx, directory(root), names, report)
 }
 
 func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c *Case) (err error) {

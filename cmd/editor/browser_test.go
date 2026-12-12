@@ -11,13 +11,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/browser"
-	"github.com/trogonengine/trogon/editor/document"
-	loader "github.com/trogonengine/trogon/plugins/assets"
+	loader "github.com/trogonengine/assets"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/browser"
+	"github.com/trogonengine/editor/document"
 )
 
 func TestAssetTab(t *testing.T) {

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/ui"
 )
 
 type split uint8

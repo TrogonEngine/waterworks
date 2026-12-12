@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"testing"
 
-	viewui "github.com/trogonengine/trogon/contracts/ui"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	viewui "github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/trogon/plugins/text"
-	"github.com/trogonengine/trogon/plugins/ui"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/settings"

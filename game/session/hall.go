@@ -8,11 +8,11 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/physics"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/core/script"
-	"github.com/trogonengine/trogon/plugins/anim"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/core/script"
 )
 
 // Hall is the resumable state of the entry hall mechanisms. Door is

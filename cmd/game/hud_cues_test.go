@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/core/contracts/platform"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 

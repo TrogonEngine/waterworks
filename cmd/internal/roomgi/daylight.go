@@ -3,7 +3,7 @@ package roomgi
 import (
 	_ "embed"
 
-	"github.com/trogonengine/trogon/contracts/gfx/ibl"
+	"github.com/trogonengine/core/contracts/gfx/ibl"
 )
 
 //go:generate go run github.com/trogonengine/trogon/cmd/assetbake sky -size 64 -out sky_day.ibl testdata/sky_day.hdr

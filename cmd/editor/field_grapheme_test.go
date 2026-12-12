@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 func fieldState(e *editor) fieldEdit { return e.fields.history[e.fields.cursor] }

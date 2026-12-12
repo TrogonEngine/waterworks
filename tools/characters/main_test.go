@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/plugins/anim"
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/animation"
+	"github.com/trogonengine/assets/bake"
+	"github.com/trogonengine/core/contracts/assets"
 )
 
 func TestWaterworksCharacters(t *testing.T) {

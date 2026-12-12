@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/inspector"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/inspector"
 )
 
 // Retain only the final array in the process table. Drafts are private

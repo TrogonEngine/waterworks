@@ -4,7 +4,7 @@ A six-room 3D puzzle game and reference project for [Trogon](https://github.com/
 
 ## Run a playtest and investigate a failure
 
-Waterworks pins its Trogon dependency in `go.mod`. From Waterworks, run `CGO_ENABLED=0 go run ./cmd/editor`. The default workspace keeps the scene and inspector visible while you run local tests. Use **Ctrl+K** to focus the scene goal, **Ctrl+G** to open the full playtest lab, or launch with `-playtests` for that panel. Use **Hierarchy** or `-manual` for the manual editor.
+Waterworks pins the [Trogon modules](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) in `go.mod`. The [standalone editor](https://github.com/TrogonEngine/editor) opens generic scenes. This checkout adds the game-specific view, interactions and playtests. From Waterworks, run `CGO_ENABLED=0 go run ./cmd/editor`. The default workspace keeps the scene and inspector visible while you run local tests. Use **Ctrl+K** to focus the scene goal, **Ctrl+G** to open the full playtest lab, or launch with `-playtests` for that panel. Use **Hierarchy** or `-manual` for the manual editor.
 
 Choose **Codex** or **Claude Code** in the left dock. The CLI indicator checks installation only. Verify sign-in with `codex login status` or `claude auth status`. If necessary, use `codex login` or `claude auth login` in a terminal. Selecting a provider sends nothing. **Propose** requests changes to one selected entity. **Attach result** includes one measured record. **Auto-compare** runs local tests on the first preview and original before review. Use **Changes** to inspect the actual differences. **Apply edit** and **Discard** are separate decisions. For more options, open the lab, where the provider button switches between CLIs.
 
@@ -66,7 +66,7 @@ The slice ends after 729 ticks with hash `8b5898914496adee`. See [all scenarios]
 
 Before upgrading, run `bash tools/compare-engine.sh ../trogon`. It builds both versions of the game, records each scenario twice and replays each recording through the other version of the game, editor and headless host. The command compares ticks and simulation hashes and leaves your workspace unchanged.
 
-To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the GoGPU audio fork replacement in this module as well as the engine.
+To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent if you have no workspace yet. Use `go work use ./editor ./agents ./playtest` to include local copies of those modules when editing them. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the GoGPU audio fork replacement in this module as well as the engine.
 
 On Linux, the game and editor use swapchain VSync without an additional Wayland frame callback by default. Set `GOGPU_WAYLAND_FRAME_CALLBACK=1` to request the callback explicitly. See the [M3 and M4 validation notes](docs/m3-m4-validation.md) for the display tests and current limits.
 

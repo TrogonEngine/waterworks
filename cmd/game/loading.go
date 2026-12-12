@@ -3,8 +3,8 @@ package main
 import (
 	"fmt"
 
-	"github.com/trogonengine/trogon/contracts/assets"
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/core/contracts/gfx"
 )
 
 // startupLoad tracks only this client's mesh requests and built-in pipeline

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
 )
 
 // Time the first F5 in a fresh editor, including extraction, GPU submission

@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
-	"github.com/trogonengine/trogon/plugins/render"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 

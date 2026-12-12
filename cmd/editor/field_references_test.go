@@ -4,9 +4,9 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/platform"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/core/contracts/world"
 )
 
 // Reuse a generated UUID field under a different component ID. It is a

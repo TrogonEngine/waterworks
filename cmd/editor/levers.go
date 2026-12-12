@@ -7,9 +7,9 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/trogon/contracts/gfx"
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/core/script"
 	"github.com/trogonengine/trogon/plugins/diag"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )

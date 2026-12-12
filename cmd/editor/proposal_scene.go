@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"uuid"
 
-	"github.com/trogonengine/trogon/contracts/world"
-	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/editor/document"
-	"github.com/trogonengine/trogon/editor/inspector"
-	"github.com/trogonengine/trogon/editor/proposal"
+	"github.com/trogonengine/agents/proposal"
+	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/editor/inspector"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

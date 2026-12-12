@@ -7,10 +7,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/trogonengine/trogon/contracts/agent"
-	"github.com/trogonengine/trogon/contracts/assets"
+	"github.com/trogonengine/core/contracts/agent"
+	"github.com/trogonengine/core/contracts/assets"
 
-	"github.com/trogonengine/trogon/plugins/assets/bake"
+	"github.com/trogonengine/assets/bake"
 )
 
 // TestRoom1Assets checks the room's batch against the project's asset
