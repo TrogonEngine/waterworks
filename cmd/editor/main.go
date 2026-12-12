@@ -34,6 +34,7 @@ import (
 	"github.com/trogonengine/trogon/plugins/window"
 	store "github.com/trogonengine/trogon/plugins/world"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 	gamecomponents "github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/rooms"
@@ -96,16 +97,8 @@ func (e *editor) needsDraw() bool {
 }
 
 func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
-	// On virtual KWin with NVIDIA Vulkan, gogpu v0.56 can leave its
-	// Wayland frame gate pending after the first image. Keep swapchain
-	// vsync, but let an edit request the next image immediately. Respect
-	// explicit choices and leave other processes (including cmd/game) alone.
-	if runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "" {
-		if _, set := os.LookupEnv("GOGPU_WAYLAND_FRAME_CALLBACK"); !set {
-			if err := os.Setenv("GOGPU_WAYLAND_FRAME_CALLBACK", "0"); err != nil {
-				return nil, err
-			}
-		}
+	if err := windowcfg.Prepare(); err != nil {
+		return nil, err
 	}
 	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "Trogon   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
 	src := assets.NewMemSource()

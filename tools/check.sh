@@ -35,14 +35,19 @@ bad() { echo "FAILED: $*"; fail=1; }
 # The analyzer is a nested module. Resolve the same revision as the engine
 # even when the developer has an unrelated checkout next to Waterworks.
 build_checks() {
-	local version module=github.com/trogonengine/trogon
+	local version dir module=github.com/trogonengine/trogon
 	if [ -n "${TROGON_ROOT:-}" ]; then
 		(cd "$TROGON_ROOT/tools/lint" && GOWORK=off go build -o "$tmp/" ./cmd/god3lint ./cmd/depcheck)
 		return
 	fi
 	version=$(GOWORK=off go list -m -f '{{.Version}}' "$module") || return 1
 	[ -n "$version" ] || return 1
-	GOWORK=off GOBIN="$tmp" go install "$module/tools/lint/cmd/god3lint@$version" "$module/tools/lint/cmd/depcheck@$version"
+	# Resolve the nested module explicitly. Asking go install for a package
+	# can select the parent before proxies have indexed the tools module.
+	GOWORK=off go mod download "$module/tools/lint@$version" || return 1
+	dir=$(GOWORK=off go list -m -f '{{.Dir}}' "$module/tools/lint@$version") || return 1
+	[ -n "$dir" ] || return 1
+	(cd "$dir" && GOWORK=off go build -mod=readonly -o "$tmp/" ./cmd/god3lint ./cmd/depcheck)
 }
 
 step gofmt
@@ -129,6 +134,12 @@ for host in game editor; do
 	CGO_ENABLED=0 go run -tags dev ./cmd/"$host" -replay="$recording" || bad "$host replay"
 done
 "$tmp/headless" -replay="$recording" || bad "headless replay"
+
+step playtest-faults
+CGO_ENABLED=0 go run ./cmd/playtest --check-faults >"$tmp/faults.jsonl" || {
+	cat "$tmp/faults.jsonl"
+	bad "playtest faults"
+}
 
 step test
 CGO_ENABLED=0 go test -count=1 "${short[@]}" ./... || bad test

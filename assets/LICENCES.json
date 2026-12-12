@@ -1,0 +1,50 @@
+{
+  "original": [
+    "characters/keeper/keeper.glb",
+    "characters/keeper/keeper.glb.meta",
+    "characters/tender/tender.glb",
+    "characters/tender/tender.glb.meta",
+    "loc/en.json",
+    "loc/pt-BR.json",
+    "rooms/room1/block.gltf",
+    "rooms/room1/block.gltf.meta",
+    "rooms/room1/crate.material",
+    "rooms/room1/crate.material.meta",
+    "rooms/room1/enamel-green.material",
+    "rooms/room1/enamel-green.material.meta",
+    "rooms/room1/floor.material",
+    "rooms/room1/floor.material.meta",
+    "rooms/room1/wall.material",
+    "rooms/room1/wall.material.meta"
+  ],
+  "third_party": [
+    {
+      "path": "github.com/trogonengine/trogon/assets/fonts/Inter-Regular.ttf",
+      "source": "https://github.com/rsms/inter",
+      "author": "The Inter Project Authors",
+      "licence": "OFL-1.1",
+      "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+    },
+    {
+      "path": "github.com/trogonengine/trogon/assets/fonts/Inter-Bold.ttf",
+      "source": "https://github.com/rsms/inter",
+      "author": "The Inter Project Authors",
+      "licence": "OFL-1.1",
+      "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
+    },
+    {
+      "path": "github.com/trogonengine/trogon/assets/fonts/NotoSansArabic.ttf",
+      "source": "https://github.com/notofonts/arabic",
+      "author": "The Noto Project Authors",
+      "licence": "OFL-1.1",
+      "sha256": "3fae4d7239d1faa55b234bda8091019a5251ff79df40d5e29367d84bed2a8138"
+    },
+    {
+      "path": "github.com/trogonengine/trogon/assets/fonts/NotoSansHebrew.ttf",
+      "source": "https://github.com/notofonts/hebrew",
+      "author": "The Noto Project Authors",
+      "licence": "OFL-1.1",
+      "sha256": "9d81d81ad592644487b03843da73a87b99cd28a2c4da4a096e1db8fbd14fda61"
+    }
+  ]
+}

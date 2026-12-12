@@ -4,7 +4,7 @@ A six-room 3D puzzle game and reference project for [Trogon](https://github.com/
 
 ## Run a playtest and investigate a failure
 
-This local editor build needs the matching Trogon checkout in the same Go workspace. From the parent directory, run `go work init ./trogon ./waterworks` only if you have no workspace yet. From Waterworks, run `CGO_ENABLED=0 go run ./cmd/editor`. The default workspace keeps the scene and inspector visible while you run local tests. Use **Ctrl+K** to focus the scene goal, **Ctrl+G** to open the full playtest lab, or launch with `-playtests` for that panel. Use **Hierarchy** or `-manual` for the manual editor.
+Waterworks pins its Trogon dependency in `go.mod`. From Waterworks, run `CGO_ENABLED=0 go run ./cmd/editor`. The default workspace keeps the scene and inspector visible while you run local tests. Use **Ctrl+K** to focus the scene goal, **Ctrl+G** to open the full playtest lab, or launch with `-playtests` for that panel. Use **Hierarchy** or `-manual` for the manual editor.
 
 Choose **Codex** or **Claude Code** in the left dock. The CLI indicator checks installation only. Verify sign-in with `codex login status` or `claude auth status`. If necessary, use `codex login` or `claude auth login` in a terminal. Selecting a provider sends nothing. **Propose** requests changes to one selected entity. **Attach result** includes one measured record. **Auto-compare** runs local tests on the first preview and original before review. Use **Changes** to inspect the actual differences. **Apply edit** and **Discard** are separate decisions. For more options, open the lab, where the provider button switches between CLIs.
 
@@ -25,6 +25,8 @@ Open the default level and select **Hierarchy**. Use **Ctrl+Tab** to reach `slui
 Choose **Compare heights**. With the current layout the original passes at 29–38 cm and the preview at 29–48 cm. Escape leaves the level untouched. Run the same comparison in an automated test with `CGO_ENABLED=0 go test ./cmd/editor -run TestLabSweepAndCompareUnsavedProposal -v`.
 
 For scripts, run [the playtest CLI](cmd/playtest) or [the traversal check](cmd/traversal) from this directory. The CLI uses compiled levels. Rebuild after saving edits.
+
+Run `CGO_ENABLED=0 go run ./cmd/playtest --check-faults` to replay the eleven routes and check whether skipping a required interaction breaks each applicable route. Seven routes support this fault. For the other four, the report explains the skip. Run `CGO_ENABLED=0 go test -count=1 ./game/session -run TestEveryScenarioMutationFails -v` to exercise the full set of scenario mutations.
 
 ## Play and edit
 
@@ -66,4 +68,6 @@ Before upgrading, run `bash tools/compare-engine.sh ../trogon`. It builds both v
 
 To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the GoGPU audio fork replacement in this module as well as the engine.
 
-This project is under development. No project-wide license has been selected. See the [dependency inventory](tools/lint/licences.txt) for third-party modules.
+On Linux, the game and editor use swapchain VSync without an additional Wayland frame callback by default. Set `GOGPU_WAYLAND_FRAME_CALLBACK=1` to request the callback explicitly. See the [M3 and M4 validation notes](docs/m3-m4-validation.md) for the display tests and current limits.
+
+This project is under development. No project-wide license has been selected. See the [dependency inventory](tools/lint/licences.txt) for third-party modules and the [asset inventory](assets/LICENCES.json) for the original game files and third-party fonts.

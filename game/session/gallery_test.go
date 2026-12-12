@@ -52,6 +52,7 @@ func TestGalleryChase(t *testing.T) {
 		t.Fatal(changes)
 	}
 }
+
 // A checkpoint taken while a board is part-way through its chase
 // resumes it: restoring and replaying the same input reproduces every
 // later tick's hash and every board's column, dial and wait counter.

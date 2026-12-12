@@ -1,3 +1,7 @@
 *.tmp.*
 
 .engine/
+
+# Local Go binaries
+/gen
+/headless

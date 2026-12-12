@@ -28,6 +28,7 @@ import (
 	worldplugin "github.com/trogonengine/trogon/plugins/world"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -224,6 +225,9 @@ func selectPlatform(name string, log *slog.Logger) error {
 		}
 	default:
 		return fmt.Errorf("unknown platform %q", name)
+	}
+	if err := windowcfg.Prepare(); err != nil {
+		return err
 	}
 	log.Info("game window", "platform", name)
 	return nil
