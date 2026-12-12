@@ -16,6 +16,18 @@ type StoreState struct {
 	ToStore  bool
 	Carry    uuid.UUID
 	Analysed bool
+	// Spent has bit i set once the analyser has rejected decoy i+1 of
+	// Carriable(). A rejected bottle stays with the analyser.
+	Spent uint8
+}
+
+// Carriable is the sample from the tender's code (aisle 7, shelf 3, bottle
+// 47) followed by its five decoys, as [aisle][shelf][bottle] indices:
+// both neighbours six places along the same shelf, the same place one
+// aisle west and in aisle 2, and the same height on the rack's east face.
+// No two reach areas overlap.
+func Carriable() [6][3]int {
+	return [6][3]int{{6, 2, 46}, {6, 2, 40}, {6, 2, 52}, {5, 2, 46}, {1, 2, 46}, {6, 7, 46}}
 }
 
 func (b Block) Seal() int {
@@ -36,21 +48,73 @@ func (s *Session) SealPosition(i int) mgl32.Vec3 {
 // Inventory is the immutable layout compiled before the session opens.
 func (s *Session) Inventory() *rooms.Stock { return s.inventory }
 func AnalyserPosition() mgl32.Vec3         { return mgl32.Vec3{6, -3.25, -32.57} }
-func (s *Session) SampleID() uuid.UUID {
+func (s *Session) SampleID() uuid.UUID     { return s.CarriableID(0) }
+
+// CarriableID is the ID of Carriable()[i], or zero before the store loads.
+func (s *Session) CarriableID(i int) uuid.UUID {
 	if s.inventory == nil {
 		return uuid.UUID{}
 	}
-	return s.inventory.Bottles[6][2][46].ID
+	a := Carriable()[i]
+	return s.inventory.Bottles[a[0]][a[1]][a[2]].ID
+}
+
+// Carried is the index in Carriable() of the bottle in the Keeper's hand, or -1.
+func (s *Session) Carried() int {
+	h := &s.hall.Store
+	for i := range len(Carriable()) {
+		if h.Carry != (uuid.UUID{}) && h.Carry == s.CarriableID(i) {
+			return i
+		}
+	}
+	return -1
+}
+
+// Shelved reports whether Carriable()[i] stands in its place on the shelf.
+func (s *Session) Shelved(i int) bool {
+	h := &s.hall.Store
+	if s.inventory == nil || h.Carry == s.CarriableID(i) {
+		return false
+	}
+	if i == 0 {
+		return !h.Analysed
+	}
+	return h.Spent&(1<<(i-1)) == 0
+}
+
+// Reachable is the index of the shelved carriable bottle the Keeper can
+// take from where it stands with empty hands, or -1.
+func (s *Session) Reachable() int {
+	if s.inventory == nil || s.hall.Store.Carry != (uuid.UUID{}) || s.hall.Store.Analysed {
+		return -1
+	}
+	return s.reachable(s.Position())
+}
+func (s *Session) reachable(p mgl32.Vec3) int {
+	for i := range len(Carriable()) {
+		if s.Shelved(i) && s.nearBottle(p, i) {
+			return i
+		}
+	}
+	return -1
 }
 func (s *Session) NearSample() bool {
 	if s.inventory == nil {
 		return false
 	}
-	return s.nearSample(s.Position())
+	return s.nearBottle(s.Position(), 0)
 }
-func (s *Session) nearSample(p mgl32.Vec3) bool {
-	v := s.inventory.Bottles[6][2][46].Position
-	return p[0] < v[0] && p[0] > v[0]-1.25 && absZ(p[2]-v[2]) < .45
+
+// nearBottle: standing in the aisle in front of the bottle's shelf face,
+// within 1.25 m of it across the aisle and 0.45 m along it.
+func (s *Session) nearBottle(p mgl32.Vec3, i int) bool {
+	a := Carriable()[i]
+	v := s.inventory.Bottles[a[0]][a[1]][a[2]].Position
+	across := v[0] - p[0]
+	if a[1] >= 5 {
+		across = -across
+	}
+	return across > 0 && across < 1.25 && absZ(p[2]-v[2]) < .45
 }
 func absZ(x float32) float32 {
 	if x < 0 {
@@ -97,9 +161,16 @@ func (s *Session) storeTick(p mgl32.Vec3) {
 	}
 	switch s.storeTarget(p) {
 	case Sample:
-		h.Carry = s.SampleID()
+		h.Carry = s.CarriableID(s.reachable(p))
+	case Shelf:
+		h.Carry = uuid.UUID{}
 	case Analyser:
-		h.Analysed = true
+		// The analyser keeps whatever it is given and accepts only the sample.
+		if i := s.Carried(); i == 0 {
+			h.Analysed = true
+		} else {
+			h.Spent |= 1 << (i - 1)
+		}
 		h.Carry = uuid.UUID{}
 	}
 }
@@ -111,11 +182,19 @@ func (s *Session) storeTarget(p mgl32.Vec3) Target {
 	if s.inventory == nil || h.Analysed {
 		return NoTarget
 	}
-	if h.Carry == (uuid.UUID{}) && s.nearSample(p) {
-		return Sample
+	if h.Carry == (uuid.UUID{}) {
+		if s.reachable(p) >= 0 {
+			return Sample
+		}
+		return NoTarget
 	}
-	if h.Carry == s.SampleID() && p.Add(mgl32.Vec3{0, 1.25, 0}).Sub(AnalyserPosition()).Len() < 1.5 {
+	i := s.Carried()
+	if i >= 0 && p.Add(mgl32.Vec3{0, 1.25, 0}).Sub(AnalyserPosition()).Len() < 1.5 {
 		return Analyser
+	}
+	// A bottle goes back only to its own place.
+	if i >= 0 && s.nearBottle(p, i) {
+		return Shelf
 	}
 	return NoTarget
 }

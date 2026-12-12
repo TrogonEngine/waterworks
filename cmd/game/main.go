@@ -91,7 +91,8 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if backup != "" {
 		log.Warn("moved corrupt settings", "backup", backup)
 	}
-	cat, err := text.Load(loc.Files, prefs.Language, dev.pseudo(), log)
+	files, language := dev.catalogue(loc.Files, prefs.Language)
+	cat, err := text.Load(files, language, dev.pseudo(), log)
 	if err != nil {
 		return err
 	}
@@ -139,7 +140,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	}
 	client := &client{
 		audioMode: *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dir: paths.Settings, dev: &dev, panel: &ui.Host{}, hud: &ui.Prompt{},
+		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)

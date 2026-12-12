@@ -10,6 +10,7 @@ import (
 	"testing"
 	"uuid"
 
+	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/trogon/contracts/agent"
 	"github.com/trogonengine/trogon/contracts/world"
 	"github.com/trogonengine/trogon/core"
@@ -62,6 +63,72 @@ func TestAgentInstance(t *testing.T) {
 				}
 			}
 		})
+
+		// The tender's code names aisle 7, shelf 3, bottle 47. Its screen
+		// box in viewport.describe holds the bottle, and its entity leads
+		// through world.parent to rack 7's instance root.
+		var bottle uuid.UUID
+		var centre mgl32.Vec3
+		inStore(t, app, w, func(s world.Store) {
+			name := func(e world.Entity) string {
+				n, _ := s.Get(e, world.NameComponentID).(*world.Name)
+				if n == nil {
+					return ""
+				}
+				return n.Text.String()
+			}
+			parent := func(e world.Entity) (world.Entity, bool) {
+				p, _ := s.Get(e, world.ParentComponentID).(*world.Parent)
+				if p == nil {
+					return e, false
+				}
+				return s.Lookup(p.Entity)
+			}
+			s.Each([]core.ComponentID{world.NameComponentID}, func(e world.Entity) bool {
+				if name(e) != "bottle 47" {
+					return true
+				}
+				shelf, ok := parent(e)
+				if !ok || name(shelf) != "shelf 03" {
+					return true
+				}
+				for r, ok := parent(shelf); ok; r, ok = parent(r) {
+					if s.ID(r) == id(106) {
+						g, _ := world.WorldTransform(s, e)
+						bottle, centre = s.ID(e), g.Position
+						return false
+					}
+				}
+				return true
+			})
+		})
+		if bottle == (uuid.UUID{}) {
+			t.Fatal("no bottle 47 on shelf 3 under rack 7")
+		}
+		// From the aisle, 2.3 m along it. The bottle prefab carries no mesh
+		// or scale, so describe bounds it as a 1 m cube about its origin.
+		eye := centre.Add(mgl32.Vec3{-1.1, .5, 2})
+		cam := agent.Camera{Eye: eye, Target: centre, FovY: .98, Near: .1}
+		var d agent.DescribeResult
+		c.ok(agent.MethodViewportDescribe, agent.ViewportParams{World: w, Camera: &cam, Width: 1280, Height: 720}, &d)
+		var box *agent.ScreenBox
+		for i := range d.Visible {
+			if d.Visible[i].Entity == bottle {
+				box = &d.Visible[i]
+			}
+		}
+		if box == nil {
+			t.Fatalf("viewport.describe does not list the sample among %d boxes", len(d.Visible))
+		}
+		// The camera aims at the bottle, so the box holds the screen centre;
+		// at 2.3 m a 1 m cube spans under two thirds of the view.
+		if b := box.Box; b.X > 640 || b.X+b.W <= 640 || b.Y > 360 || b.Y+b.H <= 360 || b.W > 850 || b.H > 480 {
+			t.Fatalf("sample box %+v", b)
+		}
+		if dist := eye.Sub(centre).Len(); box.Depth < dist-.01 || box.Depth > dist+.01 {
+			t.Fatalf("sample depth %.3f m, want %.3f", box.Depth, dist)
+		}
+		t.Logf("sample %v: box %+v, depth %.2f m, occlusion %s", bottle, box.Box, box.Depth, box.Occlusion)
 	})
 }
 func TestAgentInstanceQuota(t *testing.T) {

@@ -1,0 +1,157 @@
+{
+  "lock_version": 1,
+  "first_id": 1000000,
+  "components": [
+    {
+      "id": 1000000,
+      "name": "game.patrol_route",
+      "package": "github.com/trogonengine/waterworks/game/components",
+      "go_type": "PatrolRoute",
+      "version": 1,
+      "fingerprint": "cdbdbd4f4e5d871e",
+      "fields": [
+        {
+          "id": 1,
+          "name": "stops",
+          "kind": "array",
+          "class": "authored",
+          "element": "vec3",
+          "max_items": 32
+        },
+        {
+          "id": 2,
+          "name": "wait",
+          "kind": "float32",
+          "class": "authored"
+        },
+        {
+          "id": 3,
+          "name": "loop",
+          "kind": "bool",
+          "class": "authored"
+        },
+        {
+          "id": 4,
+          "name": "next",
+          "kind": "uint",
+          "class": "runtime"
+        }
+      ]
+    },
+    {
+      "id": 1000001,
+      "name": "game.door",
+      "package": "github.com/trogonengine/waterworks/game/components",
+      "go_type": "Door",
+      "version": 1,
+      "fingerprint": "c1989c22d48903e9",
+      "fields": [
+        {
+          "id": 1,
+          "name": "state",
+          "kind": "uint",
+          "class": "authored",
+          "enum": "closed|opening|open|closing"
+        },
+        {
+          "id": 2,
+          "name": "swing",
+          "kind": "uint",
+          "class": "authored",
+          "flags": "front|back"
+        },
+        {
+          "id": 3,
+          "name": "switch",
+          "kind": "uuid",
+          "class": "authored",
+          "reference": "entity"
+        },
+        {
+          "id": 4,
+          "name": "mesh",
+          "kind": "uuid",
+          "class": "authored",
+          "reference": "asset:mesh"
+        }
+      ]
+    },
+    {
+      "id": 1000002,
+      "name": "game.pump",
+      "package": "github.com/trogonengine/waterworks/game/components",
+      "go_type": "Pump",
+      "version": 1,
+      "fingerprint": "6c8be47925edd927",
+      "fields": [
+        {
+          "id": 1,
+          "name": "materials",
+          "kind": "array",
+          "class": "authored",
+          "element": "uuid",
+          "max_items": 8,
+          "reference": "asset:material"
+        },
+        {
+          "id": 2,
+          "name": "lamp",
+          "kind": "vec3",
+          "class": "authored",
+          "colour": true
+        },
+        {
+          "id": 3,
+          "name": "rate",
+          "kind": "float64",
+          "class": "authored"
+        }
+      ]
+    },
+    {
+      "id": 1000003,
+      "name": "game.bay_list",
+      "package": "github.com/trogonengine/waterworks/game/components",
+      "go_type": "BayList",
+      "version": 1,
+      "fingerprint": "5ddfe0655f53b542",
+      "fields": [
+        {
+          "id": 1,
+          "name": "bays",
+          "kind": "array",
+          "class": "authored",
+          "element": "uuid",
+          "max_items": 16,
+          "reference": "entity"
+        },
+        {
+          "id": 2,
+          "name": "labels",
+          "kind": "array",
+          "class": "authored",
+          "element": "text",
+          "max_items": 16
+        },
+        {
+          "id": 3,
+          "name": "tints",
+          "kind": "array",
+          "class": "authored",
+          "element": "vec4",
+          "max_items": 16,
+          "colour": true
+        },
+        {
+          "id": 4,
+          "name": "doors",
+          "kind": "array",
+          "class": "authored",
+          "element": "uint",
+          "max_items": 16,
+          "enum": "closed|opening|open|closing"
+        }
+      ]
+    }
+  ]
+}

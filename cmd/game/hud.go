@@ -32,7 +32,8 @@ func (c *client) prepareHUD() {
 	h := s.Hall()
 	target := s.Target()
 	feet := s.Position()
-	hasSample := h.Store.Carry == s.SampleID() && s.Inventory() != nil
+	// Any carried bottle may be the sample as far as the player knows.
+	hasSample := s.Carried() >= 0
 	objective, prompt, caption := "hud.breaker", "", ""
 	switch {
 	case s.LoadingIndicator():
@@ -69,6 +70,8 @@ func (c *client) prepareHUD() {
 		prompt = "hud.takeSample"
 	case target == session.Analyser:
 		prompt = "hud.analyse"
+	case target == session.Shelf:
+		prompt = "hud.returnSample"
 	case s.Board() >= 0:
 		prompt = "hud.dial"
 	case target == session.Socket:

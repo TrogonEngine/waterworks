@@ -52,6 +52,75 @@ func TestGalleryChase(t *testing.T) {
 		t.Fatal(changes)
 	}
 }
+// A checkpoint taken while a board is part-way through its chase
+// resumes it: restoring and replaying the same input reproduces every
+// later tick's hash and every board's column, dial and wait counter.
+func TestGalleryCheckpointMidChase(t *testing.T) {
+	f, err := os.Open("../../testdata/scenarios/refgame/gallery.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	sc, err := autopilot.Parse(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := start(t, settings.Defaults("en"))
+	type tick struct {
+		frame session.Frame
+		hash  uint64
+		g     session.Gallery
+	}
+	var cp *session.Checkpoint
+	var after []tick
+	var at session.Gallery
+	pilot := autopilot.Pilot{Session: s, Step: func(f session.Frame) error {
+		if err := s.Step(f); err != nil {
+			return err
+		}
+		g := s.Hall().Gallery
+		if cp == nil {
+			// Wait for a board half-way through its chase, between columns.
+			mid := false
+			for i, n := range g.Columns {
+				mid = mid || n == 4 && g.Wait[i] == 10
+			}
+			if mid {
+				c, err := s.Checkpoint()
+				if err != nil {
+					return err
+				}
+				cp, at = &c, g
+			}
+			return nil
+		}
+		after = append(after, tick{f, s.Hash(), g})
+		return nil
+	}}
+	if err := pilot.Run(sc, false); err != nil {
+		t.Fatal(err)
+	}
+	end := s.Hall().Gallery
+	if cp == nil || end.Columns == at.Columns {
+		t.Fatalf("no chase continued after a mid-chase checkpoint (%d ticks after it)", len(after))
+	}
+	if err := s.Restore(*cp); err != nil {
+		t.Fatal(err)
+	}
+	if g := s.Hall().Gallery; g != at {
+		t.Fatalf("restored %+v, saved %+v", g, at)
+	}
+	for _, want := range after {
+		if err := s.Step(want.frame); err != nil {
+			t.Fatal(err)
+		}
+		if h, g := s.Hash(), s.Hall().Gallery; h != want.hash || g != want.g {
+			t.Fatalf("tick %d after restore: %x %+v, want %x %+v", want.frame.Tick, h, g, want.hash, want.g)
+		}
+	}
+	t.Logf("checkpoint at columns %v, waits %v; %d ticks replayed to %v", at.Columns, at.Wait, len(after), end.Columns)
+}
+
 func TestGalleryScriptStress(t *testing.T) {
 	t.Run("refgame.stress.scripts", func(t *testing.T) {
 		var marker [5000]bool

@@ -194,7 +194,7 @@ func (e *editor) switchHierarchy(next string, rows []entry) {
 	}
 }
 
-func (e *editor) rowCount() int {
+func (e *editor) allRows() int {
 	n := len(e.rows)
 	for i := range e.hierarchy {
 		g := &e.hierarchy[i]
@@ -204,7 +204,10 @@ func (e *editor) rowCount() int {
 	}
 	return n
 }
-func (e *editor) primaryRow() int {
+func (e *editor) allPrimary() int {
+	if len(e.rows) == 0 {
+		return -1
+	}
 	n := e.selected
 	for i := range e.hierarchy {
 		g := &e.hierarchy[i]
@@ -217,7 +220,10 @@ func (e *editor) primaryRow() int {
 	}
 	return n
 }
-func (e *editor) rowAt(index int) (string, int, entry) {
+func (e *editor) allRowAt(index int) (string, int, entry) {
+	if index < 0 || index >= e.allRows() {
+		return "", -1, entry{}
+	}
 	for i := range e.hierarchy {
 		g := &e.hierarchy[i]
 		rows := g.rows
@@ -235,6 +241,9 @@ func (e *editor) rowAt(index int) (string, int, entry) {
 }
 func (e *editor) selectHierarchy(index int, ctrl, shift bool) error {
 	file, j, row := e.rowAt(index)
+	if j < 0 {
+		return fmt.Errorf("no entity at hierarchy row %d", index)
+	}
 	if file != e.file {
 		if e.play != nil || e.drag != nil {
 			return fmt.Errorf("finish Play or dragging before switching rooms")
@@ -269,20 +278,24 @@ type hierarchyDrag struct {
 
 func (e *editor) dragHierarchy(kind core.InputKind, x, y float32) {
 	drag := e.rowDrag
+	if drag == nil || len(e.rows) == 0 {
+		e.rowDrag = nil
+		return
+	}
 	if kind == core.InputRelease {
 		e.rowDrag = nil
 	}
 	if kind != core.InputPointer && kind != core.InputRelease {
 		return
 	}
-	if y-drag.start < 5 && drag.start-y < 5 {
+	if e.filter != "" || y-drag.start < 5 && drag.start-y < 5 {
 		return
 	}
 	left, _, bottom := e.dock.Sizes(e.width, e.height)
-	if x < 0 || x >= float32(left) || y < ui.EditorFirst || y >= float32(e.height-bottom) {
+	if x < 0 || x >= float32(left) || y < ui.HierarchyFirst || y >= float32(e.height-bottom) {
 		return
 	}
-	i := e.first() + int(y-ui.EditorFirst)/ui.EditorRow
+	i := e.first() + int(y-ui.HierarchyFirst)/ui.EditorRow
 	if i >= e.rowCount() {
 		return
 	}

@@ -133,9 +133,15 @@ func TestSluiceFallthroughMissingTread(t *testing.T) {
 }
 
 func TestSluiceFallthrough(t *testing.T) {
+	// The race detector looks for data races, which every seed exercises
+	// alike. 1000 seeds under it took 452 s with lavapipe loading the CPU,
+	// most of the package's 10-minute default timeout; 100 take a tenth.
 	seeds := 1000
-	if testing.Short() {
+	switch {
+	case testing.Short():
 		seeds = 12
+	case raceDetector:
+		seeds = 100
 	}
 	const workers = 4
 	t.Run("refgame.r2.fallthrough", func(t *testing.T) {

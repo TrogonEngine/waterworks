@@ -21,6 +21,10 @@ type pixelPick struct {
 }
 
 func (e *editor) queuePick(x, y float32, ctrl, shift bool) {
+	if len(e.rows) == 0 && e.play == nil {
+		e.pendingPick = nil
+		return
+	}
 	r := e.dock.Viewport(e.width, e.height)
 	if r.Empty() {
 		return

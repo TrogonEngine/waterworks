@@ -124,7 +124,12 @@ func TestHUDSampleRoute(t *testing.T) {
 		case "sample":
 			check("hud.store", "hud.takeSample", 0)
 		case "bottle":
-			check("hud.deliver", "", menu.SampleIcon)
+			// Still at the shelf, the bottle can go back to its place.
+			prompt := ""
+			if g.sim.NearSample() {
+				prompt = "hud.returnSample"
+			}
+			check("hud.deliver", prompt, menu.SampleIcon)
 		}
 	}
 	if len(route) == 0 || !g.sim.Hall().Store.Analysed {

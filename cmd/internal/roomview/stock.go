@@ -2,6 +2,7 @@ package roomview
 
 import (
 	"github.com/go-gl/mathgl/mgl32"
+
 	"github.com/trogonengine/trogon/contracts/gfx"
 	"github.com/trogonengine/trogon/contracts/world"
 	"github.com/trogonengine/trogon/core"
@@ -18,6 +19,13 @@ type stockView struct {
 	carried         world.Entity
 	count           int
 	racks           [12][]world.Entity
+	// Labels for each rack, built once from the layout (signs.go), and
+	// with brackets around each carriable bottle for while it can be taken.
+	layout  *rooms.Stock
+	signs   [12][]gfx.Instance
+	signAt  [12]int // each rack's instance in the last packet
+	focused [6][]gfx.Instance
+	reach   int // 1 + the index in session.Carriable() within reach, or 0
 }
 
 func (c *View) Streaming(sim *session.Session) bool {
@@ -96,8 +104,17 @@ func (v *stockView) step(st world.Store, layout *rooms.Stock, x float32) error {
 		return nil
 	}
 	i := v.count
+	if v.layout != layout {
+		v.layout, v.signs = layout, [12][]gfx.Instance{}
+		for n, a := range session.Carriable() {
+			v.focused[n] = append(rackSigns(layout, a[0]), focusBrackets(layout, a)...)
+		}
+	}
+	if v.signs[i] == nil {
+		v.signs[i] = rackSigns(layout, i)
+	}
 	var err error
-	add := func(item rooms.Item, offset, scale point, color mgl32.Vec4) {
+	add := func(item rooms.Item, offset, scale point, shape testscene.Shape, color mgl32.Vec4) {
 		if err != nil {
 			return
 		}
@@ -119,27 +136,20 @@ func (v *stockView) step(st world.Store, layout *rooms.Stock, x float32) error {
 		if err != nil {
 			return
 		}
-		shape := testscene.ShapeCube
-		if scale == bottleScale() {
-			shape = testscene.ShapeBottle
-		}
 		*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: testscene.MeshGUID(shape).UUID(), Color: color}
 	}
-	add(layout.Racks[i], point{0, 1.2, 0}, point{.13, 1.2, 7}, mgl32.Vec4{.032, .14, .16, 1})
-	for j, row := range layout.Bottles[i] {
-		add(layout.Shelves[i][j], point{}, point{.13, .027, 7}, mgl32.Vec4{.32, .42, .41, 1})
-		for k, item := range row {
-			tint := mgl32.Vec4{.14, .51, .57, 1}
-			if k%5 == 0 {
-				tint = mgl32.Vec4{.14, .39, .44, 1}
-			}
-			if i == 6 && j == 2 && k == 46 {
-				tint = mgl32.Vec4{.1, 2, .65, 1}
-			}
-			if c := layout.Tint[i][j][k]; c != (mgl32.Vec4{1, 1, 1, 1}) {
-				tint = c
-			}
-			add(item, point{}, bottleScale(), tint)
+	add(layout.Racks[i], point{0, 1.2, 0}, point{.13, 1.2, 7}, testscene.ShapeCube, mgl32.Vec4{.032, .14, .16, 1})
+	for j := range layout.Bottles[i] {
+		add(layout.Shelves[i][j], point{}, point{.13, .027, 7}, testscene.ShapeCube, mgl32.Vec4{.32, .42, .41, 1})
+	}
+	// Spawn along the rack first and up it second. Instances keep spawn
+	// order within a mesh, and a shadow map sees a stretch of the aisle,
+	// so its casters of each shape are one run per rack instead of one
+	// per shelf.
+	for k := range layout.Bottles[i][0] {
+		for j := range layout.Bottles[i] {
+			a := [3]int{i, j, k}
+			add(layout.Bottles[i][j][k], point{}, bottleScale(), bottleShape(a), bottleTint(layout, a))
 		}
 	}
 	if err != nil {
@@ -153,8 +163,52 @@ func (v *stockView) step(st world.Store, layout *rooms.Stock, x float32) error {
 	return nil
 }
 func bottleScale() point { return point{.068, .115, .068} }
+
+// bottleLook picks a shape and one of six glass colours for the bottle at
+// [aisle][shelf][bottle], scattered so neighbours rarely match. The sample
+// and its five decoys share the sample's look, so only the address tells
+// them apart.
+func bottleLook(a [3]int) (shape, colour int) {
+	for _, c := range session.Carriable() {
+		if a == c {
+			a = session.Carriable()[0]
+			break
+		}
+	}
+	h := uint32(a[0]*1009+a[1]*101+a[2]) * 2654435761
+	h ^= h >> 15
+	h *= 2246822519
+	h ^= h >> 13
+	return int(h % 3), int(h / 3 % 6)
+}
+
+// bottleShape is the mesh of the bottle at a ([testscene.BottleShapes]).
+func bottleShape(a [3]int) testscene.Shape {
+	shape, _ := bottleLook(a)
+	return testscene.BottleShapes()[shape]
+}
+
+// bottleTint is the glass colour of the bottle at [aisle][shelf][bottle]:
+// opaque brown or green glass in three shades each, so bottles draw in
+// the opaque pass. A tint authored in the scene wins.
+func bottleTint(layout *rooms.Stock, a [3]int) mgl32.Vec4 {
+	if c := layout.Tint[a[0]][a[1]][a[2]]; c != (mgl32.Vec4{1, 1, 1, 1}) {
+		return c
+	}
+	_, colour := bottleLook(a)
+	return [6]mgl32.Vec4{
+		{.36, .17, .06, 1}, {.48, .26, .09, 1}, {.26, .12, .05, 1}, // amber, honey, umber
+		{.11, .30, .13, 1}, {.18, .40, .17, 1}, {.08, .22, .11, 1}, // bottle, leaf, forest
+	}[colour]
+}
+
+// glow is the faint highlight of a bottle that can be taken.
+func glow(c mgl32.Vec4) mgl32.Vec4 {
+	return mgl32.Vec4{c[0]*1.6 + .05, c[1]*1.6 + .35, c[2]*1.6 + .2, c[3]}
+}
 func (v *stockView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Session, hand point) {
 	tr := world.Write[world.Transform](ctx, st)
+	meshes := world.Write[gfx.MeshInstance](ctx, st)
 	for i, e := range v.doors {
 		if st.Alive(e) {
 			tr.Get(e).Position = sim.SealPosition(i)
@@ -163,22 +217,38 @@ func (v *stockView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessi
 	h := sim.Hall().Store
 	carried := tr.Get(v.carried)
 	carried.Scale = point{}
-	if sim.Inventory() == nil {
+	layout := sim.Inventory()
+	v.reach = 0
+	if layout == nil {
 		return
 	}
-	picked := h.Carry == sim.SampleID()
-	if picked {
+	v.reach = sim.Reachable() + 1
+	all := session.Carriable()
+	meshes.Get(v.carried).Mesh = testscene.MeshGUID(bottleShape(all[0])).UUID()
+	if n := sim.Carried(); n >= 0 {
 		carried.Position = hand
 		carried.Scale = bottleScale()
+		meshes.Get(v.carried).Color = bottleTint(layout, all[n])
 	} else if h.Analysed {
 		carried.Position = session.AnalyserPosition()
 		carried.Scale = bottleScale()
+		meshes.Get(v.carried).Color = bottleTint(layout, all[0])
 	}
-	if e, ok := st.Lookup(sim.SampleID()); ok {
-		size := bottleScale()
-		if picked || h.Analysed {
-			size = point{}
+	// Taken, rejected and analysed bottles leave their place on the shelf.
+	for n, a := range all {
+		e, ok := st.Lookup(sim.CarriableID(n))
+		if !ok {
+			continue
+		}
+		size := point{}
+		if sim.Shelved(n) {
+			size = bottleScale()
 		}
 		tr.Get(e).Scale = size
+		tint := bottleTint(layout, a)
+		if n+1 == v.reach {
+			tint = glow(tint)
+		}
+		meshes.Get(e).Color = tint
 	}
 }

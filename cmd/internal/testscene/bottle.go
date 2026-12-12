@@ -8,20 +8,52 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/trogon/contracts/assets"
 	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/trogon/plugins/assets/bake/meshopt"
 	base "github.com/trogonengine/trogon/testscene"
 )
 
-const ShapeBottle Shape = 3
+// The store's three bottle shapes. They share one envelope, a cylinder of
+// radius 0.92 from y −1 to 1, so a single unit box bounds every bottle
+// and only the silhouettes differ.
+const (
+	ShapeBottle Shape = 3 // straight body, sloped shoulder, narrow neck
+	ShapeFlask  Shape = 4 // round belly, long thin neck
+	ShapeJar    Shape = 5 // wide body, short wide mouth and lid
+)
+
+// BottleShapes lists the store's bottle shapes in order.
+func BottleShapes() [3]Shape { return [3]Shape{ShapeBottle, ShapeFlask, ShapeJar} }
 
 func WaterworksAssets() [][]byte {
-	return append(Assets(), assets.EncodeMesh(MeshGUID(ShapeBottle), base.MeshAsset(BottleMesh())))
+	out := Assets()
+	for _, s := range BottleShapes() {
+		out = append(out, assets.EncodeMesh(MeshGUID(s), base.MeshAsset(BottleShapeMesh(s))))
+	}
+	return out
 }
 
-// Revolve the closed silhouette. A hard normal at each ring keeps the
-// shoulder and the cap visible when many samples share a single draw.
-func BottleMesh() *gfx.MeshData {
-	mesh := &gfx.MeshData{Label: "sample bottle"}
-	profile := [][2]float32{{0, -1}, {.92, -1}, {.92, .32}, {.43, .6}, {.43, .8}, {.52, .8}, {.52, 1}, {0, 1}}
+// BottleMesh is the sample bottle, [ShapeBottle].
+func BottleMesh() *gfx.MeshData { return BottleShapeMesh(ShapeBottle) }
+
+// BottleShapeMesh revolves the closed silhouette of one bottle shape. A
+// hard normal at each ring keeps the shoulder and the cap visible when
+// many samples share a single draw. Meshlets let the renderer cull the
+// 9,000 store bottles behind the racks and the far side of each bottle
+// (decision 0018).
+func BottleShapeMesh(s Shape) *gfx.MeshData {
+	var mesh *gfx.MeshData
+	var profile [][2]float32
+	switch s {
+	case ShapeFlask:
+		mesh = &gfx.MeshData{Label: "flask"}
+		profile = [][2]float32{{0, -1}, {.62, -1}, {.92, -.7}, {.92, -.1}, {.62, .3}, {.26, .45}, {.26, .86}, {.34, .86}, {.34, 1}, {0, 1}}
+	case ShapeJar:
+		mesh = &gfx.MeshData{Label: "jar"}
+		profile = [][2]float32{{0, -1}, {.92, -1}, {.92, .55}, {.74, .68}, {.74, .76}, {.86, .76}, {.86, 1}, {0, 1}}
+	default:
+		mesh = &gfx.MeshData{Label: "sample bottle"}
+		profile = [][2]float32{{0, -1}, {.92, -1}, {.92, .32}, {.43, .6}, {.43, .8}, {.52, .8}, {.52, 1}, {0, 1}}
+	}
 	const sides = 8
 	for i, a := range profile[:len(profile)-1] {
 		z := profile[i+1]
@@ -42,6 +74,12 @@ func BottleMesh() *gfx.MeshData {
 				mesh.Indices = append(mesh.Indices, hi, nextHi, nextLo)
 			}
 		}
+	}
+	idx, ml := meshopt.BuildMeshlets(mesh.Vertices, gfx.MeshVertexFloats, mesh.Indices, 64, 124)
+	mesh.Indices = idx
+	for _, c := range ml {
+		mesh.Meshlets = append(mesh.Meshlets, gfx.Meshlet{FirstIndex: c.FirstIndex, IndexCount: c.IndexCount, Center: c.Center,
+			Radius: c.Radius, ConeAxis: c.ConeAxis, ConeCutoff: c.ConeCutoff, ConeApex: c.ConeApex})
 	}
 	return mesh
 }

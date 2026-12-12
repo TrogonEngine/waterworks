@@ -7,6 +7,7 @@ import (
 
 	"github.com/trogonengine/trogon/contracts/platform"
 	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/plugins/text/shape"
 )
 
 type fieldClipboard interface {
@@ -14,8 +15,10 @@ type fieldClipboard interface {
 	ClipboardWrite(string) error
 }
 
-// Byte offsets always point to rune boundaries. Movement changes only the
-// current snapshot, so undo restores the selection before a replacement.
+// Byte offsets always point to grapheme cluster boundaries: arrows and
+// deletion step over a base letter and its marks together. Movement changes
+// only the current snapshot, so undo restores the selection before a
+// replacement.
 type fieldEdit struct {
 	text          string
 	caret, anchor int
@@ -92,31 +95,34 @@ func (p *schemaPanel) editKey(k chord) {
 		}
 		return
 	}
-	_, left := utf8.DecodeLastRuneInString(v.text[:v.caret])
-	_, right := utf8.DecodeRuneInString(v.text[v.caret:])
+	// In a right-to-left field the reading order runs leftward, so Left
+	// steps forward through the text.
+	forward := k.key == platform.KeyRight
+	if k.key == platform.KeyLeft || k.key == platform.KeyRight {
+		forward = forward != shape.BaseRTL(v.text)
+	}
 	switch k.key {
 	case platform.KeyHome:
 		v.caret = 0
 	case platform.KeyEnd:
 		v.caret = len(v.text)
-	case platform.KeyLeft:
-		if !k.shift && a != b {
-			v.caret = a
-		} else {
-			v.caret -= left
-		}
-	case platform.KeyRight:
-		if !k.shift && a != b {
+	case platform.KeyLeft, platform.KeyRight:
+		switch {
+		case !k.shift && a != b && forward:
 			v.caret = b
-		} else {
-			v.caret += right
+		case !k.shift && a != b:
+			v.caret = a
+		case forward:
+			v.caret = shape.Next(v.text, v.caret)
+		default:
+			v.caret = shape.Prev(v.text, v.caret)
 		}
 	case platform.KeyBackspace, platform.KeyDelete:
 		if a == b {
 			if k.key == platform.KeyBackspace {
-				a -= left
+				a = shape.Prev(v.text, a)
 			} else {
-				b += right
+				b = shape.Next(v.text, b)
 			}
 		}
 		p.replaceSpan(a, b, "")

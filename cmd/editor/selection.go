@@ -8,21 +8,31 @@ import (
 
 func (e *editor) pageSize() int {
 	_, _, b := e.dock.Sizes(e.width, e.height)
-	return max(1, (e.height-b-ui.EditorFirst)/ui.EditorRow)
+	return max(1, (e.height-b-ui.HierarchyFirst)/ui.EditorRow)
 }
 func (e *editor) first() int { return min(max(0, e.scroll), max(0, e.rowCount()-e.pageSize())) }
 
 func (e *editor) reveal() {
 	top := e.first()
 	primary := e.primaryRow()
+	if primary < 0 {
+		e.scroll = top
+		return
+	}
 	e.scroll = min(primary, max(top, primary-e.pageSize()+1))
 }
 
-func (e *editor) marked(i int) bool { return e.selected == i || e.extra[e.rows[i].id] }
+func (e *editor) marked(i int) bool {
+	return i >= 0 && i < len(e.rows) && (e.selected == i || e.extra[e.rows[i].id])
+}
 
 // The primary row drives the inspector. Additional rows are keyed by
 // stable entity ID, independent of the virtualized list window.
 func (e *editor) selectRow(i int, ctrl, shift bool) {
+	if len(e.rows) == 0 {
+		e.clearSelection()
+		return
+	}
 	if i < 0 || i >= len(e.rows) {
 		return
 	}
@@ -59,11 +69,18 @@ func (e *editor) selectRow(i int, ctrl, shift bool) {
 		e.anchor = i
 	}
 	e.selected = i
+	if l := e.lab; l != nil && l.mission {
+		l.logEvent("Selected " + e.rows[i].name)
+		l.notice = ""
+	}
 	delete(e.extra, e.rows[i].id)
 	e.reveal()
 }
 
 func (e *editor) toggleVisibility() {
+	if len(e.rows) == 0 {
+		return
+	}
 	hide := !e.rows[e.selected].hidden
 	for i := range e.rows {
 		if e.marked(i) {

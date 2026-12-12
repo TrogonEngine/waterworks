@@ -34,6 +34,7 @@ import (
 	"github.com/trogonengine/trogon/plugins/window"
 	store "github.com/trogonengine/trogon/plugins/world"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	gamecomponents "github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"
@@ -56,6 +57,8 @@ func run() error {
 	recoverEdits := flag.Bool("recover", false, "replay the unsaved journal for this scene")
 	restore := flag.Bool("restore-session", false, "reopen linked rooms, camera, selection and unsaved journals")
 	debugLevers := flag.Bool("debug-levers", false, "PIE only: enable the panic and watchdog levers in the map room")
+	manual := flag.Bool("manual", false, "start with the hierarchy and manual tools")
+	labNow := flag.Bool("playtests", false, "open the playtest lab at startup")
 	playNow := flag.Bool("play", false, "start in Play mode using the open level")
 	duration := flag.Duration("duration", 0, "close after this duration for smoke tests")
 	src := flag.String("import-asset", "", "import a source file and exit")
@@ -76,7 +79,7 @@ func run() error {
 		return err
 	}
 	log := slog.New(core.NewRedactHandler(slog.NewTextHandler(os.Stderr, nil)))
-	e := &editor{synced: *synced, noVSync: *noVSync, restoreSession: *restore, debugLevers: *debugLevers, root: *root, file: *file, playNow: *playNow, recovery: document.Recovery{From: *from, Replay: *recoverEdits || *restore, Safe: *safe}, distance: 13, mode: translate, angle: .43}
+	e := &editor{synced: *synced, noVSync: *noVSync, restoreSession: *restore, debugLevers: *debugLevers, root: *root, file: *file, playNow: *playNow, labNow: *labNow, missionNow: !*manual, recovery: document.Recovery{From: *from, Replay: *recoverEdits || *restore, Safe: *safe}, distance: 13, mode: translate, angle: .43}
 	app, err := e.newApp(log)
 	if err != nil {
 		return err
@@ -104,7 +107,7 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 			}
 		}
 	}
-	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "God3   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
+	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "Trogon   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
 	src := assets.NewMemSource()
 	e.meshes = &meshLibrary{root: e.root, source: src}
 	for _, mesh := range testscene.WaterworksAssets() {
@@ -131,7 +134,15 @@ type press struct {
 }
 
 type editor struct {
+	textShaper            editorShaper
+	missionNow, useClaude bool
+	lab                   *playtestLab
+	labJobs               *core.TaskGroup
+	labNow                bool
 	rowDrag               *hierarchyDrag
+	filter                string
+	filterFocus           bool
+	filterRows            filterCache
 	cycle                 pickCycle
 	pendingPick           *pixelPick
 	reports               []ui.RecoveryPanel
@@ -216,12 +227,18 @@ func (e *editor) Build(a *core.App) error {
 	if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
 		return err
 	}
+	if err := gamecomponents.Register(a); err != nil {
+		return err
+	}
 	if err := roomview.InstallPresentation(a, func() (*roomview.View, *session.Session) {
 		if e.play != nil && e.play.failure == nil {
 			return &e.play.room, e.play.sim
 		}
 		return nil, nil
 	}, func(err error) { e.play.failure = err; e.play.paused = true }); err != nil {
+		return err
+	}
+	if err := e.installGrid(a); err != nil {
 		return err
 	}
 	if err := a.MustResource[world.Systems]().AddSystem(core.PostUpdate, world.System{
@@ -272,6 +289,12 @@ func (e *editor) Build(a *core.App) error {
 	if err := a.AddSystem(core.Update, core.System{Name: "editor.dispatch", Run: func(*core.SystemCtx) {
 		e.indexRooms()
 		e.pollAssets()
+		if e.lab != nil && (len(e.lab.done) > 0 || len(e.lab.progress) > 0) {
+			if err := a.Post(e.pollLab); err != nil {
+				e.lab.notice = err.Error()
+				e.layer = nil
+			}
+		}
 		e.moveCamera()
 		e.drivePlay()
 		if notice := e.journalStatus(); notice != e.journalNotice {
@@ -363,6 +386,11 @@ func (e *editor) Init(a *core.App) error {
 	if e.playNow {
 		return e.startPlay()
 	}
+	if e.labNow && len(e.reports) == 0 {
+		e.openLab()
+	} else if e.missionNow && len(e.reports) == 0 {
+		e.openMission(false)
+	}
 	return nil
 }
 
@@ -386,7 +414,6 @@ func (e *editor) position() mgl32.Vec3 {
 }
 
 func (e *editor) packet() ui.Editor {
-	row := e.rows[e.selected]
 	mode := e.mode.String() + "   /   World"
 	if e.local || e.mode == scale {
 		mode = e.mode.String() + "   /   Local"
@@ -394,7 +421,7 @@ func (e *editor) packet() ui.Editor {
 	if e.play != nil {
 		mode = "PLAY    /    F8 eject    F6 pause"
 	}
-	p := ui.Editor{Markers: e.markers(), Dock: e.dock, SelectionCount: 1 + len(e.extra), Menu: e.menuPacket(), Tool: mode, Handles: e.axes(), Orientation: e.orientation(), Width: e.width, Height: e.height, Name: row.name, ID: row.id.String()[:13], Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ActiveIcon: row.icon(), ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis}
+	p := ui.Editor{Shaper: &e.textShaper, Markers: e.markers(), Dock: e.dock, Empty: len(e.rows) == 0, Menu: e.menuPacket(), Tool: mode, Orientation: e.orientation(), Width: e.width, Height: e.height, Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis, Filter: e.filter, FilterFocus: e.filterFocus}
 	if len(e.reports) > 0 {
 		p.Recovery = &e.reports[0]
 	} else if e.checkout != nil {
@@ -405,7 +432,21 @@ func (e *editor) packet() ui.Editor {
 	if e.box != nil {
 		p.Marquee = e.box.bounds
 	}
-	e.inspectorValues(&p)
+	if p.Empty {
+		p.Selected = -1
+	} else {
+		row := e.rows[e.selected]
+		p.Name, p.ID, p.ActiveIcon = row.name, row.id.String()[:13], row.icon()
+		p.SelectionCount = 1 + len(e.extra)
+		p.Handles = e.axes()
+		e.inspectorValues(&p)
+	}
+	if e.lab != nil {
+		p.Lab = e.labPacket()
+		if e.lab.preview {
+			p.Handles = [3]ui.Handle{}
+		}
+	}
 	if e.fields != nil {
 		p.Fields = e.fields.packet(e.width, e.height)
 	}
@@ -443,8 +484,26 @@ func (e *editor) handle(ev core.InputEvent, ctrl bool, x, y float32) {
 }
 
 func (e *editor) handlePress(input press) {
+	if e.lab != nil && !e.viewportGesture() {
+		e.labInput(input)
+		return
+	}
+	e.editorInput(input)
+}
+
+// Captured gestures retain pointer and cancellation events even outside the
+// viewport. The agent workspace and the hierarchy share the same hit tests.
+func (e *editor) viewportGesture() bool {
+	return e.drag != nil || e.box != nil || e.navigation != nil
+}
+
+func (e *editor) editorInput(input press) {
 	ev, ctrl, x, y := input.event, input.ctrl, input.x, input.y
 	if ev.Kind == core.InputText {
+		if e.filterFocus && !ctrl && e.fields == nil && e.checkout == nil && e.conflict == nil && len(e.reports) == 0 {
+			e.filterText(rune(ev.X))
+			return
+		}
 		if e.fields != nil && !ctrl && e.checkout == nil && e.conflict == nil && len(e.reports) == 0 {
 			e.fieldText(rune(ev.X))
 		}
@@ -452,6 +511,10 @@ func (e *editor) handlePress(input press) {
 	}
 	if ev.Kind == core.InputReset || ev.Kind == core.InputFocus && ev.X == 0 || ev.Kind == core.InputPress {
 		e.rowDrag = nil
+	}
+	if e.filterFocus && (ev.Kind == core.InputReset || ev.Kind == core.InputFocus && ev.X == 0 || ev.Kind == core.InputPress && ev.Device == core.DeviceMouse) {
+		e.filterFocus = false // a click on the field focuses it again
+		e.layer = nil
 	}
 	if (len(e.reports) > 0 || e.conflict != nil || e.checkout != nil) && ev.Device == core.DeviceMouse && ev.Kind != core.InputReset && ev.Kind != core.InputFocus {
 		return
@@ -480,6 +543,9 @@ func (e *editor) handlePress(input press) {
 		}
 	}
 	if ev.Kind == core.InputReset {
+		if e.drag != nil {
+			e.endDrag(x, y, ctrl, true)
+		}
 		e.fields = nil
 		e.endCamera()
 		e.box = nil
@@ -513,7 +579,7 @@ func (e *editor) handlePress(input press) {
 		return
 	}
 	if ev.Device == core.DeviceKeyboard && e.drag == nil {
-		e.shortcut(chord{ev.Code, ctrl, false})
+		e.shortcut(chord{ev.Code, ctrl, input.shift})
 		return
 	}
 	if e.play != nil && !e.play.ejected && !e.play.paused && e.menu.group == "" {
@@ -616,22 +682,25 @@ func (e *editor) handlePress(input press) {
 		if ev.Kind == core.InputPress && e.number != nil {
 			e.cancelNumber()
 		}
-		if e.clickMenu(int(x), int(y)) || e.chromeClick(ev.Kind, int(x), int(y)) || e.play != nil && !e.play.ejected || e.dockInput(ev.Kind, int(x), int(y)) || e.numberPointer(ev.Kind, x, y) || e.beginDrag(x, y) {
+		if e.clickMenu(int(x), int(y)) || e.chromeClick(ev.Kind, int(x), int(y)) || e.play != nil && !e.play.ejected || e.lab == nil && e.dockInput(ev.Kind, int(x), int(y)) || e.numberPointer(ev.Kind, x, y) || e.beginDrag(x, y) {
 			return
 		}
-		if x < float32(l) && y >= ui.EditorFirst && y < float32(e.height-b) {
-			i := e.first() + int(y-ui.EditorFirst)/ui.EditorRow
+		if x < float32(l) && y >= ui.HierarchyFirst && y < float32(e.height-b) {
+			i := e.first() + int(y-ui.HierarchyFirst)/ui.EditorRow
 			if i < e.rowCount() {
 				if err := e.selectHierarchy(i, ctrl, input.shift); err != nil {
 					e.status = err.Error()
 					e.layer = nil
 					return
 				}
-				if !ctrl && !input.shift && e.play == nil {
+				if !ctrl && !input.shift && e.play == nil && len(e.rows) > 0 {
 					e.rowDrag = &hierarchyDrag{source: e.rows[e.selected].id, revision: e.doc.Revision(), start: y}
 				}
 			}
-		} else if x > float32(l) && x < float32(e.width-r) && y > ui.EditorTop && y < float32(e.height-b) {
+		} else if x > float32(l) && x < float32(e.width-r) && y > ui.ViewTop && y < float32(e.height-b) {
+			if len(e.rows) == 0 && e.play == nil {
+				return
+			}
 			if input.shift && e.mode == selectTool && e.play == nil {
 				e.box = &selectionBox{start: image.Pt(int(x), int(y)), add: ctrl}
 				return
@@ -650,6 +719,9 @@ func (e *editor) handlePress(input press) {
 			return
 		}
 	} else {
+		return
+	}
+	if len(e.rows) == 0 {
 		return
 	}
 	e.status = "Selected    /    " + e.rows[e.selected].name

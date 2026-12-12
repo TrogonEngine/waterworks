@@ -101,7 +101,7 @@ fi
 step scenefmt
 mapfile -d '' scenes < <(git ls-files -z -co --exclude-standard -- '*.scene' '*.prefab' ':(exclude,glob)**/testdata/**')
 if [ ${#scenes[@]} -gt 0 ]; then
-	go run github.com/trogonengine/trogon/cmd/scenefmt -check "${scenes[@]}" || bad scenefmt
+	go run ./cmd/scenefmt -check "${scenes[@]}" || bad scenefmt
 else
 	echo "no scene files"
 fi

@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "mutation": {
+    "hook": "skip-interaction",
+    "step": 49,
+    "expect": "rejected"
+  },
+  "name": "refgame.r5.decoys",
+  "seed": 42,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store"
+  ],
+  "steps": [
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        3,
+        -1
+      ]
+    },
+    {
+      "face": 1.5707963
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 20
+    },
+    {
+      "assert": "unpowered"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "assert": "powered"
+    },
+    {
+      "face": 0
+    },
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -2.8
+      ]
+    },
+    {
+      "assert": "plate"
+    },
+    {
+      "wait": 25
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 35
+    },
+    {
+      "assert": "open"
+    },
+    {
+      "walk": [
+        0,
+        -5.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -6.3
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -23.45
+      ]
+    },
+    {
+      "assert": "fuse"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "carrying"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.9
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -21
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -26
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -31.6
+      ]
+    },
+    {
+      "assert": "socket"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "pumps"
+    },
+    {
+      "walk": [
+        0,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        18,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        28.2,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        28.2,
+        -33.85
+      ]
+    },
+    {
+      "assert": "decoy-reach"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "decoy"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "hands-empty"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "decoy"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        28.2,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        18,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        9,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -27.1
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -31.65
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "rejected"
+    },
+    {
+      "walk": [
+        6,
+        -27.1
+      ]
+    },
+    {
+      "walk": [
+        18,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        28.2,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        28.2,
+        -32.74
+      ]
+    },
+    {
+      "assert": "sample"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "bottle"
+    },
+    {
+      "walk": [
+        28.2,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        18,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        9,
+        -27.05
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -27.1
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -31.65
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "analysed"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ package main
 
 import (
 	"flag"
+	"io/fs"
 
 	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/trogon/plugins/audio"
@@ -21,6 +22,8 @@ func (*development) setup(*core.App, *client) error                 { return nil
 func (*development) step(s *session.Session, f session.Frame) error { return s.Step(f) }
 func (*development) pseudo() bool                                   { return false }
 func (*development) close() error                                   { return nil }
+
+func (*development) catalogue(files fs.FS, locale string) (fs.FS, string) { return files, locale }
 
 func (*development) seed() uint64 { return 1 }
 

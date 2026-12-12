@@ -1,0 +1,83 @@
+// Command playtest emits one machine-readable record per scenario.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"os/signal"
+
+	"github.com/trogonengine/waterworks/cmd/internal/playtest"
+	"github.com/trogonengine/waterworks/game/rooms"
+)
+
+func main() {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	err := run(ctx, ".", os.Args[1:], os.Stdout, os.Stderr)
+	stop()
+	if err != nil && !errors.Is(err, flag.ErrHelp) {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, root string, args []string, out, diagnostics io.Writer) error {
+	flags := flag.NewFlagSet("playtest", flag.ContinueOnError)
+	flags.SetOutput(diagnostics)
+	name := flags.String("scenario", "", "one scenario stem, or the entire corpus when omitted")
+	check := flags.Bool("check-faults", false, "verify authored skip-interaction faults after successful replays")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if flags.NArg() != 0 {
+		return errors.New("unexpected positional arguments")
+	}
+	names, err := playtest.Files(root)
+	if err != nil {
+		return err
+	}
+	if *name != "" {
+		names = []string{*name}
+	}
+	level, err := rooms.Sources()
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	enc := json.NewEncoder(out)
+	failed, detected := 0, 0
+	var writeErr error
+	err = playtest.RunSuite(ctx, root, level, names, *check, func(c playtest.Case, fault *playtest.Fault) {
+		if fault != nil && fault.Status == playtest.Detected {
+			detected++
+		}
+		if c.Failure != "" || (fault != nil && fault.Status == playtest.Failed) {
+			failed++
+		}
+		record := struct {
+			playtest.Case
+			Fault *playtest.Fault `json:"fault,omitempty"`
+		}{c, fault}
+		if writeErr = enc.Encode(record); writeErr != nil {
+			cancel()
+		}
+	})
+	if writeErr != nil {
+		return writeErr
+	}
+	if err != nil {
+		return err
+	}
+	if failed > 0 {
+		return fmt.Errorf("failed scenarios: %d of %d", failed, len(names))
+	}
+	if *check && detected == 0 {
+		return errors.New("no skip-interaction faults to check")
+	}
+	return nil
+}

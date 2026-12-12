@@ -27,7 +27,7 @@ type pickCycle struct {
 // Q exposes light, trigger and transform handles. Keep the same projection,
 // clipping, depth order and hit area for painting and picking.
 func (e *editor) markerHits() []markerHit {
-	if e.play != nil || e.mode != selectTool || e.view == nil {
+	if len(e.rows) == 0 || e.play != nil || e.mode != selectTool || e.view == nil {
 		return nil
 	}
 	st, _ := world.StoreOf(e.doc.World())
@@ -74,6 +74,10 @@ func (e *editor) markers() []ui.Marker {
 }
 
 func (e *editor) cyclePick(q *pixelPick, mesh uuid.UUID) uuid.UUID {
+	if len(e.rows) == 0 {
+		e.cycle = pickCycle{}
+		return uuid.UUID{}
+	}
 	at := q.at
 	var ids []uuid.UUID
 	for _, h := range e.markerHits() {

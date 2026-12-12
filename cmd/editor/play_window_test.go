@@ -21,7 +21,7 @@ func TestPlayStartWindow(t *testing.T) {
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	e := &editor{file: "waterworks.scene", root: t.TempDir(), angle: .43, distance: 13, mode: translate}
+	e := &editor{missionNow: os.Getenv("GOD3_TEST_PLAY_MANUAL") != "1", file: "waterworks.scene", root: t.TempDir(), angle: .43, distance: 13, mode: translate}
 	copyWindowProject(t, e.root)
 	app, err := e.newApp(slog.Default())
 	if err != nil {
@@ -43,6 +43,11 @@ func TestPlayStartWindow(t *testing.T) {
 		}
 		switch stage {
 		case 0:
+			if e.missionNow && (e.lab == nil || !e.lab.mission || e.lab.focus) {
+				failure = fmt.Errorf("expected unfocused agent workspace")
+				app.RequestQuit()
+				return
+			}
 			stage++
 			image = n
 			failure = app.Post(func() {
@@ -88,7 +93,7 @@ func TestPlayStartWindow(t *testing.T) {
 				}
 			}
 		case 2:
-			if e.play == nil || e.play.sim.Tick() == 0 {
+			if e.play == nil || e.play.sim.Tick() == 0 || e.lab != nil {
 				return
 			}
 			image = n

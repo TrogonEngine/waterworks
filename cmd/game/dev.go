@@ -28,6 +28,7 @@ type development struct {
 	route                    *autopilot.Scenario
 	record, replay, scenario string
 	measureUI, stretch, demo bool
+	testLocale               string
 	seconds                  time.Duration
 	file                     *os.File
 	recorder                 *session.Recorder
@@ -45,6 +46,7 @@ func (d *development) flags(fs *flag.FlagSet) {
 	fs.BoolVar(&d.measureUI, "measure-ui", false, "measure UI allocations (stops the world, affects timing)")
 	fs.BoolVar(&d.demo, "demo", false, "exercise entry hall movement, pause, audio and resume with scripted input")
 	fs.BoolVar(&d.stretch, "pseudo", false, "expand and bracket UI labels")
+	fs.StringVar(&d.testLocale, "test-locale", "", "use a test-only catalogue from testdata/loc over English (ar, he)")
 	fs.DurationVar(&d.seconds, "duration", 0, "stop after a duration (e.g. 10s)")
 }
 func (d *development) playback() (bool, error) {

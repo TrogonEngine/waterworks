@@ -97,6 +97,9 @@ func (s *Session) initHall() error {
 		h.Bool(s.hall.Store.ToStore)
 		h.UUID(s.hall.Store.Carry)
 		h.Bool(s.hall.Store.Analysed)
+		if s.hall.Store.Spent != 0 {
+			h.Uint64(uint64(s.hall.Store.Spent))
+		}
 		g := s.hall.Gallery
 		h.Int64(int64(g.Gate))
 		for i := range g.Dial {
@@ -196,6 +199,7 @@ const (
 	Socket
 	Sample
 	Analyser
+	Shelf // returning a carried bottle to its place
 )
 
 func FusePosition() mgl32.Vec3   { return mgl32.Vec3{-1.2, -3.14, -23.6} }

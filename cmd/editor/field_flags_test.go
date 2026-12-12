@@ -130,7 +130,7 @@ func TestInspectorSchemaChoices(t *testing.T) {
 		t.Fatal("plain uint lost scrubbing")
 	}
 	f.Schema.Kind = core.KindUUID
-	for ref, kind := range map[string]string{"entity": "entity", "asset:mesh": "gltf", "asset:material": "material", "asset:other": "", "": ""} {
+	for ref, kind := range map[string]string{"entity": "entity", "asset:mesh": "gltf", "asset:material": "material", "asset:other": "asset", "": ""} {
 		f.Schema.Reference = ref
 		if got := referenceKind(f); got != kind {
 			t.Fatal(ref, got)

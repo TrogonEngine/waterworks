@@ -70,8 +70,24 @@ func TestChromeBounds(t *testing.T) {
 			if c.Play.Empty() || c.Fields.Empty() || c.Rooms.Empty() {
 				t.Fatal(sz, dock, c)
 			}
-			boxes := []image.Rectangle{c.Play, c.Palette, c.Rooms, c.Fields, c.Document, c.Light, p.VisibilityTarget(0), p.Dock.Viewport(sz.X, sz.Y), image.Rect(ui.MenuStart, 0, ui.MenuStart+ui.MenuTab*len(p.Menu.Groups), ui.EditorTop)}
+			boxes := []image.Rectangle{c.Play, c.Palette, c.Undo, c.Redo, c.Rooms, c.Fields, c.Light, p.VisibilityTarget(0), p.Dock.Viewport(sz.X, sz.Y), image.Rect(ui.MenuStart, 0, ui.MenuStart+ui.MenuTab*len(p.Menu.Groups), ui.EditorTop)}
 			boxes = append(boxes, c.Tools[:]...)
+			boxes = append(boxes, c.Space, c.Frame, c.Snap, c.Tab)
+			// The view pill is drawn over the viewport, clear of the compass,
+			// and the toolbar sits between the top bar and the viewport.
+			view := p.Dock.Viewport(sz.X, sz.Y)
+			if !c.Info.Empty() && (!c.Info.In(view) || c.Info.Max.X > view.Max.X-204) {
+				t.Fatal("view pill", sz, c.Info, view)
+			}
+			bar := image.Rect(view.Min.X, ui.EditorTop, view.Max.X, ui.ViewTop)
+			for _, b := range []image.Rectangle{c.Tools[0], c.Tools[3], c.Space, c.Frame, c.Snap, c.Tab} {
+				if !b.Empty() && !b.In(bar) {
+					t.Fatal("toolbar", sz, b, bar)
+				}
+			}
+			if c.Tools[0].Empty() || c.Space.Empty() {
+				t.Fatal("toolbar buttons", sz, dock, c)
+			}
 			for i, b := range boxes {
 				if b.Empty() {
 					continue

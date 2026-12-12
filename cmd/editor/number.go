@@ -17,6 +17,7 @@ import (
 // Keyboard undo and redo belong to this field while it has focus.
 type numberEdit struct {
 	light          int
+	field          tool // translate, rotate or scale: the edited row
 	x, delta       float32
 	pressed, scrub bool
 	targets        []dragTarget
@@ -37,9 +38,16 @@ func (n *numberEdit) set(s string) {
 }
 
 func (e *editor) inspectorValues(p *ui.Editor) {
+	if len(e.rows) == 0 {
+		return
+	}
 	st, _ := world.StoreOf(e.doc.World())
 	obj, _ := st.Lookup(e.rows[e.selected].id)
-	p.XYZ = e.mode.channels(st.Get(obj, world.TransformComponentID).(*world.Transform))
+	tr := st.Get(obj, world.TransformComponentID).(*world.Transform)
+	p.XYZ = e.mode.channels(tr)
+	for row, t := range transformRows {
+		p.Transform[row] = t.channels(tr)
+	}
 	field := e.mode.transformField()
 	p.TransformLabel = "LOCAL " + strings.ToUpper(field.Name)
 	if field.Unit != "" {
@@ -51,15 +59,21 @@ func (e *editor) inspectorValues(p *ui.Editor) {
 			if !ok {
 				continue
 			}
-			pos := e.mode.channels(st.Get(obj, world.TransformComponentID).(*world.Transform))
-			for i, v := range pos {
+			other := st.Get(obj, world.TransformComponentID).(*world.Transform)
+			for i, v := range e.mode.channels(other) {
 				p.Mixed[i] = p.Mixed[i] || p.XYZ[i] != v
+			}
+			for row, t := range transformRows {
+				for i, v := range t.channels(other) {
+					p.TransformMixed[row][i] = p.TransformMixed[row][i] || p.Transform[row][i] != v
+				}
 			}
 		}
 	}
 	e.lightValues(p)
 	if n := e.number; n != nil {
 		p.LightFocus = n.light
+		p.NumberRow = transformRow(n.field)
 		p.NumberFocus = true
 		p.NumberText = n.text()
 		if n.scrub {
@@ -69,6 +83,10 @@ func (e *editor) inspectorValues(p *ui.Editor) {
 }
 
 func (e *editor) numberPointer(kind core.InputKind, x, y float32) bool {
+	if len(e.rows) == 0 {
+		e.number = nil
+		return false
+	}
 	_, r, b := e.dock.Sizes(e.width, e.height)
 	if kind == core.InputPress {
 		if e.number != nil {
@@ -87,10 +105,15 @@ func (e *editor) numberPointer(kind core.InputKind, x, y float32) bool {
 		index += p.InspectorFirst
 		var v float32
 		var mixed bool
+		var field tool
 		channel := 0
 		if index < 3 {
-			e.axis = index
-			v, mixed = p.XYZ[index], p.Mixed[index]
+			col := ui.TransformColumn(e.width, r, int(x))
+			if col < 0 {
+				return false
+			}
+			e.axis, field = col, transformRows[index]
+			v, mixed = p.Transform[index][col], p.TransformMixed[index][col]
 		} else {
 			if !p.HasLight {
 				return false
@@ -120,7 +143,7 @@ func (e *editor) numberPointer(kind core.InputKind, x, y float32) bool {
 		if !mixed {
 			value = strconv.FormatFloat(float64(v), 'g', -1, 32)
 		}
-		e.number = &numberEdit{x: x, pressed: true, history: []string{value}, light: channel}
+		e.number = &numberEdit{x: x, pressed: true, history: []string{value}, light: channel, field: field}
 		e.layer = nil
 		return true
 	}
@@ -142,13 +165,13 @@ func (e *editor) numberPointer(kind core.InputKind, x, y float32) bool {
 		n.scrub = true
 		n.delta = (x - n.x) / 100
 		if n.light == 0 {
-			if e.mode == rotate {
+			if n.field == rotate {
 				n.delta = x - n.x
 			}
 			view, _ := world.StoreOf(e.view)
 			for _, target := range n.targets {
 				local := target.initial
-				e.mode.editChannel(&local, e.axis, n.delta, true)
+				n.field.editChannel(&local, e.axis, n.delta, true)
 				previewTransform(view, target.row, world.Compose(target.parent, local))
 			}
 			view.Touch()
@@ -174,6 +197,10 @@ func (e *editor) cancelNumber() {
 	}
 }
 func (e *editor) commitNumber(value float32, relative bool) {
+	if len(e.rows) == 0 {
+		e.number = nil
+		return
+	}
 	if n := e.number; n != nil && n.light > 0 {
 		e.cancelNumber()
 		if err := e.editLight(n.light, value, relative); err != nil {
@@ -184,8 +211,12 @@ func (e *editor) commitNumber(value float32, relative bool) {
 		e.refresh()
 		return
 	}
+	t := e.mode
+	if e.number != nil {
+		t = e.number.field
+	}
 	st, _ := world.StoreOf(e.doc.World())
-	field := e.mode.transformField()
+	field := t.transformField()
 	var cmds []core.Command
 	for i, r := range e.rows {
 		if !e.marked(i) {
@@ -198,7 +229,7 @@ func (e *editor) commitNumber(value float32, relative bool) {
 			return
 		}
 		local := *st.Get(obj, world.TransformComponentID).(*world.Transform)
-		if !e.mode.editChannel(&local, e.axis, value, relative) {
+		if !t.editChannel(&local, e.axis, value, relative) {
 			continue
 		}
 		out, _ := local.GetField(field.ID)
@@ -216,6 +247,10 @@ func (e *editor) commitNumber(value float32, relative bool) {
 }
 
 func (e *editor) numberKey(k chord) {
+	if e.number == nil || len(e.rows) == 0 {
+		e.number = nil
+		return
+	}
 	n := e.number
 	e.layer = nil
 	if k.key == platform.KeyEscape {
@@ -243,7 +278,7 @@ func (e *editor) numberKey(k chord) {
 			e.cancelNumber()
 			return
 		}
-		field := e.mode.transformField()
+		field := n.field.transformField()
 		if n.light > 0 {
 			schema := gfx.SceneLight{}.Schema()
 			raw, _ := schema.Field(lightField(n.light))
@@ -308,4 +343,17 @@ func numberChar(k chord) string {
 		return "e"
 	}
 	return ""
+}
+
+// transformRows are the inspector's position, rotation and scale rows.
+var transformRows = [3]tool{translate, rotate, scale}
+
+func transformRow(t tool) int {
+	switch t {
+	case rotate:
+		return 1
+	case scale:
+		return 2
+	}
+	return 0
 }

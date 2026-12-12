@@ -1,6 +1,7 @@
 package main
 
 import (
+	"math"
 	"testing"
 
 	"github.com/trogonengine/trogon/contracts/platform"
@@ -9,9 +10,17 @@ import (
 	"github.com/trogonengine/trogon/core"
 )
 
+// fieldMouse points at inspector row axis. A transform axis is the cell
+// of the current tool's row, so the tests edit what the gizmo would.
 func fieldMouse(e *editor, axis int, kind core.InputKind, dx float32) {
 	_, right, _ := e.dock.Sizes(e.width, e.height)
-	e.handle(core.InputEvent{Kind: kind, Device: core.DeviceMouse}, false, float32(e.width-right+90)+dx, float32(ui.NumberTop+axis*ui.NumberStride+12))
+	x, y := e.width-right+90, ui.NumberTop+axis*ui.NumberStride+12
+	if p := e.packet(); axis+p.InspectorFirst < 3 && !p.Empty {
+		row := transformRow(e.mode) - p.InspectorFirst
+		cell := ui.TransformCell(e.width, right, row, axis)
+		x, y = cell.Min.X+10, cell.Min.Y+12
+	}
+	e.handle(core.InputEvent{Kind: kind, Device: core.DeviceMouse}, false, float32(x)+dx, float32(y))
 }
 func fieldClick(e *editor, axis int) {
 	fieldMouse(e, axis, core.InputPress, 0)
@@ -163,5 +172,42 @@ func TestInspectorRotationScale(t *testing.T) {
 	e.shortcut(ctrl(platform.KeyY))
 	if snapshot() != after {
 		t.Fatal("scale redo")
+	}
+}
+
+// Each transform row edits its own field whatever the gizmo tool is, and
+// a click on the row label starts no edit.
+func TestInspectorTransformRows(t *testing.T) {
+	e, _ := newTestEditor(t)
+	e.selectRow(0, false, false)
+	e.shortcut(key(platform.KeyW))
+	_, right, _ := e.dock.Sizes(e.width, e.height)
+	click := func(row, col int, keys ...uint16) {
+		t.Helper()
+		cell := ui.TransformCell(e.width, right, row, col)
+		for _, kind := range []core.InputKind{core.InputPress, core.InputRelease} {
+			e.handle(core.InputEvent{Kind: kind, Device: core.DeviceMouse}, false, float32(cell.Min.X+8), float32(cell.Min.Y+10))
+		}
+		if e.number == nil {
+			t.Fatal("no edit for row", row, col)
+		}
+		for _, k := range keys {
+			e.shortcut(key(k))
+		}
+		e.shortcut(key(platform.KeyEnter))
+	}
+	position := e.packet().Transform[0]
+	click(1, 1, platform.Key4, platform.Key5)
+	click(2, 2, platform.Key3)
+	p := e.packet()
+	if p.Transform[0] != position || math.Abs(float64(p.Transform[1][1]-45)) > .01 || p.Transform[2][2] != 3 || e.mode != translate {
+		t.Fatal(p.Transform, e.mode, e.status)
+	}
+	if e.doc.Revision() != 2 {
+		t.Fatal("revisions", e.doc.Revision())
+	}
+	e.handle(core.InputEvent{Kind: core.InputPress, Device: core.DeviceMouse}, false, float32(e.width-right+20), float32(ui.NumberTop+12))
+	if e.number != nil {
+		t.Fatal("label started an edit")
 	}
 }

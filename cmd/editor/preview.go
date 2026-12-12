@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"maps"
 	"math"
 	"slices"
@@ -26,7 +25,7 @@ func (e *editor) buildPreview() error {
 		return err
 	}
 	e.camera = cam
-	*c.(*gfx.Camera) = gfx.Camera{FovY: fov, Near: .05, Clear: mgl32.Vec4{.045, .065, .087, 1}}
+	*c.(*gfx.Camera) = gfx.Camera{FovY: fov, Near: .05, Clear: mgl32.Vec4{.0085, .0115, .02, 1}}
 	sun, c, err := e.addProxy(testscene.EntityID(2), gfx.SunComponentID)
 	if err != nil {
 		return err
@@ -82,7 +81,8 @@ func (e *editor) syncRows(selection map[uuid.UUID]uuid.UUID) error {
 		return err
 	}
 	if len(e.rows) == 0 {
-		return errors.New("no scene transforms to inspect")
+		e.clearSelection()
+		return nil
 	}
 
 	e.selected = 0
@@ -155,13 +155,22 @@ func (e *editor) patchRows(s, v world.Store, changed map[uuid.UUID]bool) error {
 	return nil
 }
 
+func (e *editor) clearSelection() {
+	e.selected, e.anchor, e.inspectorFirst, e.scroll = 0, 0, 0, 0
+	e.extra, e.rowDrag, e.pendingPick = nil, nil, nil
+	e.number, e.fields = nil, nil
+	e.cycle, e.drag, e.box = pickCycle{}, nil, nil
+}
+
 func (e *editor) refresh() {
 	e.layer = nil
 	st, _ := world.StoreOf(e.doc.World())
 	v, _ := world.StoreOf(e.view)
 	if changed := e.doc.HierarchyEvents(); len(changed) > 0 {
-		focus := e.rows[e.selected].id
-		anchor := e.rows[e.anchor].id
+		var focus, anchor uuid.UUID
+		if len(e.rows) > 0 {
+			focus, anchor = e.rows[e.selected].id, e.rows[e.anchor].id
+		}
 		if err := e.patchRows(st, v, changed); err != nil {
 			e.status = err.Error()
 			return
@@ -181,8 +190,12 @@ func (e *editor) refresh() {
 				e.anchor = i
 			}
 		}
-		delete(e.extra, e.rows[e.selected].id)
-		e.reveal()
+		if len(e.rows) == 0 {
+			e.clearSelection()
+		} else {
+			delete(e.extra, e.rows[e.selected].id)
+			e.reveal()
+		}
 	}
 	e.poseCamera(v)
 	for i, r := range e.rows {

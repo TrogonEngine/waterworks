@@ -40,13 +40,16 @@ func (e *editor) workspacePath() string {
 }
 
 func (e *editor) saveWorkspace() error {
-	if e.doc == nil || len(e.rows) == 0 {
+	if e.doc == nil {
 		return nil
 	}
 	if err := e.doc.RetryJournal(); err != nil {
 		return err
 	}
-	w := workspace{Dock: e.dock, Version: 1, Active: filepath.Clean(e.file), Selection: e.rows[e.selected].id, Focus: e.focus, Angle: e.angle, Tilt: e.tilt, Distance: e.distance, Axis: e.axis, Tool: e.mode, Local: e.local}
+	w := workspace{Dock: e.dock, Version: 1, Active: filepath.Clean(e.file), Focus: e.focus, Angle: e.angle, Tilt: e.tilt, Distance: e.distance, Axis: e.axis, Tool: e.mode, Local: e.local}
+	if len(e.rows) > 0 {
+		w.Selection = e.rows[e.selected].id
+	}
 	if e.mat != nil && !e.mat.pending {
 		if err := e.mat.doc.Session().RetryJournal(); err != nil {
 			return err

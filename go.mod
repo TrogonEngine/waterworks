@@ -7,6 +7,7 @@ toolchain go1.27.1
 require (
 	github.com/coregx/signals v0.1.1 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
+	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/go-webgpu/goffi v0.6.8 // indirect
 	github.com/go-webgpu/webgpu v0.5.5 // indirect
 	github.com/gogpu/audio v0.1.0 // indirect
@@ -30,5 +31,5 @@ replace github.com/gogpu/audio => github.com/trogonengine/audio v0.1.1-0.2026121
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/trogon v0.0.0-20261212181531-6a28d75ca2e3
+	github.com/trogonengine/trogon v0.0.0-20261212214717-397f5c803608
 )

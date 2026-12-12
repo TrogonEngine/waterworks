@@ -255,3 +255,40 @@ func TestBookFractionalScroll(t *testing.T) {
 	m.ReadBook()
 	check(.25, 0)
 }
+
+func TestAudioPreviewGain(t *testing.T) {
+	app := core.NewApp()
+	if err := input.Install(app); err != nil {
+		t.Fatal(err)
+	}
+	a := app.MustResource[*core.ActionMap]()
+	p := settings.Defaults("en")
+	p.Master, p.Music, p.SFX, p.UI, p.Voice = .5, .8, .6, .4, .2
+	var m ui.Menu
+	press := func(name string, row int) ui.Result {
+		return m.Tick(core.ActionSnapshot{Pressed: a.Action(name)}, a, &p, false, row)
+	}
+	press("menu.click", 1)
+	press("menu.click", 0)
+	before := p
+	for i, want := range []float32{.5, .4, .3, .2, .1} {
+		r := press("menu.click", i)
+		if !r.Preview || r.PreviewGain != want || r.Command != session.None || r.Changed || p != before {
+			t.Fatalf("row %d, want gain %g without an edit, got %+v", i, want, r)
+		}
+	}
+	p.Voice = .05
+	if r := press("menu.left", -1); !r.Preview || r.PreviewGain != 0 || !r.Changed || r.Command != session.Voice || p.Voice != 0 {
+		t.Fatal("zero must silence the previous preview", r)
+	}
+	if r := press("menu.left", -1); r.Changed || r.Command != session.None {
+		t.Fatal("clamp generated another command", r)
+	}
+	p.Master = 0
+	if r := press("menu.click", 2); !r.Preview || r.PreviewGain != 0 {
+		t.Fatal("preview bypassed master mute", r)
+	}
+	if r := press("menu.click", 5); r.Preview {
+		t.Fatal("toggle played a tone", r)
+	}
+}

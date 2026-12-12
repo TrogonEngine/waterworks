@@ -101,7 +101,7 @@ func (p *schemaPanel) packet(w, h int) *ui.FieldPanel {
 			value = edit.text
 			out.Caret, out.Anchor = edit.caret, edit.anchor
 		}
-		line := ui.FieldLine{Label: r.Label, Value: value, ReadOnly: r.Schema.Kind == core.KindUUID && referenceKind(r) == ""}
+		line := ui.FieldLine{Label: r.Label, Value: value, ReadOnly: r.Schema.Kind == core.KindUUID && r.Schema.Reference != "" && referenceKind(r) == ""}
 		if r.Lane == inspector.ColourLane {
 			p.colourLine(first+i, &line)
 		}
@@ -267,9 +267,13 @@ func (e *editor) fieldKey(k chord) {
 		case core.KindBool:
 			e.commitField(strconv.FormatBool(f.Mixed || f.Value != "true"))
 		case core.KindUUID:
-			if err := e.chooseReference(f); err != nil {
-				p.message = err.Error()
+			if f.Schema.Reference != "" {
+				if err := e.chooseReference(f); err != nil {
+					p.message = err.Error()
+				}
+				break
 			}
+			fallthrough // plain UUID data is typed like text
 		default:
 			s := f.Value
 			if f.Mixed {

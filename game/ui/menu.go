@@ -45,6 +45,10 @@ type Result struct {
 	Start, Quit, Changed bool
 	Command              session.Command
 	Value                float32
+	// Preview is local feedback. Listening at the current level does not
+	// issue a simulation command or dirty the settings file.
+	Preview     bool
+	PreviewGain float32
 }
 
 type Translator interface {
@@ -271,10 +275,18 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 			command session.Command
 			value   *float32
 		}{{session.Master, &p.Master}, {session.Music, &p.Music}, {session.SFX, &p.SFX}, {session.UI, &p.UI}, {session.Voice, &p.Voice}}
-		if m.focus < len(channels) && delta != 0 {
+		if m.focus < len(channels) && (delta != 0 || activate) {
 			ch := channels[m.focus]
-			*ch.value = min(max(*ch.value+float32(delta)*.05, 0), 1)
-			return Result{Changed: true, Command: ch.command, Value: *ch.value}
+			level := min(max(*ch.value+float32(delta)*.05, 0), 1)
+			r := Result{Preview: true, PreviewGain: level}
+			if ch.command != session.Master {
+				r.PreviewGain *= p.Master
+			}
+			if level != *ch.value {
+				*ch.value = level
+				r.Changed, r.Command, r.Value = true, ch.command, level
+			}
+			return r
 		}
 		if m.focus == 5 && activate {
 			p.MuteUnfocused = !p.MuteUnfocused

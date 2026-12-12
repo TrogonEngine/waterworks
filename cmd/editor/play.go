@@ -129,7 +129,10 @@ func (e *editor) stopPlay() error {
 	return err
 }
 func (e *editor) Shutdown(*core.App) error {
-	err := errors.Join(e.stopPlay(), e.browser.close())
+	if e.lab != nil {
+		e.dock = e.lab.dock
+	}
+	err := errors.Join(e.stopPlay(), e.browser.close(), e.shutdownLab())
 	if e.ready {
 		err = errors.Join(err, e.saveWorkspace())
 	}

@@ -19,6 +19,7 @@ type Scene struct {
 	hum         a.Sound
 	humming     bool
 	click, hiss *a.Clip
+	clink       *a.Clip // glass: a bottle taken, put back or handed over
 	step        [2]*a.Clip
 	lastStep    uint64
 	active      [3]bool
@@ -51,6 +52,17 @@ func New(out a.Output) *Scene {
 	for i := range s.click.PCM {
 		t := float64(i) / 48000
 		s.click.PCM[i] = float32(.25 * math.Exp(-45*t) * math.Sin(2*math.Pi*(960-1600*t)*t))
+	}
+	// Struck glass: inharmonic partials from 2.3 to 7.9 kHz that ring for
+	// about a third of a second, well apart from the click's falling chirp.
+	s.clink = &a.Clip{Format: a.Format{Rate: 48000, Channels: 1}, PCM: make([]float32, 19200)}
+	for i := range s.clink.PCM {
+		t := float64(i) / 48000
+		v := 0.
+		for _, p := range [...]struct{ hz, gain, decay float64 }{{2310, .11, 14}, {3870, .08, 18}, {5560, .05, 24}, {7930, .03, 32}} {
+			v += p.gain * math.Exp(-p.decay*t) * math.Sin(2*math.Pi*p.hz*t)
+		}
+		s.clink.PCM[i] = float32(v * min(1, t*4800))
 	}
 	s.hiss = &a.Clip{Format: a.Format{Rate: 48000, Channels: 1}, PCM: make([]float32, 21600)}
 	// A short high-passed burst for an incorrect valve sequence.
@@ -161,7 +173,11 @@ func (s *Scene) Update(sim *session.Session, p settings.Preferences) {
 		send(a.Command{Kind: a.Play, ID: 5, Sound: a.Sound{Clip: s.hiss, Bus: a.SFX, Gain: .7, Priority: 2}})
 	}
 	if cues.Click != "" {
-		send(a.Command{Kind: a.Play, ID: 4, Sound: a.Sound{Clip: s.click, Bus: a.SFX, Gain: .5, Priority: 2}})
+		clip := s.click
+		if cues.Glass {
+			clip = s.clink
+		}
+		send(a.Command{Kind: a.Play, ID: 4, Sound: a.Sound{Clip: clip, Bus: a.SFX, Gain: .5, Priority: 2}})
 	}
 	s.last = h
 }

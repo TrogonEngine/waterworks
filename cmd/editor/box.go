@@ -29,6 +29,10 @@ func selectable(st world.Store, r entry) bool {
 }
 
 func (e *editor) boxPointer(kind core.InputKind, x, y int) {
+	if e.box == nil || len(e.rows) == 0 {
+		e.box = nil
+		return
+	}
 	box := e.box
 	box.bounds = image.Rect(box.start.X, box.start.Y, x, y).Intersect(e.dock.Viewport(e.width, e.height))
 	e.layer = nil
@@ -59,6 +63,9 @@ func (e *editor) boxPointer(kind core.InputKind, x, y int) {
 // Scan in hierarchy order for a stable primary. Commit the IDs together
 // so a cancelled drag never disturbs the previous selection.
 func (e *editor) selectBox(bounds image.Rectangle, add bool) {
+	if len(e.rows) == 0 {
+		return
+	}
 	st, _ := world.StoreOf(e.doc.World())
 	view, _ := world.StoreOf(e.view)
 	cam := view.Get(e.camera, world.TransformComponentID).(*world.Transform)

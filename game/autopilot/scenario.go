@@ -163,13 +163,17 @@ func (f *PredicateFailure) Error() string { return f.Detail }
 
 func (p Pilot) Run(sc Scenario, restore bool) error {
 	for i, step := range sc.Steps {
-		if err := p.perform(step, restore); err != nil {
+		if err := p.RunStep(step, restore); err != nil {
 			return fmt.Errorf("%s step %d at tick %d: %w", sc.Name, i, p.Session.Tick(), err)
 		}
 	}
 	return nil
 }
-func (p Pilot) perform(step Step, restore bool) error {
+
+// RunStep executes one validated scenario step with the same checks as Run.
+// With restore enabled, a checkpoint step plays a disposable branch and
+// verifies that the simulation rewinds to the captured tick and hash.
+func (p Pilot) RunStep(step Step, restore bool) error {
 	switch {
 	case step.Measure != "":
 		return p.measure(step.Measure)
@@ -275,6 +279,22 @@ func (p Pilot) perform(step Step, restore bool) error {
 		}
 	case "analysed":
 		if h.Store.Analysed {
+			return nil
+		}
+	case "decoy-reach":
+		if p.Session.Reachable() > 0 {
+			return nil
+		}
+	case "decoy":
+		if p.Session.Carried() > 0 {
+			return nil
+		}
+	case "hands-empty":
+		if h.Store.Carry == (uuid.UUID{}) && !h.Store.Analysed && h.Store.Spent == 0 {
+			return nil
+		}
+	case "rejected":
+		if h.Store.Spent != 0 && h.Store.Carry == (uuid.UUID{}) && !h.Store.Analysed {
 			return nil
 		}
 	case "gallery":

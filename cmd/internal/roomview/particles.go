@@ -27,6 +27,7 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 			return
 		}
 		view.trim.insert(pk.Back())
+		view.stock.insertSigns(pk.Back())
 		view.irradiance(pk.Back(), r, sim.Position())
 		if err := view.entry.draw(pk.Back(), r, sim.Position(), sim.Hall().Powered); err != nil {
 			fail(err)

@@ -168,7 +168,7 @@ func compile(inputs ...[]byte) ([]byte, error) {
 		seen[c.Entity] = fields
 		entities = append(entities, entity{c.Entity, fields})
 	}
-	raw, err := json.Marshal(map[string]any{"schema_version": 1, "entities": entities})
+	raw, err := json.Marshal(map[string]any{"schema_version": world.SceneVersion, "entities": entities})
 	if err != nil {
 		return nil, err
 	}

@@ -2,6 +2,30 @@
 
 A six-room 3D puzzle game and reference project for [Trogon](https://github.com/TrogonEngine/trogon). This repository contains the game, authored scenes, characters, localization, graphical editor, scenarios and visual regression tests. The engine is pinned in [go.mod](go.mod).
 
+## Run a playtest and investigate a failure
+
+This local editor build needs the matching Trogon checkout in the same Go workspace. From the parent directory, run `go work init ./trogon ./waterworks` only if you have no workspace yet. From Waterworks, run `CGO_ENABLED=0 go run ./cmd/editor`. The default workspace keeps the scene and inspector visible while you run local tests. Use **Ctrl+K** to focus the scene goal, **Ctrl+G** to open the full playtest lab, or launch with `-playtests` for that panel. Use **Hierarchy** or `-manual` for the manual editor.
+
+Choose **Codex** or **Claude Code** in the left dock. The CLI indicator checks installation only. Verify sign-in with `codex login status` or `claude auth status`. If necessary, use `codex login` or `claude auth login` in a terminal. Selecting a provider sends nothing. **Propose** requests changes to one selected entity. **Attach result** includes one measured record. **Auto-compare** runs local tests on the first preview and original before review. Use **Changes** to inspect the actual differences. **Apply edit** and **Discard** are separate decisions. For more options, open the lab, where the provider button switches between CLIs.
+
+- **Run suite** plays the [scenario folder](testdata/scenarios/refgame) on a copy of the open level, including unsaved rooms. Enter reruns the suite. The first failing row shows the step, action, tick, seed and state hash. Use the arrow keys to select a result and Page Up or Page Down to scroll the details.
+- **Sweep step height** tests 36 heights twice on each of three routes. Select 38 and 39 cm to see which route changes. The overview strip is clickable when there is space.
+- **Copy evidence** gives you the selected record. **Ask Codex** or **Ask Claude Code** sends that record to the signed-in CLI for analysis. The answer is a hypothesis you can test. No account is needed for simulations.
+- **Scene edits** takes a one-line prompt for a selected entity. You can attach the highlighted playtest result. Use **Copy brief** to inspect what would be sent. Ask the selected provider for alternatives or use **Paste plan** with a JSON response. The model receives the prompt, entity name, transform and any explicitly attached result. A request can consume account quota.
+- Select an alternative to preview it. Use **Compare suite** or **Compare heights** to test the original and proposed levels, depending on the last run. **Apply edit** makes one undoable change. Escape closes the panel and discards an unapproved preview. Ctrl+Z undoes an approved edit after closing.
+
+### Reproduce the ledge experiment offline
+
+Open the default level and select **Hierarchy**. Use **Ctrl+Tab** to reach `sluice.scene` and select `tall step`. Open the lab, run **Sweep step height**, and switch to **Scene edits**. Enter “Raise the step by ten centimetres” and paste this plan using **Paste plan**.
+
+```json
+{"alternatives":[{"title":"Raise the step","rationale":"Test whether the side approach stays blocked.","position":[-0.3,-4.175,-22.7]}]}
+```
+
+Choose **Compare heights**. With the current layout the original passes at 29–38 cm and the preview at 29–48 cm. Escape leaves the level untouched. Run the same comparison in an automated test with `CGO_ENABLED=0 go test ./cmd/editor -run TestLabSweepAndCompareUnsavedProposal -v`.
+
+For scripts, run [the playtest CLI](cmd/playtest) or [the traversal check](cmd/traversal) from this directory. The CLI uses compiled levels. Rebuild after saving edits.
+
 ## Play and edit
 
 Run from this directory with Go 1.27.1 and a compatible desktop graphics driver.

@@ -174,8 +174,10 @@ func TestMuffledHub(t *testing.T) {
 			if !measured && Listener(sim).Room == 5 && sim.Position()[0] > 18.6 && sim.Hall().Store.Doors == [2]int{} {
 				// Same position and pump loops, with both portals bypassed only
 				// for the reference mix. Never change the simulation's doors.
-				m.Submit(a.Command{Kind: a.Stop, ID: 6})
-				m.Submit(a.Command{Kind: a.Stop, ID: 7})
+				// Stop the seal's click and the footsteps: only pumps count.
+				for id := uint32(4); id <= 7; id++ {
+					m.Submit(a.Command{Kind: a.Stop, ID: id})
+				}
 				b := make([]float32, 96000)
 				energy := func() float64 {
 					m.Render(frames[:])

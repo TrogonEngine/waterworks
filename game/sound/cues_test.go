@@ -2,6 +2,7 @@ package sound
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	a "github.com/trogonengine/trogon/contracts/audio"
@@ -13,19 +14,23 @@ import (
 type cueOutput struct {
 	a.Output
 	click, hiss bool
+	clip        *a.Clip // of the click voice
 }
 
 func (o *cueOutput) Submit(c a.Command) bool {
 	if c.Kind == a.Play {
 		o.click = o.click || c.ID == 4
 		o.hiss = o.hiss || c.ID == 5
+		if c.ID == 4 {
+			o.clip = c.Sound.Clip
+		}
 	}
 	return true
 }
 
 func TestSoundCaptions(t *testing.T) {
 	seen := map[string]int{}
-	for _, route := range []string{"maps", "store"} {
+	for _, route := range []string{"maps", "store", "decoys"} {
 		p := settings.Defaults("en")
 		s, err := session.NewStreaming(42, p)
 		if err != nil {
@@ -48,11 +53,16 @@ func TestSoundCaptions(t *testing.T) {
 			if err := s.Step(frame); err != nil {
 				return err
 			}
-			out.click, out.hiss = false, false
+			out.click, out.hiss, out.clip = false, false, nil
 			scene.Update(s, p)
-			key := Changes(before, s.Hall()).Caption()
+			cues := Changes(before, s.Hall())
+			key := cues.Caption()
 			if (key != "") != (out.click || out.hiss) || (key == "hud.reset") != out.hiss {
 				t.Fatalf("%s tick %d: caption %q, click %t hiss %t", route, s.Tick(), key, out.click, out.hiss)
+			}
+			// Bottles clink; every other mechanism clicks.
+			if out.click && (out.clip == scene.clink) != strings.HasPrefix(cues.Click, "hud.sample") {
+				t.Fatalf("%s tick %d: %s played the wrong sound", route, s.Tick(), cues.Click)
 			}
 			if key != "" {
 				seen[key]++
@@ -67,14 +77,15 @@ func TestSoundCaptions(t *testing.T) {
 	for _, key := range []string{
 		"hud.breakerClick", "hud.plateDown", "hud.plateUp", "hud.fuseTaken", "hud.pumpsStart",
 		"hud.sampleTaken", "hud.sampleAnalysed", "hud.switchClick", "hud.relays", "hud.galleryOpen",
-		"hud.reset", "hud.valveClick", "hud.gateOpen",
+		"hud.reset", "hud.valveClick", "hud.gateOpen", "hud.boardLit", "hud.sealOpens", "hud.sealShut",
+		"hud.sampleRejected", "hud.sampleReturned",
 	} {
 		if seen[key] == 0 {
 			t.Errorf("missing %s", key)
 		}
 	}
-	if seen["hud.reset"] != 1 || seen["hud.pumpsStart"] != 2 {
-		t.Error("expected one hiss on the map route and a pump start on both routes")
+	if seen["hud.reset"] != 1 || seen["hud.pumpsStart"] != 3 {
+		t.Error("expected one hiss on the map route and a pump start on every route")
 	}
 }
 
@@ -92,4 +103,39 @@ func TestSoundCueEdges(t *testing.T) {
 	if Changes(reset, reset) != (Cues{}) {
 		t.Fatal("repeated cue")
 	}
+}
+
+// A bottle must not sound like a switch: the clink sits above 2 kHz and
+// rings longer than the click, which stays below 1.2 kHz.
+func TestClinkDiffersFromClick(t *testing.T) {
+	scene := New(&cueOutput{})
+	pitch := func(c *a.Clip) (hz float64, ring float64) {
+		crossings, peak, last := 0, float32(0), 0
+		for i := 1; i < len(c.PCM); i++ {
+			if (c.PCM[i-1] < 0) != (c.PCM[i] < 0) {
+				crossings++
+			}
+			peak = max(peak, abs32(c.PCM[i]))
+		}
+		for i, v := range c.PCM {
+			if abs32(v) > peak/10 {
+				last = i
+			}
+		}
+		rate := float64(c.Format.Rate)
+		return float64(crossings) / 2 / (float64(len(c.PCM)) / rate), float64(last) / rate
+	}
+	clickHz, clickRing := pitch(scene.click)
+	clinkHz, clinkRing := pitch(scene.clink)
+	t.Logf("click %.0f Hz, -20 dB after %.0f ms; clink %.0f Hz, after %.0f ms", clickHz, clickRing*1000, clinkHz, clinkRing*1000)
+	if clickHz > 1200 || clinkHz < 2000 || clinkRing < 2*clickRing {
+		t.Fatal("the clink is not distinct from the click")
+	}
+}
+
+func abs32(v float32) float32 {
+	if v < 0 {
+		return -v
+	}
+	return v
 }

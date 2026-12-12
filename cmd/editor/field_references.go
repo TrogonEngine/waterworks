@@ -29,7 +29,20 @@ func referenceKind(f inspector.Field) string {
 	case "asset:material":
 		return "material"
 	}
+	if strings.HasPrefix(f.Schema.Reference, "asset:") {
+		return "asset"
+	}
 	return ""
+}
+
+// assetImporter is the importer whose assets an "asset:<type>" reference
+// accepts. Types are named for what they hold; importers for their source.
+func assetImporter(f inspector.Field) string {
+	t := strings.TrimPrefix(f.Schema.Reference, "asset:")
+	if t == "shader" {
+		return "wgsl"
+	}
+	return t
 }
 
 func (e *editor) chooseReference(f inspector.Field) error {
@@ -55,9 +68,15 @@ func (e *editor) chooseReference(f inspector.Field) error {
 				add(r.name, r.id, browser.Item{})
 			}
 		}
-	case "material", "gltf":
+	case "material", "gltf", "asset":
 		if kind == "material" {
 			add("Default material", uuid.UUID{}, browser.Item{})
+		} else if kind == "asset" {
+			add("None", uuid.UUID{}, browser.Item{})
+		}
+		importer := kind
+		if kind == "asset" {
+			importer = assetImporter(f)
 		}
 		root, err := assetRoot(e.root)
 		if err != nil {
@@ -69,7 +88,7 @@ func (e *editor) chooseReference(f inspector.Field) error {
 			return err
 		}
 		for _, item := range items {
-			if item.Importer != kind {
+			if item.Importer != importer {
 				continue
 			}
 			id := item.ID.UUID()
@@ -81,7 +100,7 @@ func (e *editor) chooseReference(f inspector.Field) error {
 	default:
 		return fmt.Errorf("unknown reference type")
 	}
-	if len(q.rows) == 0 {
+	if len(q.rows) == 0 || kind == "asset" && len(q.rows) == 1 {
 		return fmt.Errorf("no matching assets")
 	}
 	e.fields = q
@@ -144,6 +163,10 @@ func (e *editor) checkReference(f inspector.Field, c referenceChoice) error {
 				return err
 			}
 			e.rememberMaterial(c.item.ID, doc)
+		}
+	case "asset":
+		if c.id != (uuid.UUID{}) && (c.item.Importer != assetImporter(f) || c.id != c.item.ID.UUID()) {
+			return fmt.Errorf("expected a %s asset", assetImporter(f))
 		}
 	case "gltf":
 		if e.meshes == nil || c.item.Importer != "gltf" || c.id != meshID(c.item) {

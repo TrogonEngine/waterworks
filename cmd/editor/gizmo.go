@@ -35,7 +35,7 @@ type drag struct {
 }
 
 func (e *editor) axes() (out [3]ui.Handle) {
-	if e.play != nil || e.mode == selectTool || e.view == nil {
+	if len(e.rows) == 0 || e.play != nil || e.mode == selectTool || e.view == nil {
 		return
 	}
 	source, _ := world.StoreOf(e.doc.World())
@@ -73,7 +73,7 @@ func (e *editor) axes() (out [3]ui.Handle) {
 		}
 		end := center.Add(d.Normalize().Mul(76))
 		l, r, b := e.dock.Sizes(e.width, e.height)
-		if end[0] < float32(l+14) || end[0] > float32(e.width-r-14) || end[1] < ui.EditorTop+14 || end[1] > float32(e.height-b-14) {
+		if end[0] < float32(l+14) || end[0] > float32(e.width-r-14) || end[1] < ui.ViewTop+14 || end[1] > float32(e.height-b-14) {
 			continue
 		}
 		out[i] = ui.Handle{From: center, To: end, Visible: true}
@@ -143,7 +143,7 @@ func snap(value, interval float32) float32 {
 // rounding error. Only release submits a command to the edit world.
 func (e *editor) previewDrag(x, y float32, ctrl bool) (core.Command, error) {
 	d := e.drag
-	if e.doc.Revision() != d.revision {
+	if d == nil || len(e.rows) == 0 || e.doc.Revision() != d.revision {
 		return core.Command{}, fmt.Errorf("scene changed during drag")
 	}
 	delta := mgl32.Vec2{x, y}.Sub(d.origin).Dot(d.unit)
@@ -164,8 +164,11 @@ func (e *editor) previewDrag(x, y float32, ctrl bool) (core.Command, error) {
 			return core.Command{}, err
 		}
 	}
+	// The proxies are roots, and world.propagate_edit runs in PostUpdate
+	// after both callers (input in FixedUpdate, queued work in PreUpdate),
+	// so a full propagation here only repeated that pass for every pointer
+	// event: about 9,000 transforms per motion with a large scene.
 	view.Touch()
-	view.Propagate()
 	return d.commands[0], nil
 }
 

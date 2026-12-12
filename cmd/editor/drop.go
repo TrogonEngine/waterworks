@@ -91,7 +91,7 @@ func (e *editor) finishDrop(x, y float32) {
 	e.browser.drag = nil
 	e.layer = nil
 	l, r, b := e.dock.Sizes(e.width, e.height)
-	if x <= float32(l) || x >= float32(e.width-r) || y <= ui.EditorTop || y >= float32(e.height-b) || e.play != nil && (!e.play.ejected || e.play.failure != nil) {
+	if x <= float32(l) || x >= float32(e.width-r) || y <= ui.ViewTop || y >= float32(e.height-b) || e.play != nil && (!e.play.ejected || e.play.failure != nil) {
 		return
 	}
 	if err := e.dropMesh(item, x, y); err != nil {

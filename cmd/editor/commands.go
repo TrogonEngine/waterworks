@@ -38,6 +38,7 @@ var commands = []command{
 	{"file.room", "File", "Next room", ctrl(platform.KeyTab)},
 	{"edit.undo", "Edit", "Undo", ctrl(platform.KeyZ)},
 	{"edit.redo", "Edit", "Redo", ctrl(platform.KeyY)},
+	{"edit.addBlock", "Edit", "Add block", chord{platform.KeyN, true, true}},
 	{"edit.copy", "Edit", "Copy selection", ctrl(platform.KeyC)},
 	{"edit.paste", "Edit", "Paste selection", ctrl(platform.KeyV)},
 	{"edit.move", "Edit", "Move to room", ctrl(platform.KeyJ)},
@@ -68,11 +69,13 @@ var commands = []command{
 	{"view.right", "View", "Orbit right", key(platform.KeyD)},
 	{"view.in", "View", "Zoom in", key(platform.KeyPageUp)},
 	{"view.out", "View", "Zoom out", key(platform.KeyPageDown)},
+	{"view.agents", "View", "Agent workspace", ctrl(platform.KeyK)},
+	{"view.playtests", "View", "Playtest lab", ctrl(platform.KeyG)},
 	{"view.palette", "View", "Command palette", chord{platform.KeyP, true, true}},
 	{"play.start", "Play", "Play scene", key(platform.KeyF1 + 4)},
 	{"play.stop", "Play", "Stop", chord{platform.KeyF1 + 4, false, true}},
 	{"play.toggle", "Play", "Pause or resume", key(platform.KeyF1 + 5)},
-	{"play.keep", "Play", "Keep spawned entities", ctrl(platform.KeyK)},
+	{"play.keep", "Play", "Keep spawned entities", chord{platform.KeyK, true, true}},
 	{"play.eject", "Play", "Toggle eject", key(platform.KeyF1 + 7)},
 	{"play.pause", "Play", "Pause", key(platform.KeyEscape)},
 }
@@ -105,6 +108,12 @@ const palette = "Commands"
 func (e *editor) enabled(c command) bool {
 	p := e.play
 	switch c.id {
+	case "edit.addBlock":
+		return p == nil
+	case "edit.move":
+		return p == nil && len(e.rows) > 0
+	case "edit.hide", "edit.next", "edit.previous", "view.focus", "tools.less", "tools.more":
+		return len(e.rows) > 0 && (p == nil || p.ejected)
 	case "edit.transformReset":
 		return len(e.rows) > 0 && (p == nil || p.ejected)
 	case "edit.transformCopy":
@@ -147,6 +156,8 @@ func (e *editor) enabled(c command) bool {
 		return !e.clipboard.Empty() && (p == nil || p.ejected)
 	case "view.fields":
 		return p == nil && len(e.rows) > 0
+	case "view.playtests", "view.agents":
+		return p == nil
 	case "view.palette":
 		return true
 	case "file.recoverAsset":
@@ -155,7 +166,7 @@ func (e *editor) enabled(c command) bool {
 		return p == nil && len(e.rows) > 0 && e.rows[e.selected].mesh
 	case "room.unload", "room.earlier", "room.later":
 		return p == nil && e.level != "" && e.file != e.level
-	case "room.new", "edit.move", "file.saveAll", "view.rooms", "file.open", "file.copy", "file.room", "play.start":
+	case "room.new", "file.saveAll", "view.rooms", "file.open", "file.copy", "file.room", "play.start":
 		return p == nil
 	case "play.keep":
 		return p != nil && p.ejected && p.failure == nil && len(p.selected) > 0
@@ -229,7 +240,18 @@ func (e *editor) clickMenu(x, y int) bool {
 	return true
 }
 func (e *editor) shortcut(k chord) {
+	if e.lab != nil && !e.viewportGesture() {
+		e.labKey(k)
+		return
+	}
 	e.rowDrag = nil
+	if e.play != nil && k == ctrl(platform.KeyK) {
+		k.shift = true
+	}
+	if e.filterFocus && e.checkout == nil && e.conflict == nil && len(e.reports) == 0 {
+		e.filterInput(k)
+		return
+	}
 	if e.checkout != nil {
 		e.checkoutKey(k)
 		return
@@ -364,6 +386,12 @@ func (e *editor) execute(c command) {
 	case "view.fields":
 		e.openFields()
 		return
+	case "view.agents":
+		e.openMission(true)
+		return
+	case "view.playtests":
+		e.openLab()
+		return
 	case "view.palette":
 		e.menu.group = palette
 		return
@@ -400,6 +428,8 @@ func (e *editor) execute(c command) {
 		e.showConflict(err, false)
 	case "edit.copy":
 		e.clipboard, err = e.doc.Copy(e.selectedIDs())
+	case "edit.addBlock":
+		err = e.addBlock()
 	case "edit.paste", "edit.undo", "edit.redo":
 		activeWorld := e.doc.World()
 		st, _ := world.StoreOf(activeWorld)
@@ -497,7 +527,10 @@ func (e *editor) execute(c command) {
 		e.distance = min(45, e.distance+1)
 	}
 	if c.group != "Play" {
-		e.status = c.label + "    /    " + e.rows[e.selected].name
+		e.status = c.label
+		if len(e.rows) > 0 {
+			e.status += "    /    " + e.rows[e.selected].name
+		}
 		if c.id == "file.save" {
 			e.status = "Saved    /    " + e.file
 		}

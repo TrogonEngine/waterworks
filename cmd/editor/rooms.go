@@ -15,11 +15,28 @@ import (
 // Resolve GUIDs from the level document first, then overlay every open
 // room. PIE and navigation must see the same unsaved transforms.
 func (e *editor) levelSources() (*rooms.Bundle, error) {
+	return e.levelSourcesWith(nil, nil)
+}
+
+// An optional candidate replaces one document before prefab hashing and
+// room assembly. Refuse to test an unchanged bundle for an unlinked scene.
+func (e *editor) levelSourcesWith(candidate *document.Document, proposed []byte) (*rooms.Bundle, error) {
 	if e.opened == nil {
 		e.level = filepath.Clean(e.file)
 		e.opened = map[string]*document.Document{e.level: e.doc}
 	}
-	data, err := e.opened[e.level].Snapshot()
+	used := false
+	snapshot := func(d *document.Document) ([]byte, error) {
+		if d == nil {
+			return nil, fmt.Errorf("open a Waterworks level to run tests")
+		}
+		if d == candidate {
+			used = true
+			return proposed, nil
+		}
+		return d.Snapshot()
+	}
+	data, err := snapshot(e.opened[e.level])
 	if err != nil {
 		return nil, err
 	}
@@ -29,9 +46,13 @@ func (e *editor) levelSources() (*rooms.Bundle, error) {
 	}
 	defer dir.Close()
 	edits := map[string][]byte{}
+	var prefab string
 	for path, d := range e.opened {
-		if filepath.Ext(path) == ".prefab" && d.Dirty() {
-			edits[filepath.Base(path)], err = d.Snapshot()
+		if filepath.Ext(path) == ".prefab" && (d == candidate || d.Dirty()) {
+			if d == candidate {
+				prefab = filepath.Base(path)
+			}
+			edits[filepath.Base(path)], err = snapshot(d)
 			if err != nil {
 				return nil, err
 			}
@@ -43,10 +64,18 @@ func (e *editor) levelSources() (*rooms.Bundle, error) {
 	}
 	for i, file := range b.RoomFiles {
 		if d := e.opened[filepath.Join(filepath.Dir(e.level), file)]; d != nil {
-			b.Scenes[i+1], err = d.Snapshot()
+			b.Scenes[i+1], err = snapshot(d)
 			if err != nil {
 				return nil, err
 			}
+		}
+	}
+	if candidate != nil && !used {
+		return nil, fmt.Errorf("selected document is not linked to this level")
+	}
+	if prefab != "" {
+		if _, ok := b.PrefabFiles[prefab]; !ok {
+			return nil, fmt.Errorf("prefab %q is missing from the level library", prefab)
 		}
 	}
 	return b, nil

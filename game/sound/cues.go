@@ -1,6 +1,10 @@
 package sound
 
-import "github.com/trogonengine/waterworks/game/session"
+import (
+	"uuid"
+
+	"github.com/trogonengine/waterworks/game/session"
+)
 
 // Cues describes the informational sounds of one completed tick. Click
 // names the mechanism for localization. A failed valve sequence can make
@@ -8,6 +12,9 @@ import "github.com/trogonengine/waterworks/game/session"
 type Cues struct {
 	Click string
 	Hiss  bool
+	// Glass marks a bottle being taken, put back or handed over: it plays
+	// a glass clink in place of the mechanical click.
+	Glass bool
 }
 
 // Changes is independent of the mixer, so captions work when muted or
@@ -31,9 +38,16 @@ func Changes(last, h session.Hall) Cues {
 			c.Click = "hud.fuseDropped"
 		}
 	case last.Store.Carry != h.Store.Carry:
-		c.Click = "hud.sampleTaken"
-		if h.Store.Analysed {
+		c.Glass = true
+		switch {
+		case h.Store.Analysed:
 			c.Click = "hud.sampleAnalysed"
+		case h.Store.Spent != last.Store.Spent:
+			c.Click = "hud.sampleRejected"
+		case h.Store.Carry == (uuid.UUID{}):
+			c.Click = "hud.sampleReturned"
+		default:
+			c.Click = "hud.sampleTaken"
 		}
 	case last.Powered != h.Powered:
 		c.Click = "hud.breakerClick"
@@ -48,6 +62,23 @@ func Changes(last, h session.Hall) Cues {
 			c.Click = "hud.galleryOpen"
 		} else if last.Gallery.Dial != h.Gallery.Dial {
 			c.Click = "hud.switchClick"
+		} else {
+			// A board out of sight finishing its chase is still news.
+			for i, n := range h.Gallery.Columns {
+				if n == 8 && last.Gallery.Columns[i] < 8 {
+					c.Click = "hud.boardLit"
+				}
+			}
+		}
+	case last.Store.Doors != h.Store.Doors:
+		// The airlock's seals: only the start of travel and the closed stop.
+		for i, n := range h.Store.Doors {
+			switch was := last.Store.Doors[i]; {
+			case was == 0 && n > 0:
+				c.Click = "hud.sealOpens"
+			case was > 0 && n == 0:
+				c.Click = "hud.sealShut"
+			}
 		}
 	}
 	return c

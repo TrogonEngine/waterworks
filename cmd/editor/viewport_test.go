@@ -16,9 +16,9 @@ func TestViewportInspectorMinimum(t *testing.T) {
 		left, right int
 		want        image.Rectangle
 	}{
-		{2500, 2500, image.Rect(360, 74, 1080, 764)},
-		{2750, 2250, image.Rect(395, 74, 1115, 764)},
-		{3000, 2000, image.Rect(432, 74, 1145, 764)},
+		{2500, 2500, image.Rect(360, 172, 1080, 764)},
+		{2750, 2250, image.Rect(395, 172, 1115, 764)},
+		{3000, 2000, image.Rect(432, 172, 1145, 764)},
 	} {
 		layer, got := viewportLayout(ui.Dock{Left: tc.left, Right: tc.right}, 1440, 900, 1.5)
 		if layer != image.Pt(1056, 660) || got != tc.want {
@@ -34,8 +34,8 @@ func TestViewportLayout(t *testing.T) {
 		scale float64
 		panel image.Rectangle
 	}{
-		{1440, 900, 1, image.Rect(238, 54, 1182, 800)},
-		{2160, 1350, 1.5, image.Rect(357, 81, 1773, 1200)},
+		{1440, 900, 1, image.Rect(238, 126, 1182, 800)},
+		{2160, 1350, 1.5, image.Rect(357, 189, 1773, 1200)},
 	} {
 		layer, r := viewportLayout(ui.Dock{}, tc.w, tc.h, tc.scale)
 		if layer != image.Pt(1440, 900) || r != tc.panel {

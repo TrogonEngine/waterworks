@@ -210,6 +210,9 @@ func (b *benchRun) sample(f perf.FrameStats, images uint64) {
 		}
 	}
 	b.periods = append(b.periods, int64(now-b.previous))
+	if b.traversal != nil {
+		b.traversal.presented(now - b.previous)
+	}
 	b.previous = now
 	b.draws = append(b.draws, int64(f.Draws))
 	b.histogram[f.Ticks]++

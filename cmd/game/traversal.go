@@ -10,6 +10,7 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/trogon/contracts/world"
 	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/trogon/plugins/audio"
 	"github.com/trogonengine/waterworks/game/autopilot"
@@ -32,9 +33,19 @@ type traversal struct {
 	start, control, plate, opening, unloaded, reloaded uint64
 	startAt, plateAt                                   time.Time
 	controlWait, doorWait                              time.Duration
-	next                                               int
-	running, done                                      bool
-	err                                                error
+	// The store's airlock: the outer seal's trigger, the inner seal's
+	// first movement and full opening, and the frames presented from the
+	// trigger until the racks finished streaming in (§16.4 room 5).
+	vestibule, innerStart, innerOpen, racksIn uint64
+	vestibuleAt                               time.Time
+	innerStartWait, innerOpenWait             time.Duration
+	loading                                   bool
+	loadFrames, loadHitches                   int64
+	loadWorst                                 time.Duration
+	peakEntities, peakStoreEntities           int
+	next                                      int
+	running, done                             bool
+	err                                       error
 }
 
 // Limit an incomplete route independently of any requested soak. Failed
@@ -93,6 +104,12 @@ func (b *benchRun) installTraversal(app *core.App, s *session.Session, sc autopi
 	return app.AddSystem(core.FixedUpdate, core.System{Name: "bench.traverse", After: []string{"client.controls"}, Run: func(ctx *core.SystemCtx) {
 		if b.previous != 0 && !tr.done {
 			tr.advance(app.Input(), ctx.Time().Tick, time.Now())
+			// The presentation world holds every live entity of the rooms.
+			if tr.client != nil && tr.client.view != nil {
+				if st, ok := world.StoreOf(tr.client.view); ok {
+					tr.entities(st.Len())
+				}
+			}
 		}
 	}})
 }
@@ -131,6 +148,7 @@ func (tr *traversal) advance(in *core.Input, tick uint64, now time.Time) {
 		tr.opening = tick
 		tr.doorWait = now.Sub(tr.plateAt)
 	}
+	tr.airlock(tick, now)
 	if tr.activated == 0 && s.SluiceActive() {
 		tr.activated, tr.atActivation = tick, tr.consumed()
 	}
@@ -172,6 +190,49 @@ func (tr *traversal) advance(in *core.Input, tick uint64, now time.Time) {
 	}
 }
 
+// airlock times the vestibule on the way into the store: the outer seal
+// starts opening on its trigger; the inner seal opens once the outer one
+// has closed. The load window runs from the trigger until no rack is
+// left to stream.
+func (tr *traversal) airlock(tick uint64, now time.Time) {
+	h := tr.sim.Hall().Store
+	if tr.vestibule == 0 && h.ToStore && h.Doors[0] > 0 {
+		tr.vestibule, tr.vestibuleAt, tr.loading = tick, now, true
+	}
+	if tr.vestibule == 0 {
+		return
+	}
+	if tr.innerStart == 0 && h.Doors[1] > 0 {
+		tr.innerStart, tr.innerStartWait = tick, now.Sub(tr.vestibuleAt)
+	}
+	if tr.innerOpen == 0 && h.Doors[1] == 30 {
+		tr.innerOpen, tr.innerOpenWait = tick, now.Sub(tr.vestibuleAt)
+	}
+	if tr.loading && tr.innerOpen != 0 && tr.client != nil && !tr.client.room.Streaming(tr.sim) {
+		tr.racksIn, tr.loading = tick, false
+	}
+}
+
+func (tr *traversal) entities(n int) {
+	tr.peakEntities = max(tr.peakEntities, n)
+	if tr.vestibule != 0 && tr.unloaded == 0 {
+		tr.peakStoreEntities = max(tr.peakStoreEntities, n)
+	}
+}
+
+// presented counts a frame of the store's load window; a frame over
+// twice the 16.7 ms budget is a hitch.
+func (tr *traversal) presented(period time.Duration) {
+	if !tr.loading {
+		return
+	}
+	tr.loadFrames++
+	tr.loadWorst = max(tr.loadWorst, period)
+	if period > 33333333 {
+		tr.loadHitches++
+	}
+}
+
 func (tr *traversal) metrics(r map[string]int64) {
 	r["new_game_tick"] = int64(tr.start)
 	r["control_tick"] = int64(tr.control)
@@ -183,6 +244,19 @@ func (tr *traversal) metrics(r map[string]int64) {
 	r["unload_tick"] = int64(tr.unloaded)
 	r["reload_tick"] = int64(tr.reloaded)
 	r["route_span_ns"] = int64(tr.routeSpan)
+	r["peak_live_entities"] = int64(tr.peakEntities)
+	if tr.vestibule != 0 {
+		r["vestibule_trigger_tick"] = int64(tr.vestibule)
+		r["inner_seal_start_tick"] = int64(tr.innerStart)
+		r["inner_seal_open_tick"] = int64(tr.innerOpen)
+		r["inner_seal_start_ns"] = int64(tr.innerStartWait)
+		r["inner_seal_open_ns"] = int64(tr.innerOpenWait)
+		r["racks_streamed_tick"] = int64(tr.racksIn)
+		r["store_load_frames"] = tr.loadFrames
+		r["store_load_hitches"] = tr.loadHitches
+		r["store_load_worst_ns"] = int64(tr.loadWorst)
+		r["peak_store_entities"] = int64(tr.peakStoreEntities)
+	}
 	r["requested_hold_ns"] = int64(tr.hold)
 	if tr.music != nil {
 		r["music_rate_hz"] = int64(tr.musicRate)
@@ -229,6 +303,9 @@ func (b *benchRun) reportTraversal() error {
 	}
 	if b.room == "refgame.r5.find" && (!tr.sim.Hall().Store.Analysed || tr.unloaded == 0 || tr.reloaded <= tr.unloaded) {
 		return fmt.Errorf("store traversal missed the return or sample analysis")
+	}
+	if b.room == "refgame.r5.find" && (tr.innerOpen == 0 || tr.racksIn == 0) {
+		return fmt.Errorf("store traversal never opened the inner seal or finished streaming the racks")
 	}
 	w := b.win.Stats()
 	totals := traversalAudio(tr.client.output)

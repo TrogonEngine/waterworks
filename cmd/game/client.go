@@ -17,6 +17,7 @@ import (
 	"github.com/trogonengine/trogon/plugins/text"
 	"github.com/trogonengine/trogon/plugins/window"
 	"github.com/trogonengine/waterworks/cmd/internal/roomview"
+	"github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -32,7 +33,8 @@ var objectives = []string{
 	"hud.solved", "hud.store", "hud.takeSample", "hud.valve", "hud.breakerClick",
 	"hud.plateDown", "hud.plateUp", "hud.fuseTaken", "hud.fuseDropped", "hud.pumpsStart",
 	"hud.sampleTaken", "hud.sampleAnalysed", "hud.switchClick", "hud.relays", "hud.galleryOpen",
-	"hud.valveClick", "hud.gateOpen",
+	"hud.valveClick", "hud.gateOpen", "hud.boardLit", "hud.sealOpens", "hud.sealShut",
+	"hud.sampleRejected", "hud.sampleReturned", "hud.returnSample",
 }
 
 type client struct {
@@ -75,6 +77,9 @@ func (*client) Requires() []core.Capability {
 }
 
 func (c *client) Build(app *core.App) error {
+	if err := components.Register(app); err != nil {
+		return err
+	}
 	if err := roomview.InstallPresentation(app, func() (*roomview.View, *session.Session) { return &c.room, c.sim }, c.fail); err != nil {
 		return err
 	}
@@ -184,7 +189,7 @@ func (c *client) Init(app *core.App) error {
 		return err
 	}
 	c.sound = sound.New(mixer)
-	c.output = &audio.Output{Mixer: mixer, Device: playbackDevice()}
+	c.output = &audio.Output{Mixer: mixer, Device: withMenuAudio(playbackDevice())}
 	c.updateAudioState()
 	if err := c.dev.startMusic(group); err != nil {
 		return err
@@ -234,6 +239,7 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	if before == menu.Play && c.menu.Screen() == menu.Play && !lost {
 		result = c.tenderDialogue()
 	}
+	c.updateMenuAudio(in.Focused(), before, result)
 	c.changed = c.changed || result.Changed
 	if result.Quit {
 		c.app.RequestQuit()

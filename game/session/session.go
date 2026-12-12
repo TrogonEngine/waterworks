@@ -19,6 +19,7 @@ import (
 	"github.com/trogonengine/trogon/plugins/nav"
 	collision "github.com/trogonengine/trogon/plugins/physics"
 	store "github.com/trogonengine/trogon/plugins/world"
+	"github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/settings"
 )
@@ -149,6 +150,11 @@ func (*Session) Requires() []core.Capability {
 	return []core.Capability{world.Capability, physics.Capability}
 }
 func (s *Session) Build(app *core.App) error {
+	// The game's components join every simulation, so a recording's schema
+	// hash covers them whichever host replays it.
+	if err := components.Register(app); err != nil {
+		return err
+	}
 	systems := app.MustResource[world.Systems]()
 	if err := systems.AddSystem(core.FixedUpdate, world.System{
 		Decl: core.System{Name: "hall.mechanisms", Before: []string{"world.propagate"}, Writes: core.Types(core.T[world.Transform]())},
@@ -191,6 +197,9 @@ func DecodeBlocks(sources *rooms.Bundle) ([]Block, error) {
 		if err := types.Add(ct); err != nil {
 			return nil, err
 		}
+	}
+	if err := components.AddTypes(types); err != nil {
+		return nil, err
 	}
 	var blocks []Block
 	for index, data := range sources.Scenes {

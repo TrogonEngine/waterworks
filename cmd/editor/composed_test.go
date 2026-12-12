@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"uuid"
@@ -15,6 +16,7 @@ import (
 	"github.com/trogonengine/trogon/contracts/world/worldtest"
 	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/trogon/editor/document"
+	gamecomponents "github.com/trogonengine/waterworks/game/components"
 )
 
 func TestComposedUndo(t *testing.T) {
@@ -92,6 +94,13 @@ func TestComposedUndo(t *testing.T) {
 }
 
 type targetPlugin struct{ core.BasePlugin }
+
+// gamePlugin registers the game's components, as the editor's Build does.
+type gamePlugin struct{ core.BasePlugin }
+
+func (gamePlugin) ID() string                  { return "test.game-components" }
+func (gamePlugin) Requires() []core.Capability { return []core.Capability{world.Capability} }
+func (gamePlugin) Build(a *core.App) error     { return gamecomponents.Register(a) }
 
 func (targetPlugin) ID() string                  { return "test.room-target" }
 func (targetPlugin) Requires() []core.Capability { return []core.Capability{world.Capability} }
@@ -273,7 +282,7 @@ func dragRoomRow(e *editor, from, to int) {
 		if i == 0 {
 			row = from
 		}
-		e.handle(core.InputEvent{Device: core.DeviceMouse, Kind: k}, false, 55, float32(ui.EditorFirst+row*ui.EditorRow+10))
+		e.handle(core.InputEvent{Device: core.DeviceMouse, Kind: k}, false, 55, float32(ui.HierarchyFirst+row*ui.EditorRow+10))
 	}
 }
 
@@ -336,5 +345,133 @@ func TestRootReparentJournal(t *testing.T) {
 	check(err)
 	if !bytes.Equal(redone, after) {
 		t.Fatal("failed to restore parent", e.status)
+	}
+}
+
+// doorReferrer selects the crate and gives maps.scene, which no test
+// opens first, a door whose switch is the crate, linked to the crate's
+// room. link reads that link back from the file.
+func doorReferrer(t *testing.T, e *editor) (id, source uuid.UUID, link func() uuid.UUID) {
+	t.Helper()
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, r := range e.rows {
+		if r.name == "crate" {
+			e.selectRow(i, false, false)
+			break
+		}
+	}
+	id = e.rows[e.selected].id
+	b, err := e.levelSources()
+	check(err)
+	idx, err := e.roomIndex(b)
+	check(err)
+	source, ok := idx.Scene(id)
+	if !ok {
+		t.Fatal("crate has no room")
+	}
+	path := filepath.Join(e.root, "maps.scene")
+	data, err := os.ReadFile(path)
+	check(err)
+	data = bytes.Replace(data, []byte(`"components": {`), []byte(`"components": {"game.door":{"switch":"`+id.String()+`"},`), 1)
+	data = bytes.Replace(data, []byte("{"), []byte(`{"links": {"`+id.String()+`": "`+source.String()+`"},`), 1)
+	check(os.WriteFile(path, data, 0600))
+	st, _ := world.StoreOf(e.doc.World())
+	link = func() uuid.UUID {
+		t.Helper()
+		raw, err := os.ReadFile(path)
+		check(err)
+		sc, err := world.ParseScene(raw, st.Types(), nil)
+		check(err)
+		if len(sc.Links) != 1 {
+			t.Fatal("links", sc.Links)
+		}
+		return sc.Links[id]
+	}
+	if link() != source {
+		t.Fatal("fixture link")
+	}
+	return id, source, link
+}
+
+var pumpsScene = uuid.MustParse("12eaf527-2ee2-5c2b-9288-764cb7797f9a")
+
+// TestRelinkClosedReferrer: a scene that is not open links to an entity
+// in another room. Saving a move of that entity rewrites the link to the
+// new room, and saving its undo restores it; the rest of the file keeps
+// its meaning.
+func TestRelinkClosedReferrer(t *testing.T) {
+	e := playEditorPlugins(t, gamePlugin{})
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	id, source, link := doorReferrer(t, e)
+	check(e.moveSelection("pumps.scene", false))
+	if e.opened["maps.scene"] != nil || link() != source {
+		t.Fatal("rewrote a closed scene before the move was saved")
+	}
+	check(e.saveAll())
+	if got := link(); got != pumpsScene {
+		t.Fatal("closed referrer not relinked", got)
+	}
+	b, err := e.levelSources()
+	check(err)
+	idx, err := e.roomIndex(b)
+	check(err)
+	if stale := idx.StaleLinks(); slices.Contains(stale, b.SceneIDs[slices.Index(b.RoomFiles, "maps.scene")+1]) {
+		t.Fatal("maps.scene still stale")
+	}
+	if refs := idx.RefsTo(id); len(refs) != 1 || refs[0].Field != "switch" {
+		t.Fatal("reference lost", refs)
+	}
+	e.shortcut(ctrl(platform.KeyZ))
+	check(e.saveAll())
+	if got := link(); got != source {
+		t.Fatal("undo not relinked", got)
+	}
+}
+
+// TestRelinkOpenReferrer: a third room is open but takes no part in the
+// move. Save All writes it with the new link, without an undo step or a
+// lasting dirty mark, and saving the undo writes the old link back.
+func TestRelinkOpenReferrer(t *testing.T) {
+	e := playEditorPlugins(t, gamePlugin{})
+	check := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, source, link := doorReferrer(t, e)
+	b, err := e.levelSources()
+	check(err)
+	maps, err := e.roomDocument(filepath.Join(filepath.Dir(e.level), "maps.scene"), b)
+	check(err)
+	if e.opened["maps.scene"] != maps || maps.Dirty() {
+		t.Fatal("third room not open and clean")
+	}
+	revision := maps.Revision()
+	check(e.moveSelection("pumps.scene", false))
+	if maps.Dirty() || maps.Revision() != revision || link() != source {
+		t.Fatal("the move touched the third room")
+	}
+	check(e.saveAll())
+	if got := link(); got != pumpsScene {
+		t.Fatal("open referrer saved with a stale link", got)
+	}
+	if maps.Dirty() || maps.Revision() != revision {
+		t.Fatal("relink left the room dirty or added an edit", maps.Dirty(), maps.Revision())
+	}
+	e.shortcut(ctrl(platform.KeyZ))
+	check(e.saveAll())
+	if got := link(); got != source {
+		t.Fatal("undo not relinked in the open room", got)
 	}
 }

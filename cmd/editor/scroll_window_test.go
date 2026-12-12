@@ -14,6 +14,7 @@ import (
 
 	"github.com/trogonengine/trogon/contracts/platform"
 	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/plugins/window"
 )
 
 // An isolated window measures image-to-image intervals, including the
@@ -47,6 +48,11 @@ func measureEditorWindow(t *testing.T, drag bool) {
 	var raw, frames int
 	const warmup = 60
 	samples := make([]time.Duration, 0, 600)
+	// presents and acquires time the same frames from window.Stats: when
+	// each present returned and when its image was acquired, free of the
+	// update loop's own scheduling (see window.Stats.LastPresent).
+	var presents, acquires []time.Duration
+	var shown window.Stats
 	var begin, end runtime.MemStats
 	var failure error
 	var original []byte
@@ -98,9 +104,15 @@ func measureEditorWindow(t *testing.T, drag bool) {
 		if frames == warmup {
 			runtime.ReadMemStats(&begin)
 		}
+		st := e.win.Stats()
 		if frames > warmup {
 			samples = append(samples, now.Sub(last))
+			if st.Presents == shown.Presents+1 {
+				presents = append(presents, st.LastPresent.Sub(shown.LastPresent))
+				acquires = append(acquires, st.LastAcquire.Sub(shown.LastAcquire))
+			}
 		}
+		shown = st
 		if len(samples) == cap(samples) {
 			runtime.ReadMemStats(&end)
 			if drag {
@@ -138,6 +150,16 @@ func measureEditorWindow(t *testing.T, drag bool) {
 	if failure != nil || e.err != nil || len(samples) != cap(samples) || !drag && e.drawnFirst != 900+3*frames {
 		t.Fatal(failure, e.err, len(samples), e.drawnFirst, frames)
 	}
+	// Samples are taken when Update sees a new image, so they carry the
+	// update loop's jitter as well as the presents. The mean rate shows
+	// whether refreshes were missed: 600 images at 60 Hz take 10 s, and
+	// each dropped refresh adds a whole interval.
+	var sum time.Duration
+	for _, d := range samples {
+		sum += d
+	}
+	t.Logf("mean %v a frame (%.2f Hz)", sum/time.Duration(len(samples)), float64(len(samples))/sum.Seconds())
+	t.Logf("present-timed: returned %s; acquired %s", spread(presents), spread(acquires))
 	slices.Sort(samples)
 	if drag {
 		t.Logf("vsync=%t %dx%d %d rows, 1000 selected, %d images p50 %v p99 %v, whole process %d bytes/frame", !e.noVSync, e.width, e.height, raw, len(samples), samples[len(samples)/2], samples[len(samples)*99/100], (end.TotalAlloc-begin.TotalAlloc)/uint64(len(samples)))
@@ -209,4 +231,17 @@ func copyWindowProject(t *testing.T, root string) {
 			t.Fatal(err)
 		}
 	}
+}
+
+// spread summarises frame intervals: count, p50, p99, maximum and mean.
+func spread(d []time.Duration) string {
+	if len(d) == 0 {
+		return "no samples"
+	}
+	d = slices.Sorted(slices.Values(d))
+	var sum time.Duration
+	for _, v := range d {
+		sum += v
+	}
+	return fmt.Sprintf("%d intervals p50 %v p99 %v max %v mean %v", len(d), d[len(d)/2], d[len(d)*99/100], d[len(d)-1], sum/time.Duration(len(d)))
 }

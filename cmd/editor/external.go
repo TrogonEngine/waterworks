@@ -153,7 +153,11 @@ func (v *checkoutView) packet() *ui.CheckoutPanel {
 }
 
 func (e *editor) reviewExternal(changes []diskChange) error {
-	if e.drag != nil || e.browser.drag != nil || e.box != nil || e.navigation != nil || e.rowDrag != nil || e.number != nil || e.fields != nil || e.mat != nil || e.play != nil || e.split.part != 0 || e.menu.group != "" || e.conflict != nil || e.checkout != nil || len(e.reports) > 0 {
+	// A passive start screen must not defer checkout review indefinitely.
+	if l := e.lab; l != nil && l.mission && !l.focus && !l.editing && l.done == nil && !e.viewportGesture() && e.pendingPick == nil && len(changes) > 0 {
+		e.closeLab()
+	}
+	if e.lab != nil || e.drag != nil || e.browser.drag != nil || e.box != nil || e.navigation != nil || e.rowDrag != nil || e.number != nil || e.fields != nil || e.mat != nil || e.play != nil || e.split.part != 0 || e.menu.group != "" || e.conflict != nil || e.checkout != nil || len(e.reports) > 0 {
 		return checkout.ErrBusy
 	}
 	open := map[document.Source]*document.Document{}

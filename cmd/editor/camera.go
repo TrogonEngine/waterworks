@@ -36,7 +36,7 @@ func (e *editor) cameraButton(ev core.InputEvent, x, y float32) bool {
 		y *= float32(e.height) / float32(h)
 	}
 	l, r, b := e.dock.Sizes(e.width, e.height)
-	if x < float32(l) || x >= float32(e.width-r) || y < ui.EditorTop || y >= float32(e.height-b) {
+	if x < float32(l) || x >= float32(e.width-r) || y < ui.ViewTop || y >= float32(e.height-b) {
 		return false
 	}
 	e.navigation = &cameraDrag{button: ev.Code}
@@ -113,4 +113,5 @@ func (e *editor) poseCamera(st world.Store) {
 	cam := st.Get(e.camera, world.TransformComponentID).(*world.Transform)
 	cam.Rotation = e.cameraRotation()
 	cam.Position = cam.Rotation.Rotate(vec{0, 0, e.distance}).Add(vec{0, .85, 0}).Add(e.focus)
+	st.Touch() // edit worlds propagate only after a counted change
 }

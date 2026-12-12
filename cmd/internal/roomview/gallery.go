@@ -1,15 +1,19 @@
 package roomview
 
 import (
-	"github.com/go-gl/mathgl/mgl32"
+	"errors"
 	"math"
+
+	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/trogonengine/trogon/contracts/gfx"
 	"github.com/trogonengine/trogon/contracts/world"
 	"github.com/trogonengine/trogon/core"
-	"github.com/trogonengine/trogon/testscene"
+	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/game/session"
 )
+
+var errNoTransform = errors.New("roomview: gallery mark has no transform")
 
 type gallery struct {
 	enabled   bool
@@ -22,6 +26,29 @@ type gallery struct {
 }
 
 func facing(i int) mgl32.Quat { return mgl32.QuatRotate(float32(i)*math.Pi/2, point{0, 1, 0}) }
+
+// Each board and its group of slate marks share an emblem that differs in
+// outline (round, square, diamond, bar), so they pair up without colour.
+func emblem(i int, size float32) (testscene.Shape, point, mgl32.Quat) {
+	switch i {
+	case 0:
+		return testscene.ShapeSphere, point{size, size, size * .4}, mgl32.QuatIdent()
+	case 1:
+		return testscene.ShapeCube, point{size * .8, size * .8, size * .3}, mgl32.QuatIdent()
+	case 2:
+		return testscene.ShapeCube, point{size * .7, size * .7, size * .3}, mgl32.QuatRotate(math.Pi/4, point{0, 0, 1})
+	}
+	return testscene.ShapeCube, point{size * 1.3, size * .35, size * .3}, mgl32.QuatIdent()
+}
+
+// The slate's bar under a group of marks rises to twice its height when
+// its board is set, besides turning green.
+func barScale(set bool) (point, float32) {
+	if set {
+		return point{.2, .13, .04}, -4.016
+	}
+	return point{.2, .066, .04}, -4.08
+}
 
 func (g *gallery) build(st world.Store, spawn func(point, point, core.ComponentID) (world.Entity, any), mesh func(testscene.Shape, point, point, point) world.Entity) error {
 	one := point{1, 1, 1}
@@ -55,7 +82,17 @@ func (g *gallery) build(st world.Store, spawn func(point, point, core.ComponentI
 		for k := range session.Pattern(i) {
 			mesh(testscene.ShapeCube, point{x, -3.77 + float32(k)*.22, -34.15}, point{.16, .055, .04}, point{1, .69, .22})
 		}
-		g.bar[i] = mesh(testscene.ShapeCube, point{x, -4.08, -34.15}, point{.2, .066, .04}, point{.12, .18, .18})
+		size, y := barScale(false)
+		g.bar[i] = mesh(testscene.ShapeCube, point{x, y, -34.15}, size, point{.12, .18, .18})
+		ink := point{.86, .84, .76}
+		shape, scale, turn := emblem(i, .12)
+		if err := g.mark(st, mesh(shape, place(point{0, 1.3, .3}), scale, ink), q.Mul(turn)); err != nil {
+			return err
+		}
+		shape, scale, turn = emblem(i, .075)
+		if err := g.mark(st, mesh(shape, point{x, -3.02, -34.15}, scale, ink), turn); err != nil {
+			return err
+		}
 	}
 	for i := range 16 {
 		light(point{-26.2 + float32(i%4)*4, -.85, -38.9 + float32(i/4)*3}, gfx.SceneLight{Color: point{.53, .85, .96}, Range: 5, Intensity: 4})
@@ -63,6 +100,15 @@ func (g *gallery) build(st world.Store, spawn func(point, point, core.ComponentI
 	g.lampLight = light(g.lamp.Add(point{0, -.1, 0}), gfx.SceneLight{Color: point{1, .65, .23}, Range: 7, Intensity: 10, Shadows: true})
 	return nil
 }
+func (g *gallery) mark(st world.Store, e world.Entity, turn mgl32.Quat) error {
+	tr, ok := st.Get(e, world.TransformComponentID).(*world.Transform)
+	if !ok {
+		return errNoTransform
+	}
+	tr.Rotation = turn
+	return nil
+}
+
 func (g *gallery) pose(ctx *core.SystemCtx, st world.Store, sim *session.Session) {
 	tr := world.Write[world.Transform](ctx, st)
 	if st.Alive(g.door) {
@@ -85,10 +131,13 @@ func (g *gallery) pose(ctx *core.SystemCtx, st world.Store, sim *session.Session
 		dial := tr.Get(g.dial[i])
 		dial.Rotation = facing(i).Mul(mgl32.QuatRotate(float32(1-h.Dial[i])*math.Pi/2, point{0, 0, 1}))
 		dial.Position = g.board[i].Center.Add(facing(i).Rotate(point{0, -.9, .42})).Add(dial.Rotation.Rotate(point{.13, 0, 0}))
+		set := h.Dial[i] == session.Pattern(i)
 		tint := mgl32.Vec4{.12, .18, .18, 1}
-		if h.Dial[i] == session.Pattern(i) {
+		if set {
 			tint = mgl32.Vec4{.12, 2, .85, 1}
 		}
 		meshes.Get(g.bar[i]).Color = tint
+		bar := tr.Get(g.bar[i])
+		bar.Scale, bar.Position[1] = barScale(set)
 	}
 }
