@@ -6,7 +6,6 @@ toolchain go1.27.1
 
 require (
 	github.com/coregx/signals v0.1.1 // indirect
-	github.com/cssbruno/audio3d v0.0.0-20261212160456-0eaae3146305 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-webgpu/goffi v0.6.8 // indirect
 	github.com/go-webgpu/webgpu v0.5.5 // indirect
@@ -20,15 +19,16 @@ require (
 	github.com/jfreymuth/oggvorbis v1.0.6 // indirect
 	github.com/mlange-42/ark v0.8.3 // indirect
 	github.com/qmuntal/gltf v0.29.0 // indirect
+	github.com/trogonengine/audio3d v0.0.0-20261212181327-a01e734bf0cc // indirect
 	golang.org/x/image v0.45.0 // indirect
 	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 )
 
-replace github.com/gogpu/audio => github.com/cssbruno/audio v0.1.1-0.20261212161228-36485a34c398
+replace github.com/gogpu/audio => github.com/trogonengine/audio v0.1.1-0.20261212161228-36485a34c398
 
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/trogon v0.0.0-20261212175521-e39aeb0c17aa
+	github.com/trogonengine/trogon v0.0.0-20261212181531-6a28d75ca2e3
 )
