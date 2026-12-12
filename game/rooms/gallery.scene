@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "0384501e-b9ab-50a7-b7c8-8150f80142e0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "slate"
+        },
+        "world.transform": {
+          "position": [-20.2, -3.65, -34.4],
+          "scale": [2.6, 1.7, 0.45]
+        }
+      }
+    },
+    {
+      "id": "3782cd60-1a68-5a74-b62c-faffd2b2bc3b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "gallery ceiling"
+        },
+        "world.transform": {
+          "position": [-20.2, -0.4, -34.4],
+          "scale": [16, 0.2, 12]
+        }
+      }
+    },
+    {
+      "id": "60800f31-c53a-5253-a941-2d6980fa3aa0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "board east"
+        },
+        "world.transform": {
+          "position": [-12.4, -2.7, -34.4],
+          "scale": [0.4, 2.5, 6]
+        }
+      }
+    },
+    {
+      "id": "6ad4dbac-9d86-508d-bcb9-f295ddeda20a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "gallery floor"
+        },
+        "world.transform": {
+          "position": [-20.1, -4.65, -34.4],
+          "scale": [16.2, 0.3, 12]
+        }
+      }
+    },
+    {
+      "id": "7395a946-240e-53c7-9a07-50b459fea898",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "slate lamp"
+        },
+        "world.transform": {
+          "position": [-20.2, -1.45, -34.4],
+          "scale": [0.35, 0.15, 0.35]
+        }
+      }
+    },
+    {
+      "id": "9a8250d7-028c-5344-a4ee-be1ceaf8947f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "board north"
+        },
+        "world.transform": {
+          "position": [-20.2, -2.7, -40.2],
+          "scale": [6, 2.5, 0.4]
+        }
+      }
+    },
+    {
+      "id": "c4ee246b-cbd1-5e5a-b245-89363b80fa46",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "gallery west"
+        },
+        "world.transform": {
+          "position": [-28.3, -2.5, -34.4],
+          "scale": [0.2, 4, 12]
+        }
+      }
+    },
+    {
+      "id": "da69b900-1e5c-59c7-9717-7aea92d51a38",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "board south"
+        },
+        "world.transform": {
+          "position": [-20.2, -2.7, -28.6],
+          "scale": [6, 2.5, 0.4]
+        }
+      }
+    },
+    {
+      "id": "e20755cd-bf47-5f51-a9e4-a11d4f9a39e5",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "board west"
+        },
+        "world.transform": {
+          "position": [-28, -2.7, -34.4],
+          "scale": [0.4, 2.5, 6]
+        }
+      }
+    },
+    {
+      "id": "e7741e9f-d944-5bee-b4e2-9a85065957d3",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "gallery north"
+        },
+        "world.transform": {
+          "position": [-20.2, -2.5, -40.5],
+          "scale": [16, 4, 0.2]
+        }
+      }
+    },
+    {
+      "id": "f5631af6-4e5d-5cbf-b3f3-eed40886f6e6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "gallery south"
+        },
+        "world.transform": {
+          "position": [-20.2, -2.5, -28.3],
+          "scale": [16, 4, 0.2]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1108 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "006d0755-5fa9-5c79-89a6-dabf937fef0a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "drain ramp"
+        },
+        "world.transform": {
+          "position": [2.25, -4.1766043, -21.590979],
+          "rotation": [0.3420208, 0, 0, 0.9396924],
+          "scale": [1.5, 0.2, 1.2445769]
+        }
+      }
+    },
+    {
+      "id": "0b93a522-532b-5878-87bc-2fc971928dfb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ramp footing"
+        },
+        "world.transform": {
+          "position": [1.5, -4.65, -11.88],
+          "scale": [3, 0.3, 15.36]
+        }
+      }
+    },
+    {
+      "id": "0d52c9d2-79a9-5cdd-ae18-6e6496d9ec9c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "chute"
+        },
+        "world.transform": {
+          "position": [-2.4, -3.9640183, -22.576822],
+          "rotation": [0.4241554, 0, 0, 0.9055894],
+          "scale": [1.2, 0.2, 1.5620499]
+        }
+      }
+    },
+    {
+      "id": "1269e69a-99d9-5a03-9031-f7f5a48addae",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "wall -1"
+        },
+        "world.transform": {
+          "position": [-3.1, -0.5, -14.2],
+          "scale": [0.2, 8, 20]
+        }
+      }
+    },
+    {
+      "id": "1ab5d84d-779a-52f3-a73c-2b9639065b50",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "tall step"
+        },
+        "world.transform": {
+          "position": [-0.3, -4.275, -22.7],
+          "scale": [0.6, 0.45, 0.6]
+        }
+      }
+    },
+    {
+      "id": "264ca296-7890-5dc0-8a3d-d39c75269136",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lower landing"
+        },
+        "world.transform": {
+          "position": [0, -4.65, -21.98],
+          "scale": [6, 0.3, 4.84]
+        }
+      }
+    },
+    {
+      "id": "27ceab8c-8baf-5807-82f1-26d5d82d1e25",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "exit -1"
+        },
+        "world.transform": {
+          "position": [-2, -0.5, -24.3],
+          "scale": [2, 8, 0.2]
+        }
+      }
+    },
+    {
+      "id": "27fdaca2-54eb-50b7-96a8-16c07c409512",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ledge step 3"
+        },
+        "world.transform": {
+          "position": [-1.2, -3.9, -22.85],
+          "scale": [1.2, 1.2, 0.3]
+        }
+      }
+    },
+    {
+      "id": "3b733a16-1888-599b-b883-7f0a2762dd2a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "drain platform"
+        },
+        "world.transform": {
+          "position": [2.25, -4.1, -22.7],
+          "scale": [1.5, 0.8, 1.4]
+        }
+      }
+    },
+    {
+      "id": "3b95050b-22dc-5c29-8423-968a8eec2f63",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "mid landing"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.31, -11.31],
+          "scale": [2.8, 0.3, 1.5]
+        }
+      }
+    },
+    {
+      "id": "3fb9627b-561e-5433-8881-3e147d7535f2",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ledge step 2"
+        },
+        "world.transform": {
+          "position": [-1.2, -4.05, -22.55],
+          "scale": [1.2, 0.9, 0.3]
+        }
+      }
+    },
+    {
+      "id": "429546ac-c1c6-5b3e-9979-28825884471f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 14"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.68, -12.48],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "44764849-68ad-53d5-bae2-974d520e8de3",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "landing foundation"
+        },
+        "world.transform": {
+          "position": [0, -2.37, -4.1],
+          "scale": [6, 4.26, 0.2]
+        }
+      }
+    },
+    {
+      "id": "44cb52c1-9cb7-5025-82ef-812cb4ff01d6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 18"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.4, -13.6],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "46c45b2b-04de-54c8-becc-42b02a10575e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "rail B"
+        },
+        "world.transform": {
+          "position": [0, -3.06, -13.88],
+          "scale": [0.4, 3.8, 3.64]
+        }
+      }
+    },
+    {
+      "id": "500e6183-cdd6-53ce-bf89-c531d1edfc56",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 06"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.24, -8.74],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "5481dc27-3725-5810-97c7-a10ade78218a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "rail A"
+        },
+        "world.transform": {
+          "position": [0, -0.9, -8.88],
+          "scale": [0.4, 3.8, 3.36]
+        }
+      }
+    },
+    {
+      "id": "57c2d91f-9b44-5fe0-982a-b338eb364656",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "entry soffit"
+        },
+        "world.transform": {
+          "position": [0, 3.25, -4.1],
+          "scale": [6, 0.5, 0.2]
+        }
+      }
+    },
+    {
+      "id": "5bdc1ff1-060f-5c20-8220-7d78ac070bd6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 10"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.96, -9.86],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "5e0275b8-8c0f-5393-b301-172ba0e0f6dd",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "exit 1"
+        },
+        "world.transform": {
+          "position": [2, -0.5, -24.3],
+          "scale": [2, 8, 0.2]
+        }
+      }
+    },
+    {
+      "id": "68d77333-7192-548d-8856-1da02fac2ffe",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 12"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.32, -10.42],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "6afb79f2-ae57-5df6-b072-2b9933664e62",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 19"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.58, -13.88],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "6d0a2e02-c1a1-51c3-af95-3229ac0c056d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 08"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.6, -9.3],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "72d65c7f-1055-50c5-ac90-6ddc539d0738",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 13"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.5, -12.2],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "742cccd9-d3ff-5f31-a282-f8897ad1713d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "east ramp"
+        },
+        "world.transform": {
+          "position": [1.6, -2.343966, -13.345789],
+          "rotation": [-0.1736949, 0, 0, 0.9847995],
+          "scale": [2.8, 0.2, 13.153691]
+        }
+      }
+    },
+    {
+      "id": "7a6299ee-de19-5d46-82e3-2e0813ae991d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 24"
+        },
+        "world.transform": {
+          "position": [-1.6, -4.48, -15.28],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "7d592357-5b1d-5517-ba17-87ed3c621c70",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 02"
+        },
+        "world.transform": {
+          "position": [-1.6, -0.52, -7.62],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "7f7991e2-c2d5-5be6-bf5e-5cc3450cd49d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ledge step 1"
+        },
+        "world.transform": {
+          "position": [-1.2, -4.2, -22.25],
+          "scale": [1.2, 0.6, 0.3]
+        }
+      }
+    },
+    {
+      "id": "8271a8ab-7c91-5c5f-a6c7-5d37dab9916e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 23"
+        },
+        "world.transform": {
+          "position": [-1.6, -4.3, -15],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "83a674c2-9edc-57e0-ac2d-ecccfb8da3cb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ceiling"
+        },
+        "world.transform": {
+          "position": [0, 3.6, -14.2],
+          "scale": [6, 0.2, 20]
+        }
+      }
+    },
+    {
+      "id": "97750d5b-05ce-585c-96cd-f862eca76514",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 05"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.06, -8.46],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "9ea838ae-22fc-5ac9-aec0-3a71580273b9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 04"
+        },
+        "world.transform": {
+          "position": [-1.6, -0.88, -8.18],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "acebc4cd-827c-561c-8fda-0971ebc07a7d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "west landing"
+        },
+        "world.transform": {
+          "position": [-1.4, -4.65, -17.63],
+          "scale": [3.2, 0.3, 3.86]
+        }
+      }
+    },
+    {
+      "id": "ad639a46-ea63-5492-af8a-64281bd7a7a0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 22"
+        },
+        "world.transform": {
+          "position": [-1.6, -4.12, -14.72],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "b06227c8-a472-5f2f-bf25-0aa56369036d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 15"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.86, -12.76],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "bd4a3aa6-1195-535a-a766-2e2ac105c451",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 16"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.04, -13.04],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "c03952f7-02a5-526a-a39b-25200c21d07e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 03"
+        },
+        "world.transform": {
+          "position": [-1.6, -0.7, -7.9],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "c35a4ff0-39a3-523c-b0de-d32f9c0fd2a9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "upper landing"
+        },
+        "world.transform": {
+          "position": [0, -0.12, -5.6],
+          "scale": [6, 0.24, 3.2]
+        }
+      }
+    },
+    {
+      "id": "c37aeecf-0448-59a9-9313-b134391dcc1a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 20"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.76, -14.16],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "c3ed7bc8-fbf5-5fb7-b891-849749550db1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 01"
+        },
+        "world.transform": {
+          "position": [-1.6, -0.34, -7.34],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "c6a6e959-d70e-5bfd-bf1e-7d0804598c26",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "ledge step 0"
+        },
+        "world.transform": {
+          "position": [-1.2, -4.35, -21.95],
+          "scale": [1.2, 0.3, 0.3]
+        }
+      }
+    },
+    {
+      "id": "c94d4ee3-b99b-5a39-a109-5aaed71b8763",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 11"
+        },
+        "world.transform": {
+          "position": [-1.6, -2.14, -10.14],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "d11df683-45d1-52fd-8649-d2c664eae63f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "wall 1"
+        },
+        "world.transform": {
+          "position": [3.1, -0.5, -14.2],
+          "scale": [0.2, 8, 20]
+        }
+      }
+    },
+    {
+      "id": "d2a023f7-ced1-58fa-9add-72b4fb9fff98",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fuse ledge"
+        },
+        "world.transform": {
+          "position": [-1.5, -3.9, -23.6],
+          "scale": [3, 1.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "dbc0d2ad-fdd8-5926-bcec-81b6a437be47",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 21"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.94, -14.44],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "dc8bc5e4-087f-5805-a5d6-4a7623b6237b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 07"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.42, -9.02],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "de95abdb-fef5-5708-9183-30ef72b332c4",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 25"
+        },
+        "world.transform": {
+          "position": [-1.6, -4.66, -15.56],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "dfe86ee9-d3a4-5163-a1ef-04fa99549211",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 17"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.22, -13.32],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "ecfd3810-15ac-5dd8-8096-de79b631dd17",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "stair 09"
+        },
+        "world.transform": {
+          "position": [-1.6, -1.78, -9.58],
+          "scale": [2.8, 0.32, 0.28]
+        }
+      }
+    },
+    {
+      "id": "ff475343-abe1-5827-9db3-b1e3618f020d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "exit lintel"
+        },
+        "world.transform": {
+          "position": [0, 0.7, -24.3],
+          "scale": [2, 5.6, 0.2]
+        }
+      }
+    }
+  ]
+}

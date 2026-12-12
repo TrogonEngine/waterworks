@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "components": {
+        "world.name": {
+          "text": "shelf"
+        },
+        "world.transform": {
+          "position": [0, 0, 0]
+        }
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "00957980-10b4-50ed-9c20-4537a66612ef",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 32"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -1.104]}
+      ]
+    },
+    {
+      "id": "0301fb45-a105-5f6b-9707-37db4ae3bd74",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 01"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -6.808]}
+      ]
+    },
+    {
+      "id": "038a8136-8cd4-5da5-8a5e-55fa2d88a0cd",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 13"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.6]}
+      ]
+    },
+    {
+      "id": "09c9ac7c-d8ce-55f7-b081-1db2b70bd49b",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 33"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -0.92]}
+      ]
+    },
+    {
+      "id": "0a9bec45-a278-56e2-90b1-dc2f0ba04bec",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 06"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -5.888]}
+      ]
+    },
+    {
+      "id": "0fa1950a-de8d-50f9-ab4f-4d2a3d4261d1",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 21"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -3.128]}
+      ]
+    },
+    {
+      "id": "14a39ff8-42af-55bb-b810-ca75b2f7e16f",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 41"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0.552]}
+      ]
+    },
+    {
+      "id": "14bf1255-282f-52fc-aecc-8ecd3753deff",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 45"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 1.288]}
+      ]
+    },
+    {
+      "id": "150c4e7e-f8d5-5084-9900-dff2ad322b00",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 48"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 1.84]}
+      ]
+    },
+    {
+      "id": "218edd7b-69df-5dda-8268-6ef02bdb3564",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 43"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0.92]}
+      ]
+    },
+    {
+      "id": "22f8c671-4ce2-52ff-97c2-15d1318b01ce",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 08"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -5.52]}
+      ]
+    },
+    {
+      "id": "2917c68a-d545-59cb-ba62-e0ff76337a2f",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 16"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.048]}
+      ]
+    },
+    {
+      "id": "2c1455f9-8204-507c-8253-8532aed14ee7",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 29"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -1.656]}
+      ]
+    },
+    {
+      "id": "2d34a0a4-1489-5866-9720-2ccfcf00c0d0",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 18"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -3.68]}
+      ]
+    },
+    {
+      "id": "2f003ee8-052e-5429-a14d-e95ab94c4edc",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 72"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 6.256]}
+      ]
+    },
+    {
+      "id": "3255d2bd-d556-5da1-9926-3291d0419743",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 53"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.76]}
+      ]
+    },
+    {
+      "id": "34afa0da-2db7-5d95-bdad-9270255efcb1",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 54"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.944]}
+      ]
+    },
+    {
+      "id": "37ddb06c-786e-5da7-a7d5-a30e6f2b94c2",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 68"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 5.52]}
+      ]
+    },
+    {
+      "id": "39919408-a2e0-53d5-8753-3db8586bb055",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 07"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -5.704]}
+      ]
+    },
+    {
+      "id": "39f34406-ed5f-572c-9af4-7ea63501ea87",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 04"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -6.256]}
+      ]
+    },
+    {
+      "id": "3b0d84ba-966d-563d-9c89-ed453e9f84bd",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 70"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 5.888]}
+      ]
+    },
+    {
+      "id": "401905fd-6acd-576e-b1ad-9635e1eb5dc1",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 64"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.784]}
+      ]
+    },
+    {
+      "id": "424aa857-6b33-5c93-8a9b-5a007d69f5bf",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 11"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.968]}
+      ]
+    },
+    {
+      "id": "483b83b0-c473-5846-9352-c0206eb17466",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 63"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.6]}
+      ]
+    },
+    {
+      "id": "4d0f3b8a-a8d8-5fb6-af94-4f9771a28fd0",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 71"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 6.072]}
+      ]
+    },
+    {
+      "id": "538b941f-1db7-55f3-b60d-628c1ff0e513",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 75"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 6.808]}
+      ]
+    },
+    {
+      "id": "58c72a07-66ee-520e-b2b9-344e2fcd553a",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 22"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.944]}
+      ]
+    },
+    {
+      "id": "591697ca-a3ff-5e53-9b9e-3e9afcde100c",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 59"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 3.864]}
+      ]
+    },
+    {
+      "id": "59186126-e170-59fe-a058-7df1eaa446e0",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 52"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.576]}
+      ]
+    },
+    {
+      "id": "5af90c91-d9c3-5226-b703-40de4e29e9d7",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 49"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.024]}
+      ]
+    },
+    {
+      "id": "5e317a72-ee7c-5a78-8bcb-52eb350dd6b5",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 56"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 3.312]}
+      ]
+    },
+    {
+      "id": "5f2ac810-2f18-5aea-abc2-9e2b0ba76222",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 57"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 3.496]}
+      ]
+    },
+    {
+      "id": "61ef6c59-425d-53f0-8948-3312dcd47400",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 73"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 6.44]}
+      ]
+    },
+    {
+      "id": "633db394-74a9-511c-a689-15b6ff0d2d02",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 23"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.76]}
+      ]
+    },
+    {
+      "id": "6673fe9c-2f2d-5efb-bb37-a8d0a5d0c6e2",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 20"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -3.312]}
+      ]
+    },
+    {
+      "id": "6a77d210-9ab7-5e6c-be16-bb32623ce087",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 34"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -0.736]}
+      ]
+    },
+    {
+      "id": "6dbf59a3-bf11-5e47-b4ea-9b2c23088c79",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 19"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -3.496]}
+      ]
+    },
+    {
+      "id": "6e44954f-788e-51fa-a801-a00cb4c908b5",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 46"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 1.472]}
+      ]
+    },
+    {
+      "id": "74bc30f7-4c90-5fea-8e34-304f272af000",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 37"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -0.184]}
+      ]
+    },
+    {
+      "id": "7c031188-df8a-57a0-91be-445ec3df7baf",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 05"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -6.072]}
+      ]
+    },
+    {
+      "id": "7c4025b8-733c-53b3-b5eb-389e3fba08a6",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 24"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.576]}
+      ]
+    },
+    {
+      "id": "7d6e1753-2d97-5ad9-9040-7b8af8420de1",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 40"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0.368]}
+      ]
+    },
+    {
+      "id": "7e50883b-6409-52b8-aa4d-742020b5a1ca",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 03"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -6.44]}
+      ]
+    },
+    {
+      "id": "80941424-2794-555e-a3dc-d5e3296a9e58",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 25"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.392]}
+      ]
+    },
+    {
+      "id": "8c20e421-b661-5ed6-b426-ba609fa28799",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 42"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0.736]}
+      ]
+    },
+    {
+      "id": "91eb2c41-9ba5-52f9-a6bb-5c93951f79f0",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 74"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 6.624]}
+      ]
+    },
+    {
+      "id": "92465c05-43c6-5628-95b1-415e175dd188",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 69"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 5.704]}
+      ]
+    },
+    {
+      "id": "92fb0096-bc85-5a4e-8920-14c25df107ff",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 14"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.416]}
+      ]
+    },
+    {
+      "id": "96683a9f-40d3-54b5-b140-b69da2d74677",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 02"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -6.624]}
+      ]
+    },
+    {
+      "id": "9c83dde5-bbf9-5117-bd75-829082c4a66d",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 51"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.392]}
+      ]
+    },
+    {
+      "id": "9d9cd584-0f17-5434-9023-2524021bd2b0",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 65"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.968]}
+      ]
+    },
+    {
+      "id": "9f6456e0-f790-54ca-92ca-277cd6ccf88c",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 66"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 5.152]}
+      ]
+    },
+    {
+      "id": "9fc0f20d-28f3-530c-a10c-076b2f20efb2",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 38"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0]}
+      ]
+    },
+    {
+      "id": "a1ad2d7c-8eb8-5fac-a28b-a21a05a247ea",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 58"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 3.68]}
+      ]
+    },
+    {
+      "id": "a266580a-8187-545b-a290-6cac420adb12",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 30"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -1.472]}
+      ]
+    },
+    {
+      "id": "a8ec2c57-2305-5823-9c8a-318f2e4a1f1a",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 09"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -5.336]}
+      ]
+    },
+    {
+      "id": "a9e0061f-d894-525b-8aed-f55917d8618d",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 31"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -1.288]}
+      ]
+    },
+    {
+      "id": "aaa2b38c-7c5e-5711-9937-f200f266f355",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 67"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 5.336]}
+      ]
+    },
+    {
+      "id": "b60f00bc-cb2b-5b42-b815-f9bc510b2068",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 35"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -0.552]}
+      ]
+    },
+    {
+      "id": "b7a61554-b4bc-56cf-ba8f-56b7daf2c8a3",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 47"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 1.656]}
+      ]
+    },
+    {
+      "id": "c041dcb0-bd8f-5125-af35-9ce06350be5f",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 17"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -3.864]}
+      ]
+    },
+    {
+      "id": "c5bece2a-1be0-556e-ac24-eb096975e6ee",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 44"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 1.104]}
+      ]
+    },
+    {
+      "id": "c7f82cd4-d30e-5e2a-bf1a-4884c23ad567",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 27"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.024]}
+      ]
+    },
+    {
+      "id": "cf3ffefd-a8d2-5aeb-b3af-0288e7b934b3",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 62"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.416]}
+      ]
+    },
+    {
+      "id": "d2a81851-67a1-5728-80da-2d8ade8b935c",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 26"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -2.208]}
+      ]
+    },
+    {
+      "id": "d3f188c2-1dac-5921-a173-acb77a9e902f",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 36"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -0.368]}
+      ]
+    },
+    {
+      "id": "e153825e-7489-504c-91a3-c51ea86621a1",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 39"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 0.184]}
+      ]
+    },
+    {
+      "id": "e4202b94-1dda-58ec-9f3a-0b162ef59202",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 15"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.232]}
+      ]
+    },
+    {
+      "id": "e8e7bdaf-d9af-5dba-b29f-a41355d85e94",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 60"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.048]}
+      ]
+    },
+    {
+      "id": "ecccd630-8769-5697-9aa1-da1012e9c63f",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 12"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -4.784]}
+      ]
+    },
+    {
+      "id": "f41c70e6-c0c7-57f0-a19e-5eb2ec45af94",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 10"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -5.152]}
+      ]
+    },
+    {
+      "id": "f7d795f7-0e08-5199-a962-a09d44e4a39e",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 28"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, -1.84]}
+      ]
+    },
+    {
+      "id": "f87562ba-64dd-5573-835f-f5f7fbd398b6",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 55"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 3.128]}
+      ]
+    },
+    {
+      "id": "fb54f2ad-ecc6-5039-809b-b97dc41b9a5a",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 50"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 2.208]}
+      ]
+    },
+    {
+      "id": "ff1f9f0c-0d55-5783-9c72-e4731cbcaf7b",
+      "prefab": "02043216-b092-5a77-b2a2-449acae8e231",
+      "parent": "4b2739e5-5251-5879-bea0-79bc776cb319",
+      "overrides": [
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.name", "field": "text", "value": "bottle 61"},
+        {"entity": "f2994293-a620-5cda-95fa-c73312aec399", "component": "world.transform", "field": "position", "value": [0, 0.14, 4.232]}
+      ]
+    }
+  ]
+}

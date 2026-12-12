@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "mutation": {"hook": "skip-interaction", "step": 82, "expect": "valves-solved"},
+  "name": "refgame.r6.valves",
+  "seed": 42,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps"
+  ],
+  "steps": [
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        3,
+        -1
+      ]
+    },
+    {
+      "face": 1.5707963
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 20
+    },
+    {
+      "assert": "unpowered"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "assert": "powered"
+    },
+    {
+      "face": 0
+    },
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -2.8
+      ]
+    },
+    {
+      "assert": "plate"
+    },
+    {
+      "wait": 25
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 35
+    },
+    {
+      "assert": "open"
+    },
+    {
+      "walk": [
+        0,
+        -5.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -6.3
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -23.45
+      ]
+    },
+    {
+      "assert": "fuse"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "carrying"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.9
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -21
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -26
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -31.6
+      ]
+    },
+    {
+      "assert": "socket"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "pumps"
+    },
+    {
+      "walk": [
+        0,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -14,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -14,
+        -37.6
+      ]
+    },
+    {
+      "walk": [
+        -20.2,
+        -39
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -26.6,
+        -38
+      ]
+    },
+    {
+      "walk": [
+        -26.8,
+        -34.4
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -26.6,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -20.2,
+        -30
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -14,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -13.6,
+        -34.4
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 165
+    },
+    {
+      "assert": "gallery"
+    },
+    {
+      "walk": [
+        -14,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -10.6,
+        -30
+      ]
+    },
+    {
+      "walk": [
+        -10.6,
+        -43
+      ]
+    },
+    {
+      "walk": [
+        -10.6,
+        -55.8
+      ]
+    },
+    {
+      "assert": "book"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -10.6,
+        -42
+      ]
+    },
+    {
+      "walk": [
+        -10.6,
+        -32
+      ]
+    },
+    {
+      "walk": [
+        -8.65,
+        -32
+      ]
+    },
+    {
+      "walk": [
+        -8.65,
+        -37.1
+      ]
+    },
+    {
+      "walk": [
+        -6,
+        -37.1
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "valve-reset"
+    },
+    {
+      "walk": [
+        6,
+        -37.1
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "valve-first"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -6,
+        -37.1
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "walk": [
+        0,
+        -37.1
+      ]
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "valves-solved"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "walk": [
+        6,
+        -37.1
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -45.5
+      ]
+    },
+    {
+      "assert": "depot"
+    }
+  ]
+}

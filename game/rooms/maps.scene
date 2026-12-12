@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "05722c51-b1e4-5099-be39-cbca39d7a69c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map north"
+        },
+        "world.transform": {
+          "position": [-10.6, 1.5, -62.5],
+          "scale": [12, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "05f5ff1b-6d3c-50d5-acde-5871d79c71cb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map entrance 1"
+        },
+        "world.transform": {
+          "position": [-7.1, 1.5, -50.5],
+          "scale": [5, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "1d79c98a-0a78-5786-9e12-efa7e657037c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map side -1"
+        },
+        "world.transform": {
+          "position": [-16.7, 1.5, -56.4],
+          "scale": [0.2, 6, 12]
+        }
+      }
+    },
+    {
+      "id": "1e18d115-9a4c-5679-846c-4ccb48a1a031",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map side 1"
+        },
+        "world.transform": {
+          "position": [-4.5, 1.5, -56.4],
+          "scale": [0.2, 6, 12]
+        }
+      }
+    },
+    {
+      "id": "2cef6a58-20a9-51da-aa49-fbdf5c844a7e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "pump plan"
+        },
+        "world.transform": {
+          "position": [-16.54, 1.5, -56.4],
+          "scale": [0.1, 4, 6]
+        }
+      }
+    },
+    {
+      "id": "33ce13c7-a7e4-599c-a1d6-d2d00cb64f5c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "skylight side 1"
+        },
+        "world.transform": {
+          "position": [-6.6, 4.6, -56.4],
+          "scale": [4, 0.2, 12]
+        }
+      }
+    },
+    {
+      "id": "3ee6dcb6-c6e6-5020-a52b-5ad81971531d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map floor"
+        },
+        "world.transform": {
+          "position": [-10.6, -1.65, -56.4],
+          "scale": [12, 0.3, 12]
+        }
+      }
+    },
+    {
+      "id": "42e74d52-da01-5648-a179-143d48d608ab",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "skylight end 1"
+        },
+        "world.transform": {
+          "position": [-10.6, 4.6, -52.4],
+          "scale": [4, 0.2, 4]
+        }
+      }
+    },
+    {
+      "id": "43130ffc-7bd3-59c6-885d-6a0be0eb4330",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "valley plan"
+        },
+        "world.transform": {
+          "position": [-4.66, 1.5, -56.4],
+          "scale": [0.1, 4, 6]
+        }
+      }
+    },
+    {
+      "id": "4d0bf74a-4037-5d66-a044-f19eb5293d12",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map entrance -1"
+        },
+        "world.transform": {
+          "position": [-14.1, 1.5, -50.5],
+          "scale": [5, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "aade9b55-87da-5fed-9d06-b08a8f279b0a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "passage side -1"
+        },
+        "world.transform": {
+          "position": [-11.7, 0, -47.5],
+          "scale": [0.2, 3, 6]
+        }
+      }
+    },
+    {
+      "id": "b2ea90e6-157e-5e69-8ce9-8915dcd950f4",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "c2aa84f5-263e-4313-b414-f894b7bc8acd",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "mezzanine gate"
+        },
+        "world.transform": {
+          "position": [-10.6, 0, -44.5],
+          "scale": [2, 3, 0.16]
+        }
+      }
+    },
+    {
+      "id": "bc2efb99-888d-5e11-862a-bed4347d9ac6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "skylight side -1"
+        },
+        "world.transform": {
+          "position": [-14.6, 4.6, -56.4],
+          "scale": [4, 0.2, 12]
+        }
+      }
+    },
+    {
+      "id": "c19e83f3-855f-50c2-9e08-54034e4b4ef1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "great map"
+        },
+        "world.transform": {
+          "position": [-10.6, 1.5, -62.34],
+          "scale": [10, 5, 0.1]
+        }
+      }
+    },
+    {
+      "id": "d3ac70bd-7b36-59a5-96ec-b3cea5c35863",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "map passage"
+        },
+        "world.transform": {
+          "position": [-10.6, -1.65, -47.4],
+          "scale": [2, 0.3, 6]
+        }
+      }
+    },
+    {
+      "id": "e7125ac2-4a81-579f-a3e2-d26172a7f84e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "passage side 1"
+        },
+        "world.transform": {
+          "position": [-9.5, 0, -47.5],
+          "scale": [0.2, 3, 6]
+        }
+      }
+    },
+    {
+      "id": "ea2eac15-7985-5584-84a5-979f3a6d9c7f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "skylight end -1"
+        },
+        "world.transform": {
+          "position": [-10.6, 4.6, -60.4],
+          "scale": [4, 0.2, 4]
+        }
+      }
+    },
+    {
+      "id": "f0ea5200-84f3-59f2-8072-657ab35c1c50",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "passage ceiling"
+        },
+        "world.transform": {
+          "position": [-10.6, 1.6, -47.4],
+          "scale": [2, 0.2, 6]
+        }
+      }
+    },
+    {
+      "id": "f699d555-8d7e-5f4c-af1e-95749a7e4450",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lectern"
+        },
+        "world.transform": {
+          "position": [-10.6, -0.95, -57],
+          "scale": [1.2, 1.1, 0.8]
+        }
+      }
+    }
+  ]
+}

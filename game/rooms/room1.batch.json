@@ -1,0 +1,45 @@
+{
+  "world": "edit:room1",
+  "label": "build room 1: the entry hall",
+  "idempotency_key": "room1-build-1",
+  "commands": [
+    {"op": "spawn", "entity": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "room1",
+     "components": {"world.transform": {"position": [0, 0, 0]}}},
+    {"op": "spawn", "entity": "fd8c88a3-d83d-4bff-8f46-9f630e6fa726", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "floor",
+     "components": {
+       "world.transform": {"position": [0, -0.1, 0], "scale": [8, 0.2, 8]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "1eaba308-017d-4f38-b633-cf7853a564a6", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "wall west",
+     "components": {
+       "world.transform": {"position": [-4.1, 1.5, 0], "scale": [0.2, 3, 8]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "77be9dc0-7dbd-499f-bc98-c0c39485e8e6", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "wall east",
+     "components": {
+       "world.transform": {"position": [4.1, 1.5, 0], "scale": [0.2, 3, 8]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "3c434535-9fe1-4f88-94b3-3e90d51823a4", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "wall north, west of the door",
+     "components": {
+       "world.transform": {"position": [-2.6, 1.5, -4.1], "scale": [3.2, 3, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "132ad4e5-62fa-463f-b5f1-f9b56f6b11e7", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "wall north, east of the door",
+     "components": {
+       "world.transform": {"position": [2.6, 1.5, -4.1], "scale": [3.2, 3, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "37112afb-5512-4489-b032-2a761ec68eea", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "lintel over the door",
+     "components": {
+       "world.transform": {"position": [0, 2.6, -4.1], "scale": [2, 0.8, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "5838ad1b-cdf0-4caa-91e4-e8681c5fdde0", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "crate",
+     "components": {
+       "world.transform": {"position": [-1.5, 0.5, 0.5], "scale": [1, 1, 1]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "31a844bb-29be-4ab0-af35-c0f8c6373365", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "lamp",
+     "components": {
+       "world.transform": {"position": [-3, 1.2, 2.5]},
+       "gfx.light": {"type": 0, "color": [1, 0.35, 0.05], "intensity": 1.5, "range": 2.5}}},
+    {"op": "spawn", "entity": "c3d6049b-1f72-45f4-ba13-87a6ff92fde4", "parent": "90680fe6-2123-4639-9ba0-644a5aa956c8", "name": "sun",
+     "components": {
+       "world.transform": {"rotation": [-0.5036272, -0.3357515, 0, 0.7960092]},
+       "gfx.sun": {"color": [0.7, 0.7, 0.7], "ambient": 0.25, "shadows": true, "shadow_distance": 30}}}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "mutation": {"hook": "swap-waypoints", "step": 0, "expect": "patrol-laps"},
+  "name": "refgame.r3.patrol",
+  "seed": 42,
+  "world": "play",
+  "rooms": ["waterworks", "sluice", "pumps"],
+  "steps": [
+    {"measure":"patrol-laps"}
+  ]
+}

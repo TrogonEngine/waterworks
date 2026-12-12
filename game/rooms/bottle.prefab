@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "f2994293-a620-5cda-95fa-c73312aec399",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "world.name": {
+          "text": "bottle"
+        },
+        "world.transform": {
+          "position": [0, 0, 0]
+        }
+      }
+    }
+  ]
+}

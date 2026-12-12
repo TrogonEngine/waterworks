@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "capture": true,
+  "name": "refgame.r3.steam",
+  "seed": 42,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps"
+  ],
+  "steps": [
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        3,
+        -1
+      ]
+    },
+    {
+      "face": 1.5707963
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 20
+    },
+    {
+      "assert": "unpowered"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "assert": "powered"
+    },
+    {
+      "face": 0
+    },
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -2.8
+      ]
+    },
+    {
+      "assert": "plate"
+    },
+    {
+      "wait": 25
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 35
+    },
+    {
+      "assert": "open"
+    },
+    {
+      "walk": [
+        0,
+        -5.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -6.3
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.5
+      ]
+    },
+    {
+      "walk": [
+        -1.2,
+        -23.45
+      ]
+    },
+    {
+      "assert": "fuse"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "carrying"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        -1.2,
+        -20.9
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -21
+      ]
+    },
+    {
+      "walk": [
+        0.56,
+        -26
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -31.6
+      ]
+    },
+    {
+      "assert": "socket"
+    },
+    {
+      "interact": true
+    },
+    {
+      "assert": "pumps"
+    },
+    {
+      "walk": [
+        0,
+        -29
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -29
+      ]
+    }
+  ]
+}

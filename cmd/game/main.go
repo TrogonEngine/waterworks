@@ -1,0 +1,236 @@
+// Command game runs The Waterworks. Build with -tags dev to record or
+// verify input. The release binary has no recording or profiling flags.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"os"
+	"runtime"
+
+	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/trogon/contracts/perf"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/trogon/plugins/assets"
+	"github.com/trogonengine/trogon/plugins/audio"
+	"github.com/trogonengine/trogon/plugins/diag"
+	"github.com/trogonengine/trogon/plugins/render"
+	"github.com/trogonengine/trogon/plugins/render/wgpu"
+	"github.com/trogonengine/trogon/plugins/scenerender"
+	"github.com/trogonengine/trogon/plugins/text"
+	"github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/trogon/plugins/window"
+	worldplugin "github.com/trogonengine/trogon/plugins/world"
+	"github.com/trogonengine/waterworks/assets/loc"
+	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/session"
+	"github.com/trogonengine/waterworks/game/settings"
+)
+
+func init() { runtime.LockOSThread() }
+
+func main() {
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "game:", err)
+		os.Exit(1)
+	}
+}
+
+func run(args []string) error {
+	return runClient(context.Background(), args, nil)
+}
+
+func runClient(ctx context.Context, args []string, observe func(*client)) error {
+	fs := flag.NewFlagSet("game", flag.ContinueOnError)
+	platform := fs.String("platform", os.Getenv("GOD3_PLATFORM"), "Linux window platform (x11 or wayland)")
+	soundMode := fs.String("audio-mode", "stereo", "spatial output (stereo, headphones, quad, 5.1, 7.1 or 7.1.4)")
+	preset := fs.String("preset", "", "video preset (Low, Default or High)")
+	budget := fs.Uint("vram-mib", 0, "VRAM budget in MiB (zero uses the device limit)")
+	scale := fs.Float64("resolution-scale", 1, "3D resolution scale (0.5, 0.75 or 1)")
+	pathsOnly := fs.Bool("print-paths", false, "show resolved user directories and exit")
+	var dev development
+	dev.flags(fs)
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if _, err := audio.SpatialChannels(*soundMode); err != nil {
+		return err
+	}
+	if *budget > 1<<20 {
+		return fmt.Errorf("invalid VRAM budget")
+	}
+	if *scale != .5 && *scale != .75 && *scale != 1 {
+		return fmt.Errorf("invalid resolution scale %g", *scale)
+	}
+	if ok, err := dev.playback(); ok {
+		return err
+	}
+	log := slog.New(core.NewRedactHandler(slog.NewTextHandler(os.Stderr, nil)))
+	paths, err := core.PreparePaths(settings.AppID, log)
+	if err != nil {
+		return err
+	}
+	if *pathsOnly {
+		return json.NewEncoder(os.Stdout).Encode(paths)
+	}
+	locale := text.FirstRunLocale(os.Getenv, "en", "pt-BR")
+	defaults := settings.Defaults(locale)
+	// Leave the preset unset until the adapter has been selected. An
+	// existing valid preference and an explicit bench preset take priority.
+	defaults.Preset = ""
+	prefs, backup, err := settings.Load(paths.Settings, defaults)
+	if err != nil {
+		return err
+	}
+	if backup != "" {
+		log.Warn("moved corrupt settings", "backup", backup)
+	}
+	cat, err := text.Load(loc.Files, prefs.Language, dev.pseudo(), log)
+	if err != nil {
+		return err
+	}
+	if err := selectPlatform(*platform, log); err != nil {
+		return err
+	}
+	wc := window.Config{Title: cat.Format("game.title", 0, nil), Width: 1280, Height: 720, NoVSync: !prefs.VSync, Logger: log}
+	dev.window(&wc, &prefs)
+	if *preset != "" {
+		switch *preset {
+		case "Low", "Default", "High":
+			prefs.Preset = *preset
+		default:
+			return fmt.Errorf("invalid preset %q", *preset)
+		}
+	}
+	var resolutionScale float32
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "resolution-scale" {
+			resolutionScale = float32(*scale)
+		}
+	})
+	win := window.New(wc)
+	src := assets.NewMemSource()
+	var startup startupLoad
+	for _, mesh := range testscene.WaterworksAssets() {
+		if err := startup.add(mesh); err != nil {
+			return err
+		}
+		if err := src.Put(mesh); err != nil {
+			return err
+		}
+	}
+	choosePreset := prefs.Preset == ""
+	if choosePreset {
+		prefs.Preset = "Default"
+	}
+	sim, err := session.NewStreaming(dev.seed(), prefs)
+	if err != nil {
+		return err
+	}
+	defer sim.Close()
+	if err := sim.UseWindowDriver(); err != nil {
+		return err
+	}
+	client := &client{
+		audioMode: *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
+		locale: cat, dir: paths.Settings, dev: &dev, panel: &ui.Host{}, hud: &ui.Prompt{},
+	}
+	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
+	dev.observe(&dc, win)
+	// The benchmark warmup must run on the loaded scene. Otherwise a
+	// slow shader build can consume the traversal's first menu action.
+	if onFrame := dc.OnFrame; onFrame != nil {
+		dc.OnFrame = func(f perf.FrameStats) {
+			if client.loading == nil {
+				onFrame(f)
+			}
+		}
+	}
+	metrics := diag.New(dc)
+	client.metrics = metrics
+	app := core.NewApp(metrics, win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, VRAMBudget: uint64(*budget) << 20, ResolutionScale: resolutionScale}), worldplugin.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), scenerender.New(scenerender.Config{Surface: true, World: "view", Log: log}), client)
+	if err := input.Install(app); err != nil {
+		return err
+	}
+	if err := dev.setup(app, client); err != nil {
+		return err
+	}
+	if observe != nil {
+		if err := app.AddSystem(core.Update, core.System{Name: "client.observe", After: []string{"client.menu"}, Run: func(*core.SystemCtx) {
+			if client.loading == nil {
+				observe(client)
+			}
+		}}); err != nil {
+			return errors.Join(err, dev.close())
+		}
+	}
+	err = win.Drive(ctx, app)
+	s := metrics.Stats()
+	if s.Render.OutputWidth > 0 {
+		log.Info("perf.stats", "vram_bytes", s.Render.Memory.Total, "vram_budget", s.Render.Memory.Budget, "texture_bytes", s.Render.Memory.Live[gfx.MemTexture], "dropped_mips", s.Render.Memory.DroppedMips)
+		log.Info("perf.stats", "scene_samples", s.Render.SceneSamples, "preset", s.Render.Preset, "internal_width", s.Render.InternalWidth, "internal_height", s.Render.InternalHeight, "output_width", s.Render.OutputWidth, "output_height", s.Render.OutputHeight)
+	}
+	if w := s.Recent; w.UIFrames > 0 {
+		log.Info("perf.stats", "ui_frames", w.UIFrames, "ui_allocs_avg", w.UIAllocsAvg, "ui_bytes_avg", w.UIBytesAvg)
+	}
+	if s.InputPresentSamples > 0 {
+		log.Info("perf.stats", "input_present_samples", s.InputPresentSamples, "input_present_upper_p99_ns", s.InputPresentP99.Nanoseconds())
+	}
+	if out := client.output; out != nil {
+		a := out.Stats()
+		log.Info("perf.stats", "audio_mode", client.audioMode, "audio_device_frames", a.DeviceFrames, "audio_silent_frames", a.SilentFrames,
+			"audio_starts", a.Starts, "audio_start_failures", a.StartFailures, "audio_device_losses", a.Losses,
+			"audio_dropped_commands", out.Mixer.Dropped(), "audio_voice_steals", out.Mixer.Steals(),
+			"audio_stream_starvations", out.Mixer.Starvations())
+		if counter, ok := out.Device.(interface{ Underruns() (uint64, bool) }); ok {
+			if count, measured := counter.Underruns(); measured {
+				log.Info("perf.stats", "audio_underruns", count)
+			}
+		}
+	}
+	return errors.Join(err, client.err, dev.close())
+}
+
+// gogpu selects Wayland first when both display variables are present.
+// Only this game process changes its preference, before the window opens.
+func selectPlatform(name string, log *slog.Logger) error {
+	if runtime.GOOS != "linux" && name == "" {
+		return nil
+	}
+	switch name {
+	case "":
+		if os.Getenv("WAYLAND_DISPLAY") != "" {
+			name = "wayland"
+		} else {
+			name = "x11"
+		}
+	case "x11":
+		if os.Getenv("DISPLAY") == "" {
+			return errors.New("x11 requested without DISPLAY")
+		}
+		if err := os.Unsetenv("WAYLAND_DISPLAY"); err != nil {
+			return err
+		}
+	case "wayland":
+		if os.Getenv("WAYLAND_DISPLAY") == "" {
+			return errors.New("wayland requested without WAYLAND_DISPLAY")
+		}
+	default:
+		return fmt.Errorf("unknown platform %q", name)
+	}
+	log.Info("game window", "platform", name)
+	return nil
+}
+
+func diagnostics(dir string, monitor *script.Monitor) *diag.Plugin {
+	return diag.New(diagnosticConfig(dir, monitor))
+}
+func diagnosticConfig(dir string, monitor *script.Monitor) diag.Config {
+	return diag.Config{Dir: dir, Scripts: monitor, OnRunaway: func() { os.Exit(70) }}
+}

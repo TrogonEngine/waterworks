@@ -1,0 +1,12 @@
+[
+  {"Name":"idle", "Duration":120, "Fade":8, "Loop":true},
+  {"Name":"walk", "Duration":44, "Fade":6, "Loop":true, "Events":[{"Tick":11,"ID":1},{"Tick":33,"ID":2}]},
+  {"Name":"run", "Duration":28, "Fade":4, "Loop":true, "Events":[{"Tick":7,"ID":1},{"Tick":21,"ID":2}]},
+  {"Name":"fall", "Duration":12, "Fade":4},
+  {"Name":"land", "Duration":8, "Fade":2},
+  {"Name":"idle_carry", "Duration":120, "Fade":5, "Loop":true},
+  {"Name":"walk_carry", "Duration":44, "Fade":5, "Loop":true, "Events":[{"Tick":11,"ID":1},{"Tick":33,"ID":2}]},
+  {"Name":"run_carry", "Duration":28, "Fade":4, "Loop":true, "Events":[{"Tick":7,"ID":1},{"Tick":21,"ID":2}]},
+  {"Name":"fall_carry", "Duration":12, "Fade":4},
+  {"Name":"land_carry", "Duration":8, "Fade":2}
+]

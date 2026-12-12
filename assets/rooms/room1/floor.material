@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "room1 floor",
+  "shader": "pbr",
+  "base_color": [0.72, 0.72, 0.72, 1],
+  "metallic": 0,
+  "roughness": 0.8
+}

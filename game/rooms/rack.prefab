@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "components": {
+        "world.name": {
+          "text": "rack"
+        },
+        "world.transform": {
+          "position": [0, 0, 0]
+        }
+      }
+    }
+  ],
+  "instances": [
+    {
+      "id": "0c22a405-3124-530c-80c7-4ad1398a3aea",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 02"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [-0.23, 0.6, 0]}
+      ]
+    },
+    {
+      "id": "2381a41b-3b11-588c-a675-09d188803765",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 03"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [-0.23, 1.05, 0]}
+      ]
+    },
+    {
+      "id": "3a520cd5-dff5-5776-b662-e92c7c3452e9",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 08"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [0.23, 1.05, 0]}
+      ]
+    },
+    {
+      "id": "6bc1a0a5-8634-5702-86e7-a79272d1e4b0",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 10"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [0.23, 1.95, 0]}
+      ]
+    },
+    {
+      "id": "8b4cbba7-1c0e-5570-b194-fe1a9512e43f",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 09"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [0.23, 1.5, 0]}
+      ]
+    },
+    {
+      "id": "9139bc50-ca87-5e54-b8cf-67fc1cb7c7f2",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 05"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [-0.23, 1.95, 0]}
+      ]
+    },
+    {
+      "id": "c1613247-15aa-5cd8-a976-3c7882b01846",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 04"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [-0.23, 1.5, 0]}
+      ]
+    },
+    {
+      "id": "c6ba0513-c300-5a3e-8941-b5f8ed521cc1",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 07"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [0.23, 0.6, 0]}
+      ]
+    },
+    {
+      "id": "c9bb1827-9239-53da-b286-3f63575d3727",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 01"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [-0.23, 0.15, 0]}
+      ]
+    },
+    {
+      "id": "d184ab10-d432-503c-b21c-76b049969008",
+      "prefab": "b4ced8f7-dbdb-5810-90e9-19b939bce554",
+      "parent": "634b781d-8a1a-57e5-aa7e-4040c0d63dc1",
+      "overrides": [
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.name", "field": "text", "value": "shelf 06"},
+        {"entity": "4b2739e5-5251-5879-bea0-79bc776cb319", "component": "world.transform", "field": "position", "value": [0.23, 0.15, 0]}
+      ]
+    }
+  ]
+}

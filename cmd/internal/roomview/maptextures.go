@@ -1,0 +1,340 @@
+package roomview
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	_ "embed"
+	"fmt"
+	"io"
+	"time"
+
+	"github.com/go-gl/mathgl/mgl32"
+
+	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/waterworks/game/mapart"
+	"github.com/trogonengine/waterworks/game/session"
+)
+
+//go:generate go run ../../../game/internal/mapbake
+
+//go:embed maps.zip
+var mapArchive []byte
+
+type mapUpload struct {
+	layer mapart.Layer
+	data  gfx.TextureData
+	err   error
+}
+
+type mapTextures struct {
+	renderer  gfx.Renderer
+	tasks     *core.TaskGroup
+	uploads   <-chan mapUpload
+	textures  [mapart.Count]gfx.MaterialTextures
+	materials [mapart.Count]gfx.MaterialID
+	mesh      gfx.MeshID
+	probe     gfx.ProbeID
+	ready     bool
+}
+
+func (m *mapTextures) close() {
+	if m.tasks != nil {
+		_ = m.tasks.Shutdown(2 * time.Second)
+	}
+	if m.renderer != nil {
+		for i, mat := range m.materials {
+			if mat != 0 {
+				_ = m.renderer.DestroyMaterial(mat)
+			}
+			t := m.textures[i]
+			for _, id := range [...]gfx.TextureID{t.BaseColor, t.Normal, t.MetallicRoughness} {
+				if id != 0 {
+					_ = m.renderer.DestroyTexture(id)
+				}
+			}
+		}
+		if m.probe != 0 {
+			_ = m.renderer.DestroyProbe(m.probe)
+		}
+		if m.mesh != 0 {
+			_ = m.renderer.DestroyMesh(m.mesh)
+		}
+	}
+	*m = mapTextures{}
+}
+
+// Leave half the budget for shadows, targets, probes and other rooms.
+// Drop the largest remaining level first, accounting for the expanded
+// RGBA8 footprint on adapters that cannot sample BC blocks.
+func mapLevels(mem gfx.MemoryStats, compressed bool) ([9]uint32, error) {
+	var first [9]uint32
+	budget := mem.Budget
+	if budget == 0 {
+		budget = 1 << 30
+	}
+	layers := mapart.Layers()
+	var total uint64
+	var sizes [9][16]uint64
+	for i, l := range layers {
+		f := l.Format
+		if !compressed {
+			f = gfx.FormatRGBA8Unorm
+		}
+		for j := range gfx.MipCount(l.Width, l.Height) {
+			n := gfx.LevelBytes(f, l.Width, l.Height, j)
+			sizes[i][j] = n
+			total += n
+		}
+	}
+	// Count decoded bytes too: an adopted window device can lack BC
+	// even when the physical adapter advertises the feature.
+	const textureLimit = 400 << 20
+	available := min(budget/2, budget-min(mem.Total, budget), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
+	for total > available {
+		best := -1
+		for i, l := range layers {
+			w, h := gfx.MipSize(l.Width, l.Height, first[i]+1)
+			if w >= 4 && h >= 4 && (best < 0 || sizes[i][first[i]] > sizes[best][first[best]]) {
+				best = i
+			}
+		}
+		if best < 0 {
+			return first, fmt.Errorf("map room: minimum texture set exceeds budget")
+		}
+		total -= sizes[best][first[best]]
+		first[best]++
+	}
+	return first, nil
+}
+
+func readMap(ctx context.Context, z *zip.Reader, l mapart.Layer, first uint32) (gfx.TextureData, error) {
+	w, h := gfx.MipSize(l.Width, l.Height, first)
+	d := gfx.TextureData{Width: w, Height: h, Label: "maps." + l.Name, Format: l.Format, OmittedMips: first}
+	for j := first; j < gfx.MipCount(l.Width, l.Height); j++ {
+		if err := ctx.Err(); err != nil {
+			return d, err
+		}
+		f, err := z.Open(l.Path(j))
+		if err != nil {
+			return d, err
+		}
+		size := gfx.LevelBytes(l.Format, l.Width, l.Height, j)
+		// Read past the last byte to force ZIP CRC validation, with a
+		// fixed allocation even for the 32 MiB top level.
+		b := make([]byte, size+1)
+		n, err := io.ReadFull(f, b)
+		closeErr := f.Close()
+		if err != nil && err != io.ErrUnexpectedEOF {
+			return d, err
+		}
+		if closeErr != nil {
+			return d, closeErr
+		}
+		if uint64(n) != size {
+			return d, fmt.Errorf("invalid level %s", l.Path(j))
+		}
+		d.Mips = append(d.Mips, b[:n])
+	}
+	return d, nil
+}
+
+func (m *mapTextures) begin(r gfx.Renderer) error {
+	mem := r.Stats().Memory
+	first, err := mapLevels(mem, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
+	if err != nil {
+		return err
+	}
+	m.renderer = r
+	pending := make(chan mapUpload, 1)
+	m.uploads = pending
+	m.tasks = core.NewTaskGroup(context.Background(), "roomview.maps", nil)
+	return m.tasks.Go("read", func(ctx context.Context) error {
+		defer close(pending)
+		z, err := zip.NewReader(bytes.NewReader(mapArchive), int64(len(mapArchive)))
+		if err != nil {
+			pending <- mapUpload{err: err}
+			return nil
+		}
+		for i, l := range mapart.Layers() {
+			d, err := readMap(ctx, z, l, first[i])
+			select {
+			case <-ctx.Done():
+				return nil
+			case pending <- mapUpload{l, d, err}:
+			}
+			if err != nil {
+				return nil
+			}
+		}
+		return nil
+	})
+}
+
+func (m *mapTextures) finish() error {
+	// Local +Z faces the room, +X follows increasing U and -Y follows V.
+	mesh, err := m.renderer.CreateMesh(&gfx.MeshData{Label: "maps.sheet", Format: gfx.MeshPosNormalUVTangent,
+		Vertices: []float32{
+			-1, -1, 0, 0, 0, 1, 0, 1, 1, 0, 0, -1,
+			1, -1, 0, 0, 0, 1, 1, 1, 1, 0, 0, -1,
+			1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, -1,
+			-1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, -1,
+		}, Indices: []uint32{0, 1, 2, 0, 2, 3}})
+	if err != nil {
+		return err
+	}
+	m.mesh = mesh
+	for i, t := range m.textures {
+		params := gfx.MaterialParams{BaseColor: mgl32.Vec4{1, 1, 1, 1}, Roughness: .72}
+		if i == mapart.Floor {
+			params.Roughness = 1
+			params.Metallic = 1
+		}
+		if t.BaseColor == 0 || t.Normal == 0 {
+			return fmt.Errorf("map room: incomplete sheet %d", i)
+		}
+		mat, err := m.renderer.CreateMaterial(&gfx.MaterialDesc{Label: fmt.Sprintf("maps.%d", i), Params: params, Textures: t, NormalXY: true, NoCastShadows: true})
+		if err != nil {
+			return err
+		}
+		m.materials[i] = mat
+	}
+	m.ready = true
+	return nil
+}
+
+// Unpack off the render thread and upload at most one layer per frame.
+// Publish all sheets together so there is never a partially bound material.
+func (m *mapTextures) step(r gfx.Renderer) error {
+	if m.renderer != nil && m.renderer != r {
+		m.close()
+	}
+	if m.renderer == nil {
+		return m.begin(r)
+	}
+	if m.ready {
+		return nil
+	}
+	select {
+	case u, ok := <-m.uploads:
+		if !ok {
+			return m.finish()
+		}
+		if u.err != nil {
+			return u.err
+		}
+		id, err := r.UploadTexture(&u.data)
+		if err != nil {
+			return err
+		}
+		t := &m.textures[u.layer.Surface]
+		switch u.layer.Format {
+		case gfx.FormatBC7RGBAUnormSRGB:
+			t.BaseColor = id
+		case gfx.FormatBC5RGUnorm:
+			t.Normal = id
+		default:
+			t.MetallicRoughness = id
+			t.Occlusion = id
+		}
+	default:
+	}
+	return nil
+}
+
+func (m *mapView) near(pos point) bool {
+	d := pos.Sub(m.plan)
+	return m.enabled && d.LenSqr() < 25*25
+}
+
+func (m *mapView) draw(p *gfx.FramePacket, r gfx.Renderer, pos point) error {
+	a := &m.art
+	if !m.near(pos) {
+		if a.renderer != nil && pos.Sub(m.plan).LenSqr() > 28*28 {
+			a.close()
+		}
+		return nil
+	}
+	// Wait for the first view allocation before fitting the map set.
+	if a.renderer == nil && r.Stats().Frames == 0 {
+		return nil
+	}
+	if err := a.step(r); err != nil {
+		a.close()
+		return err
+	}
+	if a.ready {
+		if floor := m.sheets[mapart.Floor]; floor != (mgl32.Mat4{}) {
+			if a.probe == 0 {
+				id, err := r.CreateProbe("maps.mosaic")
+				if err != nil {
+					a.close()
+					return err
+				}
+				a.probe = id
+			}
+			// Use the authored floor, including its translation in Play.
+			centre := floor.Col(3).Vec3().Add(point{0, 3, 0})
+			extent := point{floor.Col(0).Vec3().Len() + .1, 3.2, floor.Col(1).Vec3().Len() + .1}
+			p.Probes = append(p.Probes, gfx.ProbePlacement{Probe: a.probe, Position: centre, BoxMin: centre.Sub(extent), BoxMax: centre.Add(extent)})
+		}
+		for i, tr := range m.sheets {
+			if tr != (mgl32.Mat4{}) {
+				p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Material: a.materials[i], Transform: tr, Color: mgl32.Vec4{1, 1, 1, 1}})
+			}
+		}
+	}
+	return nil
+}
+
+func (m *mapView) sheet(b session.Block) {
+	var index int
+	s := b.Size.Mul(.5)
+	x, y, z := point{1, 0, 0}, point{0, 1, 0}, point{0, 0, 1}
+	switch b.Name {
+	case "great map":
+		index = mapart.Great
+	case "pump plan":
+		index = mapart.Pumps
+		x, z = z.Mul(-1), x
+		s[0], s[2] = s[2], s[0]
+	case "valley plan":
+		index = mapart.Valley
+		x, z = z, x.Mul(-1)
+		s[0], s[2] = s[2], s[0]
+	case "map floor":
+		index = mapart.Floor
+		y, z = z.Mul(-1), y
+		s[1], s[2] = s[2], s[1]
+	default:
+		return
+	}
+	tr := mgl32.Ident4()
+	tr.SetCol(0, b.Rotation.Rotate(x).Mul(s[0]).Vec4(0))
+	tr.SetCol(1, b.Rotation.Rotate(y).Mul(s[1]).Vec4(0))
+	tr.SetCol(2, b.Rotation.Rotate(z).Vec4(0))
+	tr.SetCol(3, b.Center.Add(b.Rotation.Rotate(z).Mul(s[2]+.006)).Vec4(1))
+	m.sheets[index] = tr
+}
+
+// PrepareMaps runs the same staging queue without presenting intermediate
+// frames. Offline software captures can take seconds per discarded frame.
+func (v *View) PrepareMaps(ctx context.Context, r gfx.Renderer, s *session.Session) error {
+	if !v.maps.near(s.Position()) {
+		return nil
+	}
+	a := &v.maps.art
+	for !a.ready {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		if err := a.step(r); err != nil {
+			return err
+		}
+		if !a.ready {
+			time.Sleep(time.Millisecond)
+		}
+	}
+	return nil
+}

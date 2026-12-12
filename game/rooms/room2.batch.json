@@ -1,0 +1,207 @@
+{
+  "world": "edit:sluice",
+  "label": "build room 2: the sluice",
+  "idempotency_key": "room2-build-1",
+  "commands": [
+    {"op": "spawn", "entity": "83a674c2-9edc-57e0-ac2d-ecccfb8da3cb", "name": "ceiling",
+     "components": {
+       "world.transform": {"position": [0, 3.6, -14.2], "scale": [6, 0.2, 20]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "0d52c9d2-79a9-5cdd-ae18-6e6496d9ec9c", "name": "chute",
+     "components": {
+       "world.transform": {"position": [-2.4, -3.9640183, -22.576822], "rotation": [0.4241554, 0, 0, 0.9055894], "scale": [1.2, 0.2, 1.5620499]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "3b733a16-1888-599b-b883-7f0a2762dd2a", "name": "drain platform",
+     "components": {
+       "world.transform": {"position": [2.25, -4.1, -22.7], "scale": [1.5, 0.8, 1.4]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "006d0755-5fa9-5c79-89a6-dabf937fef0a", "name": "drain ramp",
+     "components": {
+       "world.transform": {"position": [2.25, -4.1766043, -21.590979], "rotation": [0.3420208, 0, 0, 0.9396924], "scale": [1.5, 0.2, 1.2445769]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "742cccd9-d3ff-5f31-a282-f8897ad1713d", "name": "east ramp",
+     "components": {
+       "world.transform": {"position": [1.6, -2.343966, -13.345789], "rotation": [-0.1736949, 0, 0, 0.9847995], "scale": [2.8, 0.2, 13.153691]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "57c2d91f-9b44-5fe0-982a-b338eb364656", "name": "entry soffit",
+     "components": {
+       "world.transform": {"position": [0, 3.25, -4.1], "scale": [6, 0.5, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "27ceab8c-8baf-5807-82f1-26d5d82d1e25", "name": "exit -1",
+     "components": {
+       "world.transform": {"position": [-2, -0.5, -24.3], "scale": [2, 8, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "5e0275b8-8c0f-5393-b301-172ba0e0f6dd", "name": "exit 1",
+     "components": {
+       "world.transform": {"position": [2, -0.5, -24.3], "scale": [2, 8, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "ff475343-abe1-5827-9db3-b1e3618f020d", "name": "exit lintel",
+     "components": {
+       "world.transform": {"position": [0, 0.7, -24.3], "scale": [2, 5.6, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "d2a023f7-ced1-58fa-9add-72b4fb9fff98", "name": "fuse ledge",
+     "components": {
+       "world.transform": {"position": [-1.5, -3.9, -23.6], "scale": [3, 1.2, 1.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "44764849-68ad-53d5-bae2-974d520e8de3", "name": "landing foundation",
+     "components": {
+       "world.transform": {"position": [0, -2.37, -4.1], "scale": [6, 4.26, 0.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c6a6e959-d70e-5bfd-bf1e-7d0804598c26", "name": "ledge step 0",
+     "components": {
+       "world.transform": {"position": [-1.2, -4.35, -21.95], "scale": [1.2, 0.3, 0.3]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "7f7991e2-c2d5-5be6-bf5e-5cc3450cd49d", "name": "ledge step 1",
+     "components": {
+       "world.transform": {"position": [-1.2, -4.2, -22.25], "scale": [1.2, 0.6, 0.3]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "3fb9627b-561e-5433-8881-3e147d7535f2", "name": "ledge step 2",
+     "components": {
+       "world.transform": {"position": [-1.2, -4.05, -22.55], "scale": [1.2, 0.9, 0.3]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "27fdaca2-54eb-50b7-96a8-16c07c409512", "name": "ledge step 3",
+     "components": {
+       "world.transform": {"position": [-1.2, -3.9, -22.85], "scale": [1.2, 1.2, 0.3]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "264ca296-7890-5dc0-8a3d-d39c75269136", "name": "lower landing",
+     "components": {
+       "world.transform": {"position": [0, -4.65, -21.98], "scale": [6, 0.3, 4.84]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "3b95050b-22dc-5c29-8423-968a8eec2f63", "name": "mid landing",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.31, -11.31], "scale": [2.8, 0.3, 1.5]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "5481dc27-3725-5810-97c7-a10ade78218a", "name": "rail A",
+     "components": {
+       "world.transform": {"position": [0, -0.9, -8.88], "scale": [0.4, 3.8, 3.36]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "46c45b2b-04de-54c8-becc-42b02a10575e", "name": "rail B",
+     "components": {
+       "world.transform": {"position": [0, -3.06, -13.88], "scale": [0.4, 3.8, 3.64]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "0b93a522-532b-5878-87bc-2fc971928dfb", "name": "ramp footing",
+     "components": {
+       "world.transform": {"position": [1.5, -4.65, -11.88], "scale": [3, 0.3, 15.36]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c3ed7bc8-fbf5-5fb7-b891-849749550db1", "name": "stair 01",
+     "components": {
+       "world.transform": {"position": [-1.6, -0.34, -7.34], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "7d592357-5b1d-5517-ba17-87ed3c621c70", "name": "stair 02",
+     "components": {
+       "world.transform": {"position": [-1.6, -0.52, -7.62], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c03952f7-02a5-526a-a39b-25200c21d07e", "name": "stair 03",
+     "components": {
+       "world.transform": {"position": [-1.6, -0.7, -7.9], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "9ea838ae-22fc-5ac9-aec0-3a71580273b9", "name": "stair 04",
+     "components": {
+       "world.transform": {"position": [-1.6, -0.88, -8.18], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "97750d5b-05ce-585c-96cd-f862eca76514", "name": "stair 05",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.06, -8.46], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "500e6183-cdd6-53ce-bf89-c531d1edfc56", "name": "stair 06",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.24, -8.74], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "dc8bc5e4-087f-5805-a5d6-4a7623b6237b", "name": "stair 07",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.42, -9.02], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "6d0a2e02-c1a1-51c3-af95-3229ac0c056d", "name": "stair 08",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.6, -9.3], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "ecfd3810-15ac-5dd8-8096-de79b631dd17", "name": "stair 09",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.78, -9.58], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "5bdc1ff1-060f-5c20-8220-7d78ac070bd6", "name": "stair 10",
+     "components": {
+       "world.transform": {"position": [-1.6, -1.96, -9.86], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c94d4ee3-b99b-5a39-a109-5aaed71b8763", "name": "stair 11",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.14, -10.14], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "68d77333-7192-548d-8856-1da02fac2ffe", "name": "stair 12",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.32, -10.42], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "72d65c7f-1055-50c5-ac90-6ddc539d0738", "name": "stair 13",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.5, -12.2], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "429546ac-c1c6-5b3e-9979-28825884471f", "name": "stair 14",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.68, -12.48], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "b06227c8-a472-5f2f-bf25-0aa56369036d", "name": "stair 15",
+     "components": {
+       "world.transform": {"position": [-1.6, -2.86, -12.76], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "bd4a3aa6-1195-535a-a766-2e2ac105c451", "name": "stair 16",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.04, -13.04], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "dfe86ee9-d3a4-5163-a1ef-04fa99549211", "name": "stair 17",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.22, -13.32], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "44cb52c1-9cb7-5025-82ef-812cb4ff01d6", "name": "stair 18",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.4, -13.6], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "6afb79f2-ae57-5df6-b072-2b9933664e62", "name": "stair 19",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.58, -13.88], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c37aeecf-0448-59a9-9313-b134391dcc1a", "name": "stair 20",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.76, -14.16], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "dbc0d2ad-fdd8-5926-bcec-81b6a437be47", "name": "stair 21",
+     "components": {
+       "world.transform": {"position": [-1.6, -3.94, -14.44], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "ad639a46-ea63-5492-af8a-64281bd7a7a0", "name": "stair 22",
+     "components": {
+       "world.transform": {"position": [-1.6, -4.12, -14.72], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "8271a8ab-7c91-5c5f-a6c7-5d37dab9916e", "name": "stair 23",
+     "components": {
+       "world.transform": {"position": [-1.6, -4.3, -15], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "7a6299ee-de19-5d46-82e3-2e0813ae991d", "name": "stair 24",
+     "components": {
+       "world.transform": {"position": [-1.6, -4.48, -15.28], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "de95abdb-fef5-5708-9183-30ef72b332c4", "name": "stair 25",
+     "components": {
+       "world.transform": {"position": [-1.6, -4.66, -15.56], "scale": [2.8, 0.32, 0.28]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "1ab5d84d-779a-52f3-a73c-2b9639065b50", "name": "tall step",
+     "components": {
+       "world.transform": {"position": [-0.3, -4.275, -22.7], "scale": [0.6, 0.45, 0.6]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "c35a4ff0-39a3-523c-b0de-d32f9c0fd2a9", "name": "upper landing",
+     "components": {
+       "world.transform": {"position": [0, -0.12, -5.6], "scale": [6, 0.24, 3.2]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "1269e69a-99d9-5a03-9031-f7f5a48addae", "name": "wall -1",
+     "components": {
+       "world.transform": {"position": [-3.1, -0.5, -14.2], "scale": [0.2, 8, 20]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "d11df683-45d1-52fd-8649-d2c664eae63f", "name": "wall 1",
+     "components": {
+       "world.transform": {"position": [3.1, -0.5, -14.2], "scale": [0.2, 8, 20]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "dd2771df-356a-4913-bd4c-331b3937d106", "color": [1, 1, 1, 1]}}},
+    {"op": "spawn", "entity": "acebc4cd-827c-561c-8fda-0971ebc07a7d", "name": "west landing",
+     "components": {
+       "world.transform": {"position": [-1.4, -4.65, -17.63], "scale": [3.2, 0.3, 3.86]},
+       "gfx.mesh_instance": {"mesh": "f95db441-2f66-8943-8381-5895383ed36d", "material": "96704976-334b-45d0-aecd-8f20e2d5cc18", "color": [1, 1, 1, 1]}}}
+  ]
+}

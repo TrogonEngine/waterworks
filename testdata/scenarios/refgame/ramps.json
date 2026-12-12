@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "mutation": {"hook": "max-slope-30", "step": 22, "expect": "drain-40"},
+  "name": "refgame.r2.ramps",
+  "seed": 42,
+  "world": "play",
+  "rooms": ["waterworks", "sluice", "pumps"],
+  "steps": [
+    {"walk":[0,-1]},
+    {"walk":[3,-1]},
+    {"face":1.5707963},
+    {"interact":true},
+    {"wait":20},
+    {"assert":"unpowered"},
+    {"checkpoint":true},
+    {"wait":1},
+    {"assert":"powered"},
+    {"face":0},
+    {"walk":[0,-1]},
+    {"walk":[0,-2.8]},
+    {"assert":"plate"},
+    {"wait":25},
+    {"checkpoint":true},
+    {"wait":35},
+    {"assert":"open"},
+    {"walk":[0,-5.5]},
+    {"walk":[1.3,-6.3]},
+    {"measure":"ramp-20"},
+    {"walk":[2.25,-6.45]},
+    {"walk":[2.25,-20.45]},
+    {"measure":"drain-40"}
+  ]
+}

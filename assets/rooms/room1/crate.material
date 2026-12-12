@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "name": "room1 crate",
+  "shader": "pbr",
+  "base_color": [0.55, 0.3, 0.12, 1],
+  "metallic": 0,
+  "roughness": 0.7
+}

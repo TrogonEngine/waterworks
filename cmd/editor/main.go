@@ -1,0 +1,695 @@
+// Command editor opens a Waterworks scene and its live greybox preview.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"github.com/trogonengine/waterworks/cmd/internal/roomview"
+	"image"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"time"
+	"uuid"
+
+	"github.com/go-gl/mathgl/mgl32"
+
+	"github.com/trogonengine/trogon/contracts/gfx"
+	"github.com/trogonengine/trogon/contracts/physics"
+	"github.com/trogonengine/trogon/contracts/platform"
+	"github.com/trogonengine/trogon/contracts/ui"
+	"github.com/trogonengine/trogon/contracts/world"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/trogon/editor/document"
+	"github.com/trogonengine/trogon/plugins/assets"
+	"github.com/trogonengine/trogon/plugins/render"
+	"github.com/trogonengine/trogon/plugins/render/wgpu"
+	"github.com/trogonengine/trogon/plugins/scenerender"
+	widgets "github.com/trogonengine/trogon/plugins/ui"
+	"github.com/trogonengine/trogon/plugins/window"
+	store "github.com/trogonengine/trogon/plugins/world"
+	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/rooms"
+	"github.com/trogonengine/waterworks/game/session"
+)
+
+func init() { runtime.LockOSThread() }
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "editor:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	synced := flag.Bool("journal-synced", false, "sync every edit to disk before returning (default group commit every 100 ms)")
+	root := flag.String("project", ".", "project directory")
+	file := flag.String("scene", "game/rooms/waterworks.scene", "project-relative scene or prefab")
+	from := flag.String("recover-from", "", "old project-relative scene name for an orphaned journal")
+	safe := flag.Bool("recover-safe", false, "restore up to the interrupted record and archive the full journal")
+	recoverEdits := flag.Bool("recover", false, "replay the unsaved journal for this scene")
+	restore := flag.Bool("restore-session", false, "reopen linked rooms, camera, selection and unsaved journals")
+	debugLevers := flag.Bool("debug-levers", false, "PIE only: enable the panic and watchdog levers in the map room")
+	playNow := flag.Bool("play", false, "start in Play mode using the open level")
+	duration := flag.Duration("duration", 0, "close after this duration for smoke tests")
+	src := flag.String("import-asset", "", "import a source file and exit")
+	assetFrom := flag.String("move-asset", "", "move an indexed path relative to assets/ and exit")
+	to := flag.String("asset-to", "", "destination in an existing folder under assets/")
+	noVSync := flag.Bool("no-vsync", false, "disable vertical sync for editor measurements")
+	replay := addReplayFlags(flag.CommandLine)
+	flag.Parse()
+	if *src != "" || *assetFrom != "" || *to != "" {
+		item, err := assetCommand(context.Background(), *root, *src, *assetFrom, *to)
+		if err != nil {
+			return err
+		}
+		fmt.Println(item.ID, item.Path)
+		return nil
+	}
+	if handled, err := replay(); handled {
+		return err
+	}
+	log := slog.New(core.NewRedactHandler(slog.NewTextHandler(os.Stderr, nil)))
+	e := &editor{synced: *synced, noVSync: *noVSync, restoreSession: *restore, debugLevers: *debugLevers, root: *root, file: *file, playNow: *playNow, recovery: document.Recovery{From: *from, Replay: *recoverEdits || *restore, Safe: *safe}, distance: 13, mode: translate, angle: .43}
+	app, err := e.newApp(log)
+	if err != nil {
+		return err
+	}
+	if *duration > 0 {
+		timer := time.AfterFunc(*duration, app.RequestQuit)
+		defer timer.Stop()
+	}
+	return errors.Join(e.win.Drive(context.Background(), app), e.err)
+}
+
+func (e *editor) needsDraw() bool {
+	return e.uploadDirty || e.drag != nil || e.pendingPick != nil || e.layer == nil || e.buildingHierarchy() || e.drawnFirst != e.first() || e.play != nil || e.doc != nil && e.drawnRevision != e.doc.Revision()
+}
+
+func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
+	// On virtual KWin with NVIDIA Vulkan, gogpu v0.56 can leave its
+	// Wayland frame gate pending after the first image. Keep swapchain
+	// vsync, but let an edit request the next image immediately. Respect
+	// explicit choices and leave other processes (including cmd/game) alone.
+	if runtime.GOOS == "linux" && os.Getenv("WAYLAND_DISPLAY") != "" {
+		if _, set := os.LookupEnv("GOGPU_WAYLAND_FRAME_CALLBACK"); !set {
+			if err := os.Setenv("GOGPU_WAYLAND_FRAME_CALLBACK", "0"); err != nil {
+				return nil, err
+			}
+		}
+	}
+	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "God3   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
+	src := assets.NewMemSource()
+	e.meshes = &meshLibrary{root: e.root, source: src}
+	for _, mesh := range testscene.WaterworksAssets() {
+		if err := src.Put(mesh); err != nil {
+			return nil, err
+		}
+	}
+	renderer := scenerender.New(scenerender.Config{
+		Surface: true, Panel: e.surfacePanel, World: "viewport", Log: log,
+		OnPendingChanged: func() { e.uploadDirty = true },
+	})
+	e.setView = renderer.SetWorld
+	app := core.NewApp(e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e)
+	if err := input.Install(app); err != nil {
+		return nil, err
+	}
+	return app, nil
+}
+
+type press struct {
+	event       core.InputEvent
+	ctrl, shift bool
+	x, y        float32
+}
+
+type editor struct {
+	rowDrag               *hierarchyDrag
+	cycle                 pickCycle
+	pendingPick           *pixelPick
+	reports               []ui.RecoveryPanel
+	conflict              *conflictView
+	checkout              *checkoutView
+	noVSync               bool
+	browser               assetPanel
+	meshes                *meshLibrary
+	drawnRevision         uint64
+	uploadDirty           bool
+	beforeBottle          float32
+	drawnFirst            int
+	painter               widgets.EditorPainter
+	materials             map[uuid.UUID][4]float32
+	mat                   *materialEdit
+	number                *numberEdit
+	fields                *schemaPanel
+	inspectorFirst        int
+	dock                  ui.Dock
+	split                 dockDrag
+	clipboard             document.Clipboard
+	componentClip         document.ComponentClipboard
+	scroll, anchor        int
+	extra                 map[uuid.UUID]bool
+	restoreSession, ready bool
+	debugLevers           bool
+	monitor               script.Monitor
+	stockCache            rooms.LayoutCache
+	level                 string
+	opened                map[string]*document.Document
+	focus                 vec
+	journals              *core.TaskGroup
+	synced                bool
+	journalNotice         string
+	menu                  menuState
+	setView               func(string)
+	playNow               bool
+	ctrl, shift           bool
+	play                  *play
+	pending               []session.Frame
+	mode                  tool
+	local                 bool
+	drag                  *drag
+	presses               []press
+	core.BasePlugin
+	root, file            string
+	recovery              document.Recovery
+	win                   *window.Plugin
+	doc                   *document.Document
+	view                  *core.World
+	camera                world.Entity
+	rows                  []entry
+	hierarchy             []roomRows
+	selected, axis        int
+	angle, distance, tilt float32
+	navigation            *cameraDrag
+	box                   *selectionBox
+	layer                 *image.RGBA
+	width, height         int
+	status                string
+	err                   error
+}
+
+type entry struct {
+	labelParents        [2]uuid.UUID
+	hidden              bool
+	imported            bool
+	center, half        vec
+	shape               uuid.UUID
+	id                  uuid.UUID
+	name                string
+	proxy               world.Entity
+	mesh, bottle, light bool
+}
+
+func (*editor) ID() string { return "editor" }
+func (*editor) Requires() []core.Capability {
+	return []core.Capability{platform.CapWindow, gfx.CapRenderer, world.Capability}
+}
+
+func (e *editor) Build(a *core.App) error {
+	if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
+		return err
+	}
+	if err := roomview.InstallPresentation(a, func() (*roomview.View, *session.Session) {
+		if e.play != nil && e.play.failure == nil {
+			return &e.play.room, e.play.sim
+		}
+		return nil, nil
+	}, func(err error) { e.play.failure = err; e.play.paused = true }); err != nil {
+		return err
+	}
+	if err := a.MustResource[world.Systems]().AddSystem(core.PostUpdate, world.System{
+		Decl: core.System{Name: "editor.play.camera", Before: []string{"world.propagate_edit", scenerender.SystemExtract}, Writes: core.Types(core.T[world.Transform](), core.T[gfx.SceneLight](), core.T[gfx.MeshInstance]())}, Derived: true, Run: e.posePlay,
+	}); err != nil {
+		return err
+	}
+	if err := a.AddSystem(core.FixedUpdate, core.System{Name: "editor.input", After: []string{input.SystemName}, ReadsRes: core.Types(core.T[*core.InputSnapshot](), core.T[*core.ActionMap](), core.T[*core.ActionSnapshot]()), Run: func(ctx *core.SystemCtx) {
+		in := ctx.MustResource[*core.InputSnapshot]()
+		if e.navigation != nil {
+			e.navigation.sample(in, float32(ctx.Time().TickSeconds()))
+		}
+
+		if p := e.play; p != nil && !p.paused && e.menu.group == "" {
+			f := session.Frame{}
+			if !p.ejected {
+				f = session.Actions(ctx.MustResource[*core.ActionMap](), *ctx.MustResource[*core.ActionSnapshot](), p.prefs, false)
+				if f.Command == session.Pause || f.Command == session.Resume {
+					f.Command = session.None
+				}
+			}
+			e.pending = append(e.pending, f)
+		}
+		for _, event := range in.Events() {
+			if event.Kind == core.InputReset || event.Kind == core.InputFocus && event.X == 0 {
+				e.ctrl, e.shift = false, false
+			}
+			if event.Device == core.DeviceKeyboard && (event.Kind == core.InputPress || event.Kind == core.InputRelease) {
+				switch event.Code {
+				case platform.KeyLeftControl, platform.KeyRightControl:
+					e.ctrl = event.Kind == core.InputPress
+				case platform.KeyLeftShift, platform.KeyRightShift:
+					e.shift = event.Kind == core.InputPress
+				}
+			}
+			if event.Kind != core.InputText && event.Kind != core.InputPress && event.Kind != core.InputFocus && event.Kind != core.InputReset && !(event.Device == core.DeviceMouse && (event.Kind == core.InputRelease || event.Kind == core.InputPointer || event.Kind == core.InputScroll)) {
+				continue
+			}
+			x, y := in.Pointer()
+			if event.Kind == core.InputPointer {
+				x, y = event.X, event.Y
+			}
+			e.presses = append(e.presses, press{event, e.ctrl, e.shift, x, y})
+		}
+	}}); err != nil {
+		return err
+	}
+	if err := a.AddSystem(core.Update, core.System{Name: "editor.dispatch", Run: func(*core.SystemCtx) {
+		e.indexRooms()
+		e.pollAssets()
+		e.moveCamera()
+		e.drivePlay()
+		if notice := e.journalStatus(); notice != e.journalNotice {
+			e.journalNotice = notice
+			e.layer = nil
+		}
+		for _, input := range e.presses {
+			if err := a.Post(func() {
+				if input.event.Kind == core.InputPress && input.event.Device == core.DeviceKeyboard && e.drag == nil && e.browser.drag == nil {
+					e.shortcut(chord{input.event.Code, input.ctrl, input.shift})
+					return
+				}
+				e.handlePress(input)
+			}); err != nil {
+				e.status = err.Error()
+				e.layer = nil
+			}
+		}
+		e.presses = e.presses[:0]
+	}}); err != nil {
+		return err
+	}
+	return a.AddSystem(core.Render, core.System{Name: "editor.overlay", After: []string{render.SystemDraw},
+		ReadsRes: core.Types(core.T[*gfx.Packets]()), WritesRes: core.Types(core.T[gfx.Renderer]()),
+		Run: func(ctx *core.SystemCtx) {
+			if e.pendingPick != nil {
+				e.readPick(a, ctx)
+			}
+			w, h := e.win.FramebufferSize()
+			if w < 1 || h < 1 {
+				return
+			}
+			layer, _ := viewportLayout(e.dock, w, h, e.win.ScaleFactor())
+			e.uploadDirty = false
+			dirty := e.paintOverlay(layer.X, layer.Y)
+			if err := e.win.DrawOverlayRegion(e.layer, dirty); err != nil {
+				e.err = err
+				a.RequestQuit()
+			}
+		}})
+}
+
+func (e *editor) Init(a *core.App) error {
+	if dev, ok := a.MustResource[gfx.Device]().(gfx.SurfaceDevice); ok {
+		if r, ok := a.MustResource[gfx.Renderer]().(*render.Renderer); ok {
+			if err := r.PrewarmBuiltins(dev.SurfaceFormat()); err != nil {
+				return err
+			}
+		}
+	}
+	d, err := e.openInitial(a)
+	if errors.Is(err, document.ErrRecovery) {
+		return fmt.Errorf("%w: run with -recover to replay edits", err)
+	}
+	if err != nil {
+		return err
+	}
+	if !e.synced {
+		e.journals, err = a.NewTaskGroup("editor.journals", nil)
+		if err != nil {
+			return err
+		}
+		if err = d.StartJournalWriter(e.journals); err != nil {
+			return err
+		}
+	}
+	e.doc = d
+	e.view, err = a.CreateWorld(core.WorldConfig{Name: "viewport", Mode: core.WorldEdit})
+	if err != nil {
+		return err
+	}
+	if err := e.buildPreview(); err != nil {
+		return err
+	}
+	e.frameBottle()
+	e.loadMaterials()
+	e.status = fmt.Sprintf("Opened %s    /    %d entities    /    Greybox preview", e.file, len(e.rows))
+	e.showRecovery(e.file, d)
+	e.refresh()
+	if e.restoreSession {
+		if err := e.restoreWorkspace(); err != nil {
+			return err
+		}
+	}
+	if err := e.watchScenes(a); err != nil {
+		return err
+	}
+	e.ready = true
+	if e.playNow {
+		return e.startPlay()
+	}
+	return nil
+}
+
+func (e *editor) showRecovery(file string, d *document.Document) {
+	if d.PendingMerge() {
+		e.status = "Recovered against prior scene    /    Ctrl+S to merge disk changes"
+	}
+	r := d.RecoveryNotice()
+	if r.Record == 0 {
+		return
+	}
+	fmt.Fprintln(os.Stderr, d.RecoveryReport())
+	e.reports = append(e.reports, ui.RecoveryPanel{Document: filepath.Base(file), Reason: r.Reason, Record: r.Record, Archive: r.Archive})
+	e.layer = nil
+}
+
+func (e *editor) position() mgl32.Vec3 {
+	s, _ := world.StoreOf(e.doc.World())
+	obj, _ := s.Lookup(e.rows[e.selected].id)
+	return s.Get(obj, world.TransformComponentID).(*world.Transform).Position
+}
+
+func (e *editor) packet() ui.Editor {
+	row := e.rows[e.selected]
+	mode := e.mode.String() + "   /   World"
+	if e.local || e.mode == scale {
+		mode = e.mode.String() + "   /   Local"
+	}
+	if e.play != nil {
+		mode = "PLAY    /    F8 eject    F6 pause"
+	}
+	p := ui.Editor{Markers: e.markers(), Dock: e.dock, SelectionCount: 1 + len(e.extra), Menu: e.menuPacket(), Tool: mode, Handles: e.axes(), Orientation: e.orientation(), Width: e.width, Height: e.height, Name: row.name, ID: row.id.String()[:13], Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ActiveIcon: row.icon(), ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis}
+	if len(e.reports) > 0 {
+		p.Recovery = &e.reports[0]
+	} else if e.checkout != nil {
+		p.Checkout = e.checkout.packet()
+	} else if e.conflict != nil {
+		p.Conflict = e.conflict.packet()
+	}
+	if e.box != nil {
+		p.Marquee = e.box.bounds
+	}
+	e.inspectorValues(&p)
+	if e.fields != nil {
+		p.Fields = e.fields.packet(e.width, e.height)
+	}
+	if e.browser.open {
+		p.Browsing = true
+		p.Assets = e.browser.page.cards
+		p.AssetStatus = e.browser.page.status
+		p.MoreAssets = e.browser.page.next > 0
+	}
+	if e.mat != nil {
+		p.Material = e.mat.packet()
+	}
+	if notice := e.journalStatus(); notice != "" {
+		p.Status = notice
+	}
+	for i := e.first(); i < min(e.rowCount(), e.first()+e.pageSize()); i++ {
+		file, j, r := e.rowAt(i)
+		name := r.name
+		if len(e.hierarchy) > 0 {
+			name = strings.TrimSuffix(filepath.Base(file), ".scene") + " / " + name
+		}
+		if r.hidden {
+			name = "[H] " + name
+		}
+		p.Rows = append(p.Rows, name)
+		p.Icons = append(p.Icons, r.icon())
+		p.Hidden = append(p.Hidden, r.hidden)
+		p.Marked = append(p.Marked, file == e.file && e.marked(j))
+	}
+	return p
+}
+
+func (e *editor) handle(ev core.InputEvent, ctrl bool, x, y float32) {
+	e.handlePress(press{ev, ctrl, e.shift, x, y})
+}
+
+func (e *editor) handlePress(input press) {
+	ev, ctrl, x, y := input.event, input.ctrl, input.x, input.y
+	if ev.Kind == core.InputText {
+		if e.fields != nil && !ctrl && e.checkout == nil && e.conflict == nil && len(e.reports) == 0 {
+			e.fieldText(rune(ev.X))
+		}
+		return
+	}
+	if ev.Kind == core.InputReset || ev.Kind == core.InputFocus && ev.X == 0 || ev.Kind == core.InputPress {
+		e.rowDrag = nil
+	}
+	if (len(e.reports) > 0 || e.conflict != nil || e.checkout != nil) && ev.Device == core.DeviceMouse && ev.Kind != core.InputReset && ev.Kind != core.InputFocus {
+		return
+	}
+	if e.browser.drag != nil {
+		if ev.Kind == core.InputReset || ev.Kind == core.InputFocus && ev.X == 0 || ev.Device == core.DeviceKeyboard && ev.Code == platform.KeyEscape {
+			e.browser.drag = nil
+			e.layer = nil
+		} else if ev.Kind == core.InputRelease && ev.Device == core.DeviceMouse && ev.Code == 0 {
+			if e.win != nil {
+				w, h := e.win.FramebufferSize()
+				if w <= 0 || h <= 0 {
+					e.browser.drag = nil
+					return
+				}
+				x *= float32(e.width) / float32(w)
+				y *= float32(e.height) / float32(h)
+			}
+			e.finishDrop(x, y)
+			return
+		} else {
+			return
+		}
+		if ev.Device == core.DeviceKeyboard {
+			return
+		}
+	}
+	if ev.Kind == core.InputReset {
+		e.fields = nil
+		e.endCamera()
+		e.box = nil
+		e.layer = nil
+		return
+	}
+	if ev.Kind == core.InputFocus {
+		if ev.X == 0 {
+			e.endCamera()
+			e.box = nil
+			e.layer = nil
+			e.cancelDock()
+			if e.mat != nil {
+				e.mat.slider = -1
+				e.mat.typing = false
+				e.mat.show(e, nil)
+			}
+			e.cancelNumber()
+			e.fields = nil
+			e.menu = menuState{}
+			e.layer = nil
+		}
+		if e.play != nil && ev.X == 0 {
+			e.play.paused = true
+			e.status = "Paused on focus loss    /    F6 to resume"
+			e.layer = nil
+		}
+		if e.drag != nil && ev.X == 0 {
+			e.endDrag(x, y, ctrl, true)
+		}
+		return
+	}
+	if ev.Device == core.DeviceKeyboard && e.drag == nil {
+		e.shortcut(chord{ev.Code, ctrl, false})
+		return
+	}
+	if e.play != nil && !e.play.ejected && !e.play.paused && e.menu.group == "" {
+		return
+	}
+	if e.drag != nil && ev.Device == core.DeviceKeyboard {
+		if ev.Code == platform.KeyEscape {
+			e.endDrag(x, y, ctrl, true)
+		}
+		return
+	}
+	if e.fields != nil {
+		e.fieldPointer(ev, x, y)
+		return
+	}
+	if e.mat != nil {
+		if ev.Device == core.DeviceMouse && ev.Code == 0 && (ev.Kind == core.InputPress || ev.Kind == core.InputPointer || ev.Kind == core.InputRelease) {
+			if e.win != nil {
+				w, h := e.win.FramebufferSize()
+				if w <= 0 || h <= 0 {
+					return
+				}
+				x *= float32(e.width) / float32(w)
+				y *= float32(e.height) / float32(h)
+			}
+			e.materialPointer(ev.Kind, int(x), int(y))
+		}
+		return
+	}
+	if e.box != nil && ev.Kind == core.InputScroll {
+		return
+	}
+	if ev.Device == core.DeviceMouse && e.cameraButton(ev, x, y) {
+		return
+	}
+	l, r, b := e.dock.Sizes(e.width, e.height)
+	if ev.Device == core.DeviceMouse && ev.Kind == core.InputScroll && e.drag == nil {
+		if e.win != nil {
+			if w, _ := e.win.FramebufferSize(); w > 0 {
+				x *= float32(e.width) / float32(w)
+			}
+		}
+		delta := int(ev.Y * 3)
+		if delta == 0 && ev.Y != 0 {
+			delta = 1
+			if ev.Y < 0 {
+				delta = -1
+			}
+		}
+		if x >= float32(e.width-r) {
+			if e.number == nil && e.menu.group == "" && len(e.rows) > 0 {
+				p := ui.Editor{Width: e.width, Height: e.height, Dock: e.dock}
+				e.lightValues(&p)
+				e.inspectorFirst = min(p.InspectorLimit(), max(0, p.InspectorFirst+delta))
+				e.layer = nil
+			}
+			return
+		}
+		if x < float32(l) {
+			e.scroll = e.first() + delta
+			e.scroll = e.first()
+			return
+		}
+		e.distance = min(45, max(2, e.distance+ev.Y))
+		e.refresh()
+		return
+	}
+	if ev.Device == core.DeviceMouse && ev.Code == 0 {
+		if e.rowDrag == nil && e.box == nil && e.drag == nil && e.split.part == 0 && (e.number == nil || !e.number.pressed) && ev.Kind != core.InputPress {
+			return
+		}
+		w, h := e.width, e.height
+		if e.win != nil {
+			w, h = e.win.FramebufferSize()
+		}
+		if w <= 0 || h <= 0 {
+			return
+		}
+		x *= float32(e.width) / float32(w)
+		y *= float32(e.height) / float32(h)
+		if e.rowDrag != nil {
+			e.dragHierarchy(ev.Kind, x, y)
+			return
+		}
+		if e.box != nil {
+			e.boxPointer(ev.Kind, int(x), int(y))
+			return
+		}
+		if e.drag != nil {
+			if ev.Kind == core.InputRelease {
+				e.endDrag(x, y, ctrl, false)
+			} else if ev.Kind == core.InputPointer {
+				if _, err := e.previewDrag(x, y, ctrl); err != nil {
+					e.status = err.Error()
+					e.endDrag(x, y, ctrl, true)
+				}
+			}
+			return
+		}
+		if ev.Kind == core.InputPress && e.number != nil {
+			e.cancelNumber()
+		}
+		if e.clickMenu(int(x), int(y)) || e.chromeClick(ev.Kind, int(x), int(y)) || e.play != nil && !e.play.ejected || e.dockInput(ev.Kind, int(x), int(y)) || e.numberPointer(ev.Kind, x, y) || e.beginDrag(x, y) {
+			return
+		}
+		if x < float32(l) && y >= ui.EditorFirst && y < float32(e.height-b) {
+			i := e.first() + int(y-ui.EditorFirst)/ui.EditorRow
+			if i < e.rowCount() {
+				if err := e.selectHierarchy(i, ctrl, input.shift); err != nil {
+					e.status = err.Error()
+					e.layer = nil
+					return
+				}
+				if !ctrl && !input.shift && e.play == nil {
+					e.rowDrag = &hierarchyDrag{source: e.rows[e.selected].id, revision: e.doc.Revision(), start: y}
+				}
+			}
+		} else if x > float32(l) && x < float32(e.width-r) && y > ui.EditorTop && y < float32(e.height-b) {
+			if input.shift && e.mode == selectTool && e.play == nil {
+				e.box = &selectionBox{start: image.Pt(int(x), int(y)), add: ctrl}
+				return
+			}
+			if e.win != nil {
+				e.queuePick(x, y, ctrl, input.shift)
+				return
+			}
+			old := e.selected
+			if e.pick(x, y) {
+				i := e.selected
+				e.selected = old
+				e.selectRow(i, ctrl, input.shift)
+			}
+		} else {
+			return
+		}
+	} else {
+		return
+	}
+	e.status = "Selected    /    " + e.rows[e.selected].name
+	e.refresh()
+}
+
+func (e *editor) paintOverlay(w, h int) image.Rectangle {
+	if e.layer != nil && e.width == w && e.height == h && e.drawnRevision == e.doc.Revision() {
+		delta := e.first() - e.drawnFirst
+		if delta == 0 {
+			return image.Rectangle{}
+		}
+		if dirty := e.painter.ScrollHierarchy(e.layer, e.packet(), delta); !dirty.Empty() {
+			e.drawnFirst = e.first()
+			return dirty
+		}
+	}
+	e.drawnRevision = e.doc.Revision()
+	e.width, e.height = w, h
+	e.drawnFirst = e.first()
+	e.layer = e.painter.Overlay(e.packet())
+	return image.Rectangle{}
+}
+
+func (e *editor) journalStatus() string {
+	if e.mat != nil && !e.mat.pending {
+		if s := journalNotice(e.mat.doc.Session()); s != "" {
+			return "Material    /    " + s
+		}
+	}
+	return journalNotice(e.doc)
+}
+
+func journalNotice(doc *document.Document) string {
+	records, delayed, err := doc.JournalStatus()
+	if err != nil {
+		return fmt.Sprintf("JOURNAL WRITE FAILED    /    %d edits in memory    /    Retrying    /    %v", doc.PendingJournal(), err)
+	}
+	if delayed {
+		return fmt.Sprintf("Journal synced through record %d    /    %d pending", records, doc.PendingJournal())
+	}
+	return ""
+}
