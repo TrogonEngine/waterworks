@@ -75,7 +75,8 @@ func (d *depotView) handles() []*world.Entity {
 // The depot lies beyond the gallery. Its fixtures and tenders are
 // occluded from the entry, the sluice and the sample store.
 func (d *depotView) needed(sim *session.Session) bool {
-	return sim.Position()[2] < -30
+	p := sim.Position()
+	return p[2] < -44.5 || (p[2] < -30 && p[0] < 10)
 }
 
 func (d *depotView) changed(sim *session.Session) bool {
