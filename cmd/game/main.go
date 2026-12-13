@@ -193,19 +193,29 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if s.InputPresentSamples > 0 {
 		log.Info("perf.stats", "input_present_samples", s.InputPresentSamples, "input_present_upper_p99_ns", s.InputPresentP99.Nanoseconds())
 	}
-	if out := client.output; out != nil {
+	logAudioStats(log, client.audioMode, client.output)
+	return errors.Join(err, client.err, dev.close())
+}
+
+// Call after the device has closed so final callbacks are included.
+func logAudioStats(log *slog.Logger, mode string, out *audio.Output) {
+	if out != nil {
 		a := out.Stats()
-		log.Info("perf.stats", "audio_mode", client.audioMode, "audio_device_frames", a.DeviceFrames, "audio_silent_frames", a.SilentFrames,
+		log.Info("perf.stats", "audio_mode", mode, "audio_device_frames", a.DeviceFrames, "audio_silent_frames", a.SilentFrames,
 			"audio_starts", a.Starts, "audio_start_failures", a.StartFailures, "audio_device_losses", a.Losses,
 			"audio_dropped_commands", out.Mixer.Dropped(), "audio_voice_steals", out.Mixer.Steals(),
 			"audio_stream_starvations", out.Mixer.Starvations())
-		if counter, ok := out.Device.(interface{ Underruns() (uint64, bool) }); ok {
-			if count, measured := counter.Underruns(); measured {
-				log.Info("perf.stats", "audio_underruns", count)
-			}
+		if count, measured := audioUnderruns(out); measured {
+			log.Info("perf.stats", "audio_underruns", count)
 		}
 	}
-	return errors.Join(err, client.err, dev.close())
+}
+
+func audioUnderruns(out *audio.Output) (uint64, bool) {
+	if counter, ok := out.Device.(interface{ Underruns() (uint64, bool) }); ok {
+		return counter.Underruns()
+	}
+	return 0, false
 }
 
 // gogpu selects Wayland first when both display variables are present.
