@@ -23,3 +23,5 @@ Each backend produces six PNGs. The test uses both RGBA8 UNORM and RGBA8 sRGB ou
 On 13 December 2026, the software renderer and Vulkan lavapipe (Mesa 26.2.8, LLVM 22.1.8) reproduced every full-opacity pixel exactly. The maximum faded-channel difference was zero on software and one level on lavapipe, within the two-level tolerance. Removing the tilde and cedilla reduced red intensity by more than 16 levels at 60 and 29 pixels respectively.
 
 The reference is calculated at runtime from the game's rasterized HUD. Approval of the typography and stored reference images still requires visual review. This test does not cover signed distance fields on world geometry.
+
+The same checks passed on an RTX 3070 Ti with Vulkan driver 620.85.02. Both surface formats matched the opaque HUD exactly, with a maximum error of one level on the linear fade. A null-only build can check PNG encoding and dimensions. It rejects a required pixel comparison or reference update because the null device produces blank frames.

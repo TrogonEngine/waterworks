@@ -339,3 +339,40 @@ func TestHierarchyEvents(t *testing.T) {
 	}
 	t.Logf("%d rows, one bottle rename, %d affected by shelf rename, no rows for position", n, copied)
 }
+
+func TestHierarchyScrollMatchesFullPaint(t *testing.T) {
+	e := playEditor(t)
+	if err := e.toggleHierarchy(); err != nil {
+		t.Fatal(err)
+	}
+	for e.buildingHierarchy() {
+		e.indexRooms()
+	}
+	if len(e.rows) < 3 {
+		t.Fatal("missing hierarchy fixture")
+	}
+	e.rows[1].hidden = true
+	e.selectRow(2, false, false)
+	e.selectRow(0, true, false)
+	e.scroll = 0
+	e.paintOverlay(1440, 900)
+	for _, step := range []int{3, -2, 9, -10, 30, 2, -3} {
+		e.scroll += step
+		dirty := e.paintOverlay(1440, 900)
+		if dirty.Empty() != (step >= e.pageSize()) {
+			t.Fatalf("step %d, unexpected dirty rectangle %v", step, dirty)
+		}
+		p := e.packet()
+		q := &e.drawnUI
+		if !slices.Equal(p.Rows, q.Rows) || !slices.Equal(p.Hidden, q.Hidden) || !slices.Equal(p.Marked, q.Marked) || !slices.Equal(p.Icons, q.Icons) || p.Selected != q.Selected {
+			t.Fatalf("stale hierarchy at %d", e.first())
+		}
+		if want := e.painter.Overlay(p); !bytes.Equal(want.Pix, e.layer.Pix) {
+			for i, b := range want.Pix {
+				if b != e.layer.Pix[i] {
+					t.Fatalf("step %d, mismatch at (%d,%d)", step, i%want.Stride/4, i/want.Stride)
+				}
+			}
+		}
+	}
+}
