@@ -1,6 +1,7 @@
 package autopilot_test
 
 import (
+	"os"
 	"testing"
 	"time"
 
@@ -66,7 +67,10 @@ func TestPlaythrough(t *testing.T) {
 	if m, got, _ := run(true); m != n || got != want {
 		t.Fatalf("save-load run %d/%016x, straight %d/%016x", m, got, n, want)
 	}
-	if speed < 50 && !testing.Short() && !raceEnabled {
+	// The speed gate is the timing job's, which runs this test on its own
+	// (GOD3_TEST_TIMING=1): beside the module's other packages under
+	// go test ./... the machine is shared and the figure means little.
+	if speed < 50 && os.Getenv("GOD3_TEST_TIMING") == "1" && !raceEnabled {
 		t.Fatalf("playthrough ran at %.0fx real time, want at least 50x", speed)
 	}
 }

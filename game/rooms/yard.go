@@ -42,12 +42,15 @@ const YardRockGUID = "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
 
 // PerimeterWalk is the loop the perimeter scenario walks, from the gate.
 func PerimeterWalk() [8][2]float32 {
-	return [...][2]float32{{0, 41}, {-17, 41}, {-17, 7}, {5.5, 7}, {5.5, 38}, {17, 38}, {17, 41}, {0, 41}}
+	return [8][2]float32{{0, 41}, {-17, 41}, {-17, 7}, {5.5, 7}, {5.5, 38}, {17, 38}, {17, 41}, {0, 41}}
 }
 
+// YardBumpCount is the number of humps across the perimeter walk.
+const YardBumpCount = 6
+
 // YardBumps are the humps across the perimeter walk.
-func YardBumps() [6][2]float32 {
-	return [...][2]float32{{-9, 41}, {-17, 30}, {-17, 16}, {-6, 7}, {5.5, 20}, {11, 38}}
+func YardBumps() [YardBumpCount][2]float32 {
+	return [YardBumpCount][2]float32{{-9, 41}, {-17, 30}, {-17, 16}, {-6, 7}, {5.5, 20}, {11, 38}}
 }
 
 func smooth(e0, e1, x float32) float32 {
@@ -236,7 +239,7 @@ func GateStart() mgl32.Vec3 { return mgl32.Vec3{0, 0, 42.4} }
 
 // YardLamps are the six lamp posts.
 func YardLamps() [6][2]float32 {
-	return [...][2]float32{{-12, 9}, {-12, 31}, {3, 13}, {3, 31}, {-6, 40}, {12, 39.5}}
+	return [6][2]float32{{-12, 9}, {-12, 31}, {3, 13}, {3, 31}, {-6, 40}, {12, 39.5}}
 }
 
 // YardAssets returns the yard's baked meshes: the ground and the rock with

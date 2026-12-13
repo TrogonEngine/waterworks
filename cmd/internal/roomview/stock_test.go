@@ -57,7 +57,7 @@ func TestSampleStore(t *testing.T) {
 		}
 		// The yard drops out of view on the way to the store: measure
 		// the store against the view without it.
-		if err := v.depot.sync(st, sim); err != nil {
+		if err := v.syncDepot(st, sim); err != nil {
 			t.Fatal(err)
 		}
 		if err := v.syncYard(st, sim); err != nil {

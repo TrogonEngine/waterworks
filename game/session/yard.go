@@ -3,7 +3,9 @@ package session
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
+	"runtime"
 	"time"
 
 	"github.com/go-gl/mathgl/mgl32"
@@ -102,28 +104,29 @@ func (s *Session) initYard(blocks []Block) error {
 	if err != nil {
 		return err
 	}
-	h, err := reg.Request(scope, contract.GUID(uuid.MustParse(rooms.YardGroundGUID)), contract.KindMesh)
+	g := contract.GUID(uuid.MustParse(rooms.YardGroundGUID))
+	h, err := reg.Request(scope, g, contract.KindMesh)
 	if err != nil {
 		return err
 	}
 	s.yard.scope, s.yard.ground = scope, h
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	for reg.Status(h).State == contract.StatePending {
+	// The source decodes on a loader task. Join that load, then apply its
+	// completion to the slot on this goroutine.
+	if l, ok := reg.(interface {
+		Load(context.Context, contract.GUID) (contract.Asset, error)
+	}); ok {
+		if _, err := l.Load(context.Background(), g); err != nil {
+			return fmt.Errorf("yard: ground mesh: %w", err)
+		}
+	}
+	for wait := 0; reg.Status(h).State == contract.StatePending; wait++ {
+		if wait == 1<<20 {
+			return errors.New("yard: ground mesh did not load")
+		}
 		if r, ok := reg.(interface{ Apply(time.Duration) int }); ok {
 			r.Apply(0)
 		}
-		if ctx.Err() != nil {
-			return errors.New("yard: ground mesh did not load")
-		}
-		// No frame pump runs during startup. Wait briefly for the loader
-		// before applying any completed work on this thread.
-		poll, stop := context.WithTimeout(ctx, time.Millisecond)
-		err := reg.Wait(poll, h)
-		stop()
-		if err != nil && !errors.Is(err, context.DeadlineExceeded) {
-			return err
-		}
+		runtime.Gosched()
 	}
 	if reg.Status(h).State != contract.StateReady {
 		return errors.New("yard: ground mesh failed to load")

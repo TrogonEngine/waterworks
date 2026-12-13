@@ -19,7 +19,6 @@ import (
 // skinned actors appended each frame.
 type depotView struct {
 	enabled     bool
-	parts       pumpView
 	lamps, flag [session.DepotTenders]world.Entity
 	lever       world.Entity
 	crank       world.Entity
@@ -60,64 +59,36 @@ func (d *depotView) build(spawn func(point, point, core.ComponentID) (world.Enti
 	sw := session.SwitchPosition()
 	mesh(testscene.ShapeCube, sw.Add(point{0, -.05, -.12}), point{.22, .2, .06}, ink)
 	d.lever = mesh(testscene.ShapeCube, sw, point{.05, .2, .05}, brass)
-
+	d.crank = mesh(testscene.ShapeCube, session.ForemanStand(), point{.04, .04, .22}, brass)
 	d.enabled = true
-}
-
-func (d *depotView) handles() []*world.Entity {
-	h := []*world.Entity{&d.lever}
-	for i := range d.lamps {
-		h = append(h, &d.lamps[i], &d.flag[i])
-	}
-	return h
-}
-
-// The depot lies beyond the gallery. Its fixtures and tenders are
-// occluded from the entry, the sluice and the sample store.
-func (d *depotView) needed(sim *session.Session) bool {
-	p := sim.Position()
-	return p[2] < -44.5 || (p[2] < -30 && p[0] < 10)
-}
-
-func (d *depotView) changed(sim *session.Session) bool {
-	return d.enabled && d.parts.active != d.needed(sim)
-}
-
-func (d *depotView) sync(st world.Store, sim *session.Session) error {
-	if !d.changed(sim) {
-		return nil
-	}
-	return sync(st, &d.parts, d.handles(), d.needed(sim))
 }
 
 func (d *depotView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Session, hand point, face mgl32.Quat) {
 	dep := sim.Depot()
 	tr := world.Write[world.Transform](ctx, st)
-	if d.parts.active {
-		lights := world.Write[gfx.SceneLight](ctx, st)
-		meshes := world.Write[gfx.MeshInstance](ctx, st)
-		for i, t := range dep.Tenders {
-			l := lights.Get(d.lamps[i])
-			flag := tr.Get(d.flag[i])
-			if t.State == session.TenderDormant {
-				l.Color = point{1, .08, .04}
-				flag.Rotation = mgl32.QuatIdent()
-				meshes.Get(d.flag[i]).Color = mgl32.Vec4{.5, .25, .06, 1}
-			} else {
-				l.Color = point{.15, 1, .3}
-				flag.Rotation = mgl32.QuatRotate(math.Pi/2, point{0, 0, 1})
-				meshes.Get(d.flag[i]).Color = mgl32.Vec4{.86, .43, .09, 1}
-			}
+	lights := world.Write[gfx.SceneLight](ctx, st)
+	meshes := world.Write[gfx.MeshInstance](ctx, st)
+	for i, t := range dep.Tenders {
+		l := lights.Get(d.lamps[i])
+		flag := tr.Get(d.flag[i])
+		if t.State == session.TenderDormant {
+			l.Color = point{1, .08, .04}
+			flag.Rotation = mgl32.QuatIdent()
+			meshes.Get(d.flag[i]).Color = mgl32.Vec4{.5, .25, .06, 1}
+		} else {
+			l.Color = point{.15, 1, .3}
+			flag.Rotation = mgl32.QuatRotate(math.Pi/2, point{0, 0, 1})
+			meshes.Get(d.flag[i]).Color = mgl32.Vec4{.86, .43, .09, 1}
 		}
-		// The lever swings down as the switch is held and stays down.
-		turn := float32(dep.Hold) / session.SwitchHold
-		if dep.Thrown() {
-			turn = 1
-		}
-		lever := tr.Get(d.lever)
-		lever.Rotation = mgl32.QuatRotate(-turn*1.3, point{1, 0, 0})
-		lever.Position = session.SwitchPosition().Add(lever.Rotation.Rotate(point{0, .15, 0}))
 	}
+	// The lever swings down as the switch is held and stays down.
+	turn := float32(dep.Hold) / session.SwitchHold
+	if dep.Thrown() {
+		turn = 1
+	}
+	lever := tr.Get(d.lever)
+	lever.Rotation = mgl32.QuatRotate(-turn*1.3, point{1, 0, 0})
+	lever.Position = session.SwitchPosition().Add(lever.Rotation.Rotate(point{0, .15, 0}))
 	crank := tr.Get(d.crank)
 	if dep.Crank {
 		crank.Position, crank.Rotation = hand, face
@@ -131,7 +102,7 @@ func (d *depotView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessi
 // append draws every tender in view with the clip its state plays.
 func (d *depotView) append(p *gfx.FramePacket, a *actors, sim *session.Session, cull bool) {
 	d.tenders = 0
-	if !d.enabled || !d.parts.active || a.tender == nil {
+	if !d.enabled || a.tender == nil {
 		return
 	}
 	if d.clips == nil {
@@ -182,4 +153,31 @@ func appendVents(p *gfx.FramePacket, t uint64) {
 		e := particles.Emitter{ID: uint32(20 + i), Count: 300, Lifetime: 121, Origin: o, Velocity: point{0, 1.4, 0}, Jitter: point{.18, .25, .18}, Acceleration: point{.05, .2, 0}, Start: [2]float32{.05, .06}, End: [2]float32{.4, .35}, Color: [4]float32{.8, .86, .92, .07}}
 		e.Append(p, t, 0)
 	}
+}
+
+func (c *View) depotHandles() []*world.Entity {
+	d := &c.depot
+	h := make([]*world.Entity, 0, 2*len(d.lamps)+2)
+	for i := range d.lamps {
+		h = append(h, &d.lamps[i], &d.flag[i])
+	}
+	return append(h, &d.lever, &d.crank)
+}
+
+// The depot is presented only where it can be seen (session.DepotVisible):
+// from the depot and the pump hall. Elsewhere its lights and casters would
+// fill the shadow maps of neighbouring rooms through their walls.
+func (c *View) depotNeeded(sim *session.Session) bool {
+	return len(c.depotParts.parts) == 0 || session.DepotVisible(sim.Position())
+}
+
+func (c *View) depotChanged(sim *session.Session) bool {
+	return c.depot.enabled && c.depotNeeded(sim) != c.depotParts.active
+}
+
+func (c *View) syncDepot(st world.Store, sim *session.Session) error {
+	if !c.depot.enabled {
+		return nil
+	}
+	return sync(st, &c.depotParts, c.depotHandles(), c.depotNeeded(sim))
 }

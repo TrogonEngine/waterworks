@@ -1,6 +1,6 @@
 # The Waterworks
 
-A six-room 3D puzzle game and reference project for [Trogon](https://github.com/TrogonEngine/trogon). This repository contains the game, authored scenes, characters, localization, graphical editor, scenarios and visual regression tests. The engine is pinned in [go.mod](go.mod).
+Waterworks is a playable 3D puzzle example for [Trogon](https://github.com/TrogonEngine/trogon). Use it to explore the engine, edit scenes and reproduce playtest failures from source. This repository contains the game, authored scenes, characters, localization, graphical editor, scenarios and visual regression tests. The engine is pinned in [go.mod](go.mod).
 
 ## Run a playtest and investigate a failure
 
@@ -30,7 +30,7 @@ Run `CGO_ENABLED=0 go run ./cmd/playtest --check-faults` to replay the eleven ro
 
 ## Identify a playtest build
 
-Use the short commit on the main menu when reporting a problem. Run `./waterworks -version` for the full game revision and linked modules. See [Linux playtest builds](deploy/README.md) to stage, verify or roll back a build.
+Use the short commit on the main menu when reporting a problem. Run `CGO_ENABLED=0 go run ./cmd/game -version` to see the revision and linked modules. CI checks builds, scenarios and replays. It publishes no game packages.
 
 ## Play and edit
 

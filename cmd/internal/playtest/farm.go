@@ -311,9 +311,9 @@ func (w *worker) close() {
 	}
 	w.waited = true
 	_ = w.in.Close()
-	timeout := time.AfterFunc(5*time.Second, func() { _ = w.cmd.Process.Kill() })
+	kill := time.AfterFunc(5*time.Second, func() { _ = w.cmd.Process.Kill() })
 	w.err = w.cmd.Wait()
-	timeout.Stop()
+	kill.Stop()
 }
 
 // headBuffer keeps the first max bytes written to it.

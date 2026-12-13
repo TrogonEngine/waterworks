@@ -245,8 +245,7 @@ func (p Pilot) perimeter() error {
 	}
 	limit := int(1.25 * 60 * length / 1.6)
 	var ticks, grounded, still, stalled int
-	bumps := rooms.YardBumps()
-	var topped [len(bumps)]bool
+	var topped [rooms.YardBumpCount]bool
 	last := start
 	for leg := 0; leg < len(walk); {
 		pos := s.Position()
@@ -278,7 +277,7 @@ func (p Pilot) perimeter() error {
 			still = 0
 		}
 		last = now
-		for i, b := range bumps {
+		for i, b := range rooms.YardBumps() {
 			if math.Hypot(float64(now[0]-b[0]), float64(now[2]-b[1])) < .3 && now[1] > rooms.YardHeight(b[0], b[1])-.06 {
 				topped[i] = true
 			}

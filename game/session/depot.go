@@ -174,7 +174,7 @@ func BayPosition(i int) mgl32.Vec3 {
 	if k >= 10 {
 		x = 12 + .6 + float32(1.2*float32(k-10))
 	}
-	front := float32(-50 - float32(5*float32(row)))
+	front := -50 - float32(5*float32(row))
 	return mgl32.Vec3{x, depotFloor, front - .6}
 }
 
@@ -476,4 +476,17 @@ func (s *Session) PlaceKeeper(name string) error {
 	}
 	s.objects().Propagate()
 	return nil
+}
+
+// InDepot reports whether the block belongs to room 7.
+func (b Block) InDepot() bool { return b.Room == uuid.MustParse(depotGUID) }
+
+// DepotVisible reports whether room 7 can be seen from feet: from the depot
+// and from the pump hall, whose north corridor leads to the depot's door.
+// The map room and the stair share walls with neither opening, and the
+// stair looks into the pump hall from far above the corridor.
+func DepotVisible(feet mgl32.Vec3) bool {
+	inDepot := feet[0] > depotMinX-.2 && feet[0] < depotMaxX+.2 && feet[2] > depotMinZ-.2 && feet[2] < depotMaxZ+.2
+	inHall := feet[0] > -12.2 && feet[0] < 16.2 && feet[2] > -45.7 && feet[2] < -24.3
+	return inDepot || inHall
 }
