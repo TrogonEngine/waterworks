@@ -1,0 +1,746 @@
+{
+ "schema_version": 1,
+ "name": "refgame.playthrough",
+ "seed": 42,
+ "world": "play",
+ "rooms": [
+  "waterworks",
+  "sluice",
+  "pumps",
+  "gallery",
+  "store",
+  "maps",
+  "depot",
+  "yard"
+ ],
+ "steps": [
+  {
+   "start": "gate"
+  },
+  {
+   "walk": [
+    0,
+    41
+   ]
+  },
+  {
+   "walk": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -1
+   ]
+  },
+  {
+   "walk": [
+    3,
+    -1
+   ]
+  },
+  {
+   "face": 1.5707963
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 20
+  },
+  {
+   "assert": "unpowered"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "assert": "powered"
+  },
+  {
+   "face": 0
+  },
+  {
+   "walk": [
+    0,
+    -1
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -2.8
+   ]
+  },
+  {
+   "assert": "plate"
+  },
+  {
+   "wait": 25
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "wait": 35
+  },
+  {
+   "assert": "open"
+  },
+  {
+   "walk": [
+    0,
+    -5.5
+   ]
+  },
+  {
+   "walk": [
+    -1.2,
+    -6.3
+   ]
+  },
+  {
+   "walk": [
+    -1.2,
+    -20.5
+   ]
+  },
+  {
+   "walk": [
+    -1.2,
+    -23.45
+   ]
+  },
+  {
+   "assert": "fuse"
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "carrying"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -1.2,
+    -20.9
+   ]
+  },
+  {
+   "walk": [
+    0.56,
+    -21
+   ]
+  },
+  {
+   "walk": [
+    0.56,
+    -26
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -31.6
+   ]
+  },
+  {
+   "assert": "socket"
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "pumps"
+  },
+  {
+   "walk": [
+    0,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -14,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -14,
+    -37.6
+   ]
+  },
+  {
+   "walk": [
+    -20.2,
+    -39
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -26.6,
+    -38
+   ]
+  },
+  {
+   "walk": [
+    -26.8,
+    -34.4
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -26.6,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -20.2,
+    -30
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -14,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -13.6,
+    -34.4
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "wait": 1
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "wait": 165
+  },
+  {
+   "assert": "gallery"
+  },
+  {
+   "walk": [
+    -14,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -27.05
+   ]
+  },
+  {
+   "walk": [
+    18,
+    -27.05
+   ]
+  },
+  {
+   "walk": [
+    28.2,
+    -27.05
+   ]
+  },
+  {
+   "walk": [
+    28.2,
+    -32.74
+   ]
+  },
+  {
+   "assert": "sample"
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "bottle"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    28.2,
+    -27.05
+   ]
+  },
+  {
+   "walk": [
+    18,
+    -27.05
+   ]
+  },
+  {
+   "walk": [
+    9,
+    -27.05
+   ]
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "assert": "bottle"
+  },
+  {
+   "walk": [
+    6,
+    -27.1
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -31.65
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "analysed"
+  },
+  {
+   "walk": [
+    6,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -43
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -55.8
+   ]
+  },
+  {
+   "assert": "book"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -10.6,
+    -42
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -32
+   ]
+  },
+  {
+   "wait": 420
+  },
+  {
+   "walk": [
+    -8.65,
+    -32
+   ]
+  },
+  {
+   "walk": [
+    -8.65,
+    -37.1
+   ]
+  },
+  {
+   "walk": [
+    -6,
+    -37.1
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "valve-reset"
+  },
+  {
+   "walk": [
+    6,
+    -37.1
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "valve-first"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "walk": [
+    -6,
+    -37.1
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "walk": [
+    0,
+    -37.1
+   ]
+  },
+  {
+   "interact": true
+  },
+  {
+   "assert": "valves-solved"
+  },
+  {
+   "wait": 60
+  },
+  {
+   "walk": [
+    6,
+    -37.1
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -45.5
+   ]
+  },
+  {
+   "assert": "depot"
+  },
+  {
+   "walk": [
+    6,
+    -47.4
+   ]
+  },
+  {
+   "walk": [
+    10,
+    -49.6
+   ]
+  },
+  {
+   "walk": [
+    10,
+    -62.5
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -62.5
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -64.9
+   ]
+  },
+  {
+   "walk": [
+    9.2,
+    -64.9
+   ]
+  },
+  {
+   "face": 0
+  },
+  {
+   "assert": "switch"
+  },
+  {
+   "hold": 90
+  },
+  {
+   "assert": "thrown"
+  },
+  {
+   "wait": 420
+  },
+  {
+   "assert": "tenders-idle"
+  },
+  {
+   "walk": [
+    7.2,
+    -64.9
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -64.9
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -62.6
+   ]
+  },
+  {
+   "wait": 300
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "wait": 200
+  },
+  {
+   "assert": "crank"
+  },
+  {
+   "walk": [
+    10,
+    -62.6
+   ]
+  },
+  {
+   "walk": [
+    10,
+    -49.6
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -47.4
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -45.5
+   ]
+  },
+  {
+   "walk": [
+    6,
+    -37.1
+   ]
+  },
+  {
+   "walk": [
+    -8.65,
+    -37.1
+   ]
+  },
+  {
+   "walk": [
+    -8.65,
+    -32
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -32
+   ]
+  },
+  {
+   "walk": [
+    -10.6,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -30
+   ]
+  },
+  {
+   "walk": [
+    0.56,
+    -26
+   ]
+  },
+  {
+   "walk": [
+    0.56,
+    -21
+   ]
+  },
+  {
+   "walk": [
+    -1.2,
+    -20.9
+   ]
+  },
+  {
+   "walk": [
+    -1.2,
+    -6.3
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -5.5
+   ]
+  },
+  {
+   "walk": [
+    0,
+    -2.8
+   ]
+  },
+  {
+   "walk": [
+    0,
+    3.2
+   ]
+  },
+  {
+   "walk": [
+    0,
+    7
+   ]
+  },
+  {
+   "walk": [
+    5.5,
+    7
+   ]
+  },
+  {
+   "walk": [
+    5.5,
+    22
+   ]
+  },
+  {
+   "walk": [
+    6.45,
+    22
+   ]
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "face": 1.5707963
+  },
+  {
+   "hold": 180
+  },
+  {
+   "assert": "wheel"
+  },
+  {
+   "checkpoint": true
+  },
+  {
+   "wait": 1200
+  },
+  {
+   "assert": "water-full"
+  },
+  {
+   "wait": 181
+  },
+  {
+   "assert": "credits"
+  }
+ ],
+ "mutation": {
+  "step": 154,
+  "hook": "seized-wheel",
+  "expect": "wheel"
+ }
+}

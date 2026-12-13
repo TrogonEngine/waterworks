@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "name": "refgame.r8.finale",
+  "seed": 8,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot",
+    "yard"
+  ],
+  "steps": [
+    {
+      "start": "yard-crank"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "hold": 180
+    },
+    {
+      "assert": "wheel"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 600
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 620
+    },
+    {
+      "assert": "water-full"
+    },
+    {
+      "wait": 170
+    },
+    {
+      "assert": "credits"
+    }
+  ],
+  "mutation": {
+    "step": 2,
+    "hook": "seized-wheel",
+    "expect": "wheel"
+  }
+}

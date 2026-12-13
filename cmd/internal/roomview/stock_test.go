@@ -34,7 +34,7 @@ func TestSampleStore(t *testing.T) {
 		t.Fatal(err)
 	}
 	base, peak := st.Len(), st.Len()
-	took, unloaded := false, false
+	took, unloaded, away := false, false, false
 	var count [2]int
 	var previous [2]int
 	pilot := autopilot.Pilot{Session: sim, Step: func(f session.Frame) error {
@@ -54,6 +54,14 @@ func TestSampleStore(t *testing.T) {
 		previous = h.Doors
 		if err := v.stock.step(st, sim.Inventory(), x); err != nil {
 			return err
+		}
+		// The yard drops out of view on the way to the store: measure
+		// the store against the view without it.
+		if err := v.syncYard(st, sim); err != nil {
+			return err
+		}
+		if !v.yardParts.active && !away {
+			away, base = true, st.Len()
 		}
 		peak = max(peak, st.Len())
 		if h.Carry != (uuid.UUID{}) {
@@ -78,7 +86,7 @@ func TestSampleStore(t *testing.T) {
 	if err := pilot.Run(sc, true); err != nil {
 		t.Fatal(err)
 	}
-	if !took || !unloaded || peak > 10000 || peak-base != 9132 || !sim.Hall().Store.Analysed || count != [2]int{2, 2} {
+	if !away || !took || !unloaded || peak > 10000 || peak-base != 9132 || !sim.Hall().Store.Analysed || count != [2]int{2, 2} {
 		t.Fatal(took, unloaded, peak, base, count)
 	}
 	t.Logf("peak view %d, retained %d, openings %v", peak, base, count)

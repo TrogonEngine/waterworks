@@ -1,6 +1,9 @@
 package roomview
 
 import (
+	"strings"
+	"uuid"
+
 	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/trogonengine/core"
@@ -32,7 +35,7 @@ func (c *View) Streaming(sim *session.Session) bool {
 	if c.maps.near(sim.Position()) && !c.maps.art.ready {
 		return true
 	}
-	if c.sluiceQueued || c.hub.needed(sim) != c.hub.active || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
+	if c.sluiceQueued || c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
 		return true
 	}
 	v := &c.stock
@@ -47,7 +50,7 @@ func (c *View) Stream(w *core.World, sim *session.Session, fail func(error)) {
 	if c.sluiceQueued {
 		return
 	}
-	if c.hub.needed(sim) != c.hub.active || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
+	if c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
 		c.sluiceQueued = true
 		if err := w.Post(func() {
 			c.sluiceQueued = false
@@ -56,6 +59,10 @@ func (c *View) Stream(w *core.World, sim *session.Session, fail func(error)) {
 				return
 			}
 			if err := c.syncPumps(st, c.hub.needed(sim)); err != nil {
+				fail(err)
+				return
+			}
+			if err := c.syncYard(st, sim); err != nil {
 				fail(err)
 				return
 			}
@@ -251,4 +258,26 @@ func (v *stockView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessi
 		}
 		meshes.Get(e).Color = tint
 	}
+}
+
+// BottleBounds is a store bottle's box in its own space: the envelope the
+// three shapes share ([testscene.BottleShapes]) at the size the store
+// draws them.
+func BottleBounds() (lo, hi [3]float32) {
+	s := bottleScale()
+	return [3]float32{-.92 * s[0], -s[1], -.92 * s[2]}, [3]float32{.92 * s[0], s[1], .92 * s[2]}
+}
+
+// LocalBounds boxes a store bottle for viewport.describe
+// (headless.Options.LocalBounds). A bottle names no mesh: the store view
+// gives it one of the bottle shapes, so it gets [BottleBounds]. It
+// answers ok false for every other entity.
+func LocalBounds(s world.Store, e world.Entity) (lo, hi [3]float32, ok bool) {
+	if mi, found := s.Get(e, gfx.MeshInstanceComponentID).(*gfx.MeshInstance); found && mi.Mesh == (uuid.UUID{}) {
+		if n, found := s.Get(e, world.NameComponentID).(*world.Name); found && strings.HasPrefix(n.Text.String(), "bottle ") {
+			lo, hi = BottleBounds()
+			return lo, hi, true
+		}
+	}
+	return lo, hi, false
 }

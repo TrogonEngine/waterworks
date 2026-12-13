@@ -30,7 +30,11 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	flags.SetOutput(diagnostics)
 	name := flags.String("scenario", "", "one scenario stem, or the entire corpus when omitted")
 	check := flags.Bool("check-faults", false, "verify authored skip-interaction faults after successful replays")
+	farm := addFarmFlags(flags)
 	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if handled, err := farm(ctx, root, *name, *check, out); handled {
 		return err
 	}
 	if flags.NArg() != 0 {

@@ -4,6 +4,7 @@ package roomview
 import (
 	"errors"
 	"math"
+	"strings"
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/core"
@@ -29,6 +30,9 @@ type View struct {
 	actors            actors
 	stock             stockView
 	gallery           gallery
+	depot             depotView
+	yard              yardView
+	yardParts         pumpView
 	cam               world.Entity
 	door, lever, fuse world.Entity
 	mapGate           world.Entity
@@ -56,13 +60,16 @@ func (c *View) BuildSession(st world.Store, sim *session.Session) error {
 	if err := c.applyLights(st, [][]byte{rooms.Level()}); err != nil {
 		return err
 	}
+	if err := c.syncYard(st, sim); err != nil {
+		return err
+	}
 	return c.syncPumps(st, c.hub.needed(sim))
 }
 
 func (c *View) build(st world.Store, blocks []session.Block, deferred bool) error {
 	c.baseBlocks = len(blocks)
 	n := 0
-	inHub := false
+	inHub, inYard := false, false
 	var err error
 	spawn := func(pos, scale point, id core.ComponentID) (world.Entity, any) {
 		var e world.Entity
@@ -84,6 +91,10 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 		*comp.(*world.Transform) = tr
 		if deferred && inHub {
 			c.hub.live = append(c.hub.live, e)
+		}
+		if inYard {
+			// Every view can drop the yard where it cannot be seen.
+			c.yardParts.live = append(c.yardParts.live, e)
 		}
 		comp, err = st.Add(e, id)
 		return e, comp
@@ -111,7 +122,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 	green, cream, brass := layout.Green(), layout.Stone(), point{.86, .43, .09}
 	steel, ink := layout.Trim(), point{.022, .055, .061}
 	var windows []session.Block
-	foundDoor := false
+	foundDoor, hasDepot, hasYard := false, false, false
 	for _, b := range blocks {
 		c.maps.sheet(b)
 		color := cream
@@ -138,8 +149,34 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			c.gallery.board[i] = b
 			color = ink
 		}
-		if b.Name == "slate" || b.Name == "gallery floor" {
+		if b.Name == "slate" || b.Name == "gallery floor" || b.Name == "depot floor" {
 			color = steel
+		}
+		if strings.HasPrefix(b.Name, "bay row ") || b.Name == "desk platform" || strings.HasPrefix(b.Name, "desk step") {
+			color = green
+		}
+		if b.Name == "control desk" || strings.HasPrefix(b.Name, "steam vent") {
+			color = ink
+		}
+		hasDepot = hasDepot || b.Name == "depot floor"
+		hasYard = hasYard || b.Name == "sluice wheel"
+		switch {
+		case strings.HasPrefix(b.Name, "basin wall"), strings.HasPrefix(b.Name, "lamp post"):
+			color = steel
+		case strings.HasPrefix(b.Name, "fence"), strings.HasPrefix(b.Name, "south gate"), b.Name == "sluice wheel", b.Name == "wheel pillar":
+			color = green
+		case strings.HasPrefix(b.Name, "rock "):
+			// A boulder: the rock mesh with its levels of detail, scaled
+			// to its block.
+			inYard = true
+			e, raw := spawn(b.Center, b.Size, gfx.MeshInstanceComponentID)
+			inYard = false
+			if err != nil {
+				return err
+			}
+			*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardRockMesh, Color: mgl32.Vec4{.3, .28, .25, 1}}
+			st.Get(e, world.TransformComponentID).(*world.Transform).Rotation = b.Rotation
+			continue
 		}
 		if b.Name == "rack" {
 			continue
@@ -154,12 +191,12 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			windows = append(windows, b)
 			b = layout.LowerWall(b)
 		}
-		inHub = deferred && b.InPumpHall()
+		inHub, inYard = deferred && b.InPumpHall(), b.InYard()
 		e := mesh(testscene.ShapeCube, b.Center, b.Size.Mul(.5), color)
 		if err != nil {
 			return err
 		}
-		inHub = false
+		inHub, inYard = false, false
 		if b.IsMapGate() {
 			c.mapGate = e
 		}
@@ -301,6 +338,25 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			return err
 		}
 	}
+	if hasDepot {
+		// Last, so every earlier presentation entity keeps its ID.
+		inHub = false
+		c.depot.build(spawn, mesh, st)
+		if err != nil {
+			return err
+		}
+	}
+	if hasYard {
+		inYard = true
+		c.yard.build(spawn, mesh)
+		inYard = false
+		if err != nil {
+			return err
+		}
+		if err := remember(st, &c.yardParts, c.yardHandles()); err != nil {
+			return err
+		}
+	}
 	return c.rememberPumps(st)
 }
 
@@ -347,6 +403,12 @@ func (c *View) Pose(ctx *core.SystemCtx, st world.Store, sim *session.Session, f
 	hand := handPosition(feet, face, sim.KeeperHand(ctx.Time().Alpha))
 	if c.stock.enabled {
 		c.stock.pose(ctx, st, sim, hand)
+	}
+	if c.depot.enabled {
+		c.depot.pose(ctx, st, sim, hand, face)
+	}
+	if c.yard.enabled && c.yardParts.active {
+		c.yard.pose(ctx, st, sim)
 	}
 	fuse := transforms.Get(c.fuse)
 	poseFuse(fuse, hall, hand, face)

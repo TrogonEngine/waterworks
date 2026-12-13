@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "mutation": {
+    "hook": "freeze-foreman",
+    "step": 8,
+    "expect": "crank"
+  },
+  "name": "refgame.r7.foreman",
+  "seed": 7,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot"
+  ],
+  "steps": [
+    {
+      "start": "depot-door"
+    },
+    {
+      "walk": [
+        10,
+        -49.6
+      ]
+    },
+    {
+      "walk": [
+        10,
+        -62.5
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -62.5
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -64.9
+      ]
+    },
+    {
+      "walk": [
+        9.2,
+        -64.9
+      ]
+    },
+    {
+      "face": 0
+    },
+    {
+      "assert": "switch"
+    },
+    {
+      "hold": 90
+    },
+    {
+      "wait": 420
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "walk": [
+        7.2,
+        -64.9
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -64.9
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -62.6
+      ]
+    },
+    {
+      "wait": 300
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 200
+    },
+    {
+      "assert": "crank"
+    }
+  ]
+}

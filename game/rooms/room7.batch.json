@@ -1,0 +1,2499 @@
+{
+ "world": "edit:depot",
+ "label": "build room 7: the tender depot",
+ "idempotency_key": "room7-build-1",
+ "commands": [
+  {
+   "op": "spawn",
+   "name": "depot floor",
+   "components": {
+    "world.transform": {
+     "position": [
+      10.0,
+      -4.6,
+      -56.6
+     ],
+     "scale": [
+      28.0,
+      0.2,
+      20.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot ceiling",
+   "components": {
+    "world.transform": {
+     "position": [
+      10.0,
+      1.6,
+      -56.6
+     ],
+     "scale": [
+      28.0,
+      0.2,
+      20.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot south west",
+   "components": {
+    "world.transform": {
+     "position": [
+      0.5,
+      -1.5,
+      -46.6
+     ],
+     "scale": [
+      9.0,
+      6.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot south east",
+   "components": {
+    "world.transform": {
+     "position": [
+      15.5,
+      -1.5,
+      -46.6
+     ],
+     "scale": [
+      17.0,
+      6.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot door head",
+   "components": {
+    "world.transform": {
+     "position": [
+      6.0,
+      0.0,
+      -46.6
+     ],
+     "scale": [
+      2.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot north",
+   "components": {
+    "world.transform": {
+     "position": [
+      10.0,
+      -1.5,
+      -66.7
+     ],
+     "scale": [
+      28.4,
+      6.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot west",
+   "components": {
+    "world.transform": {
+     "position": [
+      -4.1,
+      -1.5,
+      -56.6
+     ],
+     "scale": [
+      0.2,
+      6.0,
+      20.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "depot east",
+   "components": {
+    "world.transform": {
+     "position": [
+      24.1,
+      -1.5,
+      -56.6
+     ],
+     "scale": [
+      0.2,
+      6.0,
+      20.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west back",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.0,
+      -51.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      -4.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      -2.8,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      -1.6,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      -0.4,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      0.8,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      3.2,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      4.4,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      5.6,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      6.8,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 west divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      8.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east back",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.0,
+      -51.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      12.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      13.2,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      14.4,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      15.6,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      16.8,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      19.2,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      20.4,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      21.6,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      22.8,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 0 east divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      24.0,
+      -3.4,
+      -50.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west back",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.0,
+      -56.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      -4.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      -2.8,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      -1.6,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      -0.4,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      0.8,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      3.2,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      4.4,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      5.6,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      6.8,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 west divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      8.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east back",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.0,
+      -56.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      12.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      13.2,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      14.4,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      15.6,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      16.8,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      19.2,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      20.4,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      21.6,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      22.8,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 1 east divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      24.0,
+      -3.4,
+      -55.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west back",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.0,
+      -61.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      -4.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      -2.8,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      -1.6,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      -0.4,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      0.8,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      3.2,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      4.4,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      5.6,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      6.8,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 west divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      8.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east back",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.0,
+      -61.3
+     ],
+     "scale": [
+      12.0,
+      3.0,
+      0.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      12.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      13.2,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      14.4,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      15.6,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 4",
+   "components": {
+    "world.transform": {
+     "position": [
+      16.8,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 5",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 6",
+   "components": {
+    "world.transform": {
+     "position": [
+      19.2,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 7",
+   "components": {
+    "world.transform": {
+     "position": [
+      20.4,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 8",
+   "components": {
+    "world.transform": {
+     "position": [
+      21.6,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 9",
+   "components": {
+    "world.transform": {
+     "position": [
+      22.8,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "bay row 2 east divider 10",
+   "components": {
+    "world.transform": {
+     "position": [
+      24.0,
+      -3.4,
+      -60.6
+     ],
+     "scale": [
+      0.1,
+      2.2,
+      1.2
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "desk platform",
+   "components": {
+    "world.transform": {
+     "position": [
+      10.0,
+      -4.0,
+      -64.9
+     ],
+     "scale": [
+      4.0,
+      1.0,
+      3.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "desk step 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      6.75,
+      -4.375,
+      -64.9
+     ],
+     "scale": [
+      0.5,
+      0.25,
+      2.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "desk step 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      7.25,
+      -4.25,
+      -64.9
+     ],
+     "scale": [
+      0.5,
+      0.5,
+      2.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "desk step 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      7.75,
+      -4.125,
+      -64.9
+     ],
+     "scale": [
+      0.5,
+      0.75,
+      2.0
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "control desk",
+   "components": {
+    "world.transform": {
+     "position": [
+      10.0,
+      -3.1,
+      -66.0
+     ],
+     "scale": [
+      3.2,
+      0.8,
+      0.8
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "steam vent 0",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -4.51,
+      -53.1
+     ],
+     "scale": [
+      0.8,
+      0.02,
+      0.8
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "steam vent 1",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -4.51,
+      -53.1
+     ],
+     "scale": [
+      0.8,
+      0.02,
+      0.8
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "steam vent 2",
+   "components": {
+    "world.transform": {
+     "position": [
+      2.0,
+      -4.51,
+      -58.1
+     ],
+     "scale": [
+      0.8,
+      0.02,
+      0.8
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "op": "spawn",
+   "name": "steam vent 3",
+   "components": {
+    "world.transform": {
+     "position": [
+      18.0,
+      -4.51,
+      -58.1
+     ],
+     "scale": [
+      0.8,
+      0.02,
+      0.8
+     ]
+    },
+    "gfx.mesh_instance": {
+     "mesh": "f95db441-2f66-8943-8381-5895383ed36d",
+     "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+     "color": [
+      1,
+      1,
+      1,
+      1
+     ]
+    }
+   }
+  }
+ ]
+}

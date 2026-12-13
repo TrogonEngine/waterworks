@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "mutation": {
+    "hook": "bay-in-aisle",
+    "step": 1,
+    "expect": "walk120"
+  },
+  "name": "refgame.r7.walk120",
+  "seed": 7,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot"
+  ],
+  "steps": [
+    {
+      "start": "depot-door"
+    },
+    {
+      "measure": "walk120"
+    }
+  ]
+}

@@ -8,11 +8,12 @@ import (
 	"github.com/trogonengine/core/contracts/assets"
 	"github.com/trogonengine/core/contracts/gfx"
 	base "github.com/trogonengine/render/testscene"
+	"github.com/trogonengine/waterworks/game/rooms"
 )
 
 func TestWaterworksExtendsEngineMeshes(t *testing.T) {
 	shared, room := base.Assets(), WaterworksAssets()
-	if len(shared) != int(ShapeBottle) || len(room) != len(shared)+3 {
+	if len(shared) != int(ShapeBottle) || len(room) != len(shared)+3+len(rooms.YardAssets()) {
 		t.Fatalf("engine and room mesh counts %d and %d, bottle index %d", len(shared), len(room), ShapeBottle)
 	}
 	for i, mesh := range shared {

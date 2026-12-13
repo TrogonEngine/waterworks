@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "capture": true,
+  "name": "refgame.r8.finale.capture",
+  "seed": 8,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot",
+    "yard"
+  ],
+  "steps": [
+    {
+      "start": "yard-crank"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "hold": 180
+    },
+    {
+      "assert": "wheel"
+    },
+    {
+      "wait": 700
+    }
+  ]
+}

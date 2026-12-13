@@ -1,0 +1,2643 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "00000911-e0d2-8166-a613-bb293ccc262d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 10"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.219, 42.9],
+          "scale": [0.08, 1.6, 1.8]
+        }
+      }
+    },
+    {
+      "id": "038fbfb7-823e-84fa-9556-d71b6acb8f79",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 8"
+        },
+        "world.transform": {
+          "position": [19.8, 0.278, 38],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "044bf782-1fb5-8faa-ae4c-5ce7c0291626",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 20"
+        },
+        "world.transform": {
+          "position": [19.8, 0.165, 40],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "07921927-437d-8b00-91ee-768967508a96",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 0"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.632, 6],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "0df96d60-9fa1-82e0-897e-ee070f6e702b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 5"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.486, 24],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "0e79e103-a8e2-84e5-8736-8390f157c084",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 38"
+        },
+        "world.transform": {
+          "position": [10.975, 0.821, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "11b2c840-70ae-83ff-8445-afbb778dbbd1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 7"
+        },
+        "world.transform": {
+          "position": [15.85, 0.601, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "14184f01-feaf-8697-a9b2-a16cc594bf7d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 17"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 28],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "1533924c-cd22-8bc4-9289-cfcd6a435714",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 21"
+        },
+        "world.transform": {
+          "position": [19.8, 0.237, 42.9],
+          "scale": [0.08, 1.6, 1.8]
+        }
+      }
+    },
+    {
+      "id": "1b05c76a-b40f-8a6a-898e-eb8f2e150526",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 4"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.439, 20],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "1cbd4b45-a789-8b49-9e63-aa1dff349409",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "basin wall north"
+        },
+        "world.transform": {
+          "position": [14, -1.05, 9.8],
+          "scale": [12.4, 4.1, 0.4]
+        }
+      }
+    },
+    {
+      "id": "1d140f1d-2c69-8a73-b856-97d10580b75c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "yard facade east"
+        },
+        "world.transform": {
+          "position": [12.1, 2.75, 3.8],
+          "scale": [15.8, 8.5, 0.2]
+        }
+      }
+    },
+    {
+      "id": "2287890f-e7fe-8910-8f9e-90ead1dc580e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 9"
+        },
+        "world.transform": {
+          "position": [-7.5, 0.691, 21],
+          "rotation": [0, -0.11791, 0, 0.993024],
+          "scale": [0.9, 0.63, 1.035]
+        }
+      }
+    },
+    {
+      "id": "23f494c3-0678-84c3-8e68-6038a6840bc1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 11"
+        },
+        "world.transform": {
+          "position": [-8, 0.895, 13],
+          "rotation": [0, 0.949555, 0, 0.3136],
+          "scale": [1, 0.7, 1.15]
+        }
+      }
+    },
+    {
+      "id": "2e63d0fc-1fcd-825d-87bb-86b53d05749b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 2"
+        },
+        "world.transform": {
+          "position": [-6.1, 0.346, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "2e9e756d-59bb-818d-8f5e-5969d557dc3c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "yard facade west"
+        },
+        "world.transform": {
+          "position": [-12.1, 2.75, 3.8],
+          "scale": [15.8, 8.5, 0.2]
+        }
+      }
+    },
+    {
+      "id": "37dd2f25-7eff-836f-b554-cc1aa14e4f43",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 14"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 16],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "3b221ff6-c692-8d97-8b12-ca7b899db027",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 16"
+        },
+        "world.transform": {
+          "position": [9, 0.365, 36.5],
+          "rotation": [0, -0.999367, 0, -0.035567],
+          "scale": [0.7, 0.49, 0.805]
+        }
+      }
+    },
+    {
+      "id": "3caf6d94-cc5b-8029-bbf3-cc0c4f32589f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 5"
+        },
+        "world.transform": {
+          "position": [-11, -0.545, 34],
+          "rotation": [0, -0.279629, 0, -0.960108],
+          "scale": [0.9, 0.63, 1.035]
+        }
+      }
+    },
+    {
+      "id": "3d3c72b3-5aeb-82c0-9e0b-25ff7e31a67f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 16"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 24],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "3e70d47b-fecd-8089-880a-225a956b41c7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 7"
+        },
+        "world.transform": {
+          "position": [-15.85, 0.153, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "40f46932-a52a-839b-a6b5-00e91a5ded74",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 0"
+        },
+        "world.transform": {
+          "position": [2.2, 0.951, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "419d87b0-c100-84f3-9e69-65e33b1e1d3d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 5"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.617, 26],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "4483bf36-7823-8b32-9cf3-eec1656fb645",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 6"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.662, 30],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "48c63fc3-dfd8-827d-9bbe-cc5136957f11",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 12"
+        },
+        "world.transform": {
+          "position": [19.8, 0.366, 8],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "4b7c576e-f85f-87ea-926a-0824944ccee7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 1"
+        },
+        "world.transform": {
+          "position": [-12, 1.085, 31],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "4dd5f03a-c12a-8ff2-8dae-54ef843a558c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 5"
+        },
+        "world.transform": {
+          "position": [12, 2.058, 39.5],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "50a23f12-cc31-8824-b28b-2dfa503fb62b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 29"
+        },
+        "world.transform": {
+          "position": [-14.875, 0.032, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "51f5c492-6dc6-8faf-9284-31ceccd4a57a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 0"
+        },
+        "world.transform": {
+          "position": [19.8, -0.054, 6],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "54da4d36-176f-837f-ac9c-b7336c953419",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 9"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.353, 40],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "56055202-570e-8f08-a04d-310b27ac46fb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 15"
+        },
+        "world.transform": {
+          "position": [-5, 0.479, 11],
+          "rotation": [0, -0.751427, 0, -0.659816],
+          "scale": [0.55, 0.385, 0.632]
+        }
+      }
+    },
+    {
+      "id": "5a090f56-68db-861f-9eab-b32819a6fe9a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 9"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.361, 42],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "5a9b7885-ee67-83ce-ba4d-b4d205c572fb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 0"
+        },
+        "world.transform": {
+          "position": [-12, 1.9, 9],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "5d105456-466b-8729-8864-b7d6ea40ba62",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 15"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 20],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "5dff4cb6-8a31-889d-b703-8642d9fad554",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 8"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.534, 38],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "5f8208fd-17c4-8504-acca-36ad01ccebd1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 0"
+        },
+        "world.transform": {
+          "position": [-2.2, 0.645, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "643abbef-27f8-8233-8e6d-229ea5cafe95",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 5"
+        },
+        "world.transform": {
+          "position": [-11.95, 0.114, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "6442e38b-ab7e-8544-a5d0-c631a9445738",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 41"
+        },
+        "world.transform": {
+          "position": [16.825, 0.437, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "67d26153-e433-8244-9e1d-8e9d3e768a6c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 13"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 12],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "6dcbd9a6-82df-8fd1-9d11-d4e8ba9fa67c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 1"
+        },
+        "world.transform": {
+          "position": [-11.5, 0.838, 13],
+          "rotation": [0, 0.632673, 0, 0.774419],
+          "scale": [0.7, 0.49, 0.805]
+        }
+      }
+    },
+    {
+      "id": "6e0010d6-e116-850c-af24-477f8e8740e6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 6"
+        },
+        "world.transform": {
+          "position": [13.9, 0.736, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "74609280-cec9-8e25-b9ce-473102833d3d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "south gate east"
+        },
+        "world.transform": {
+          "position": [1.1, 1.237, 43.8],
+          "scale": [2.2, 1.7, 0.1]
+        }
+      }
+    },
+    {
+      "id": "77a5dc89-ed70-8a04-a792-c9f2811cb032",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 10"
+        },
+        "world.transform": {
+          "position": [-3.5, 0.377, 17],
+          "rotation": [0, 0.536948, 0, 0.843616],
+          "scale": [0.7, 0.49, 0.805]
+        }
+      }
+    },
+    {
+      "id": "783ab3b8-de52-8978-9e79-446d543628a9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 9"
+        },
+        "world.transform": {
+          "position": [-19.75, 0.276, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "79261be3-d5d1-86bc-94a8-3e92967a13a2",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 42"
+        },
+        "world.transform": {
+          "position": [18.775, 0.322, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "800d54d4-a0dd-85b9-94f1-cf60e544fe69",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 18"
+        },
+        "world.transform": {
+          "position": [19.8, 0.4, 32],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "8091e06d-5bab-86da-999c-ba3d9e559903",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 4"
+        },
+        "world.transform": {
+          "position": [-6, 1.088, 40],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "80dd9f6b-6adc-8f08-8997-d8c6939edfd8",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 33"
+        },
+        "world.transform": {
+          "position": [2.2, 0.851, 43.8],
+          "scale": [0.08, 1.6, 0]
+        }
+      }
+    },
+    {
+      "id": "829e4c3c-cdf5-8c20-a4dd-ee5980e5c7a1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 19"
+        },
+        "world.transform": {
+          "position": [-15, -0.351, 39],
+          "rotation": [0, 0.433731, 0, 0.901042],
+          "scale": [0.7, 0.49, 0.805]
+        }
+      }
+    },
+    {
+      "id": "83d5a9c2-b6a2-88df-8f2d-89c780ebc081",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 2"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.477, 12],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "84b55528-3fa8-821f-9c97-697f6dc5cba4",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "basin wall west"
+        },
+        "world.transform": {
+          "position": [7.8, -1.05, 22],
+          "scale": [0.4, 4.1, 24.8]
+        }
+      }
+    },
+    {
+      "id": "84cef77c-88e0-8a48-88c1-f2a78ba0b286",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 1"
+        },
+        "world.transform": {
+          "position": [4.15, 1.03, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "8850b6de-34ce-815c-a66d-13bc44e855cb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 18"
+        },
+        "world.transform": {
+          "position": [-18.6, 0.362, 22],
+          "rotation": [0, -0.234176, 0, 0.972194],
+          "scale": [0.8, 0.56, 0.92]
+        }
+      }
+    },
+    {
+      "id": "8e6c8889-c0f9-8fc9-a8b3-534134c4ad76",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 5"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 26],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "8e8be6a7-7428-830f-90ed-269937fd2035",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 25"
+        },
+        "world.transform": {
+          "position": [-7.075, 0.183, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "8e9a0eea-d6d0-8ee3-8cb2-8d1b895c2514",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 3"
+        },
+        "world.transform": {
+          "position": [3, 1.645, 31],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "8f22164e-4b88-8bfc-b4c6-884f157f0f2c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 4"
+        },
+        "world.transform": {
+          "position": [-14, 0.329, 27],
+          "rotation": [0, 0.390885, 0, -0.92044],
+          "scale": [1.2, 0.84, 1.38]
+        }
+      }
+    },
+    {
+      "id": "8fb9d24d-d2aa-890d-bff6-3c422cb28031",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 14"
+        },
+        "world.transform": {
+          "position": [1.5, -0.199, 26],
+          "rotation": [0, -0.164471, 0, -0.986382],
+          "scale": [0.9, 0.63, 1.035]
+        }
+      }
+    },
+    {
+      "id": "8fe76919-4a2c-838d-99ca-3147f46033d3",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 26"
+        },
+        "world.transform": {
+          "position": [-9.025, 0.085, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "8fed402b-4d34-85f9-afd7-273b2d00c5f7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 36"
+        },
+        "world.transform": {
+          "position": [7.075, 0.956, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "92285923-b593-8cea-b38e-84f07af9c22f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 43"
+        },
+        "world.transform": {
+          "position": [19.775, 0.273, 43.8],
+          "scale": [0.05, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "924d0530-9a18-80b0-8824-4764f2f5a09f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 4"
+        },
+        "world.transform": {
+          "position": [10, 0.971, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "92e6626e-430a-805b-aee3-f95cd86bb2ad",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "sluice wheel"
+        },
+        "world.transform": {
+          "position": [7.55, 1.15, 22],
+          "scale": [0.3, 0.3, 0.3]
+        }
+      }
+    },
+    {
+      "id": "988d0831-81e9-865d-b953-f6f9eb8f7b5c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 1"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.602, 10],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "9893f5f3-272d-8e82-831f-5c714353db87",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 6"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.545, 28],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "9954fa29-109c-8a78-bf92-1f80fb174ed6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 34"
+        },
+        "world.transform": {
+          "position": [3.175, 0.896, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "9c5637d7-7c2f-8609-84a1-2e6828019d88",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 9"
+        },
+        "world.transform": {
+          "position": [19.75, 0.374, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "9e81e28a-f61d-807f-b40c-97bef517f9e7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 5"
+        },
+        "world.transform": {
+          "position": [11.95, 0.865, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "a0b2a1df-4178-8777-95e0-64ffca5487b1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 2"
+        },
+        "world.transform": {
+          "position": [-13, 0.911, 20],
+          "rotation": [0, 0.979908, 0, 0.19945],
+          "scale": [1.1, 0.77, 1.265]
+        }
+      }
+    },
+    {
+      "id": "a5274a60-0cfd-896a-9791-2a6e5216b053",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "basin wall south"
+        },
+        "world.transform": {
+          "position": [14, -1.05, 34.2],
+          "scale": [12.4, 4.1, 0.4]
+        }
+      }
+    },
+    {
+      "id": "a69c30fa-e26d-8dcc-bcc5-d525c358b6e9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 0"
+        },
+        "world.transform": {
+          "position": [-14, 0.781, 11],
+          "rotation": [0, 0, 0, 1],
+          "scale": [1.3, 0.91, 1.495]
+        }
+      }
+    },
+    {
+      "id": "a6f6a72d-6210-8203-9409-95896501f2f0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 8"
+        },
+        "world.transform": {
+          "position": [-4, -0.045, 28],
+          "rotation": [0, -0.719572, 0, 0.694418],
+          "scale": [1.1, 0.77, 1.265]
+        }
+      }
+    },
+    {
+      "id": "a7103344-973f-8c66-9c0d-fd9f5fc7b50c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 32"
+        },
+        "world.transform": {
+          "position": [-19.775, 0.177, 43.8],
+          "scale": [0.05, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "ab794ca8-3dcc-87bd-9658-a01d6e698352",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 22"
+        },
+        "world.transform": {
+          "position": [-2.2, 0.545, 43.8],
+          "scale": [0.08, 1.6, 0]
+        }
+      }
+    },
+    {
+      "id": "ab8144a1-7a8f-82a3-a16a-800a37328399",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 3"
+        },
+        "world.transform": {
+          "position": [-10.5, 0.497, 24],
+          "rotation": [0, 0.885046, 0, -0.465504],
+          "scale": [0.8, 0.56, 0.92]
+        }
+      }
+    },
+    {
+      "id": "aed2c266-856f-887c-8353-aefed091f5c6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 30"
+        },
+        "world.transform": {
+          "position": [-16.825, 0.08, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "aef4687b-39c6-83e5-8942-873ee7557f7f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 3"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.436, 16],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "af3693db-ba2a-8781-9f3d-14c81b9c7847",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 23"
+        },
+        "world.transform": {
+          "position": [-3.175, 0.466, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "b0b8a2d0-c71f-8a19-950f-cab5c305dfe7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 11"
+        },
+        "world.transform": {
+          "position": [19.8, -0.251, 5],
+          "scale": [0.08, 1.6, 2]
+        }
+      }
+    },
+    {
+      "id": "b5a7bcb7-8a3d-8a7b-8a3a-bc9c7cfd3f92",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "wheel pillar"
+        },
+        "world.transform": {
+          "position": [7.8, 1, 22],
+          "scale": [0.3, 0.5, 0.3]
+        }
+      }
+    },
+    {
+      "id": "ba5efed0-48c3-8844-8fac-4292003574c9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 17"
+        },
+        "world.transform": {
+          "position": [14, 0.199, 36.2],
+          "rotation": [0, -0.796431, 0, 0.604729],
+          "scale": [0.6, 0.42, 0.69]
+        }
+      }
+    },
+    {
+      "id": "bbd94d78-5f04-8b44-97e8-00d33443c87f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 40"
+        },
+        "world.transform": {
+          "position": [14.875, 0.568, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "befe5a98-2275-8729-a08a-9e7539948a96",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 13"
+        },
+        "world.transform": {
+          "position": [-9.5, -0.699, 37.5],
+          "rotation": [0, 0.496687, 0, -0.867929],
+          "scale": [0.6, 0.42, 0.69]
+        }
+      }
+    },
+    {
+      "id": "c0906e41-7782-84bd-a011-cdbbcbd576ed",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 12"
+        },
+        "world.transform": {
+          "position": [-2, -0.033, 34],
+          "rotation": [0, 0.93376, 0, -0.3579],
+          "scale": [0.8, 0.56, 0.92]
+        }
+      }
+    },
+    {
+      "id": "c0b5cd88-616a-8a94-8ac3-3ad7bd7a2a1d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 7"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 34],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "c0c3510f-289f-8ca9-a6de-f8c9fe249eae",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "south gate west"
+        },
+        "world.transform": {
+          "position": [-1.1, 1.081, 43.8],
+          "scale": [2.2, 1.7, 0.1]
+        }
+      }
+    },
+    {
+      "id": "c14c6321-10fe-8de8-a23f-1fff244e7db3",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 27"
+        },
+        "world.transform": {
+          "position": [-10.975, 0.027, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "c8900425-54ff-8aa0-88ed-88a3900a92c9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 4"
+        },
+        "world.transform": {
+          "position": [-10, 0.151, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "c9141ee0-65a0-893e-8033-055f8f5c6ee8",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 2"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 14],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "caa2089e-19b6-8738-953a-e7d3c4d1ca28",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 4"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 22],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "ccb139c4-2a5b-8adb-96a2-4e5e1a89a9c1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 37"
+        },
+        "world.transform": {
+          "position": [9.025, 0.91, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "d0296325-a8c3-8d7f-a4bb-45944cbfcb42",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 8"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.499, 36],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "d05d2246-6ce3-8dc3-b551-e5931d18196f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 1"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.523, 8],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "d2530dce-3c37-88fd-a0f9-47d613c2fc6d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 6"
+        },
+        "world.transform": {
+          "position": [-13.9, 0.117, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "d7c225c4-183c-85d5-96c8-2212cd63c582",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 0"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.531, 5],
+          "scale": [0.08, 1.6, 2]
+        }
+      }
+    },
+    {
+      "id": "d8b3c92a-4cd6-8fcd-91a2-7b8b3747fb12",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 8"
+        },
+        "world.transform": {
+          "position": [17.8, 0.476, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "d98c58ab-1066-8a3a-a1e4-a5a165a879e9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 3"
+        },
+        "world.transform": {
+          "position": [-8.05, 0.229, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "dd348357-30ce-8da5-b5b2-c7b7de17f8ec",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail east 19"
+        },
+        "world.transform": {
+          "position": [19.8, 0.385, 36],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "dfdba42f-3be6-8aee-9630-f0bcf31f33a6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 7"
+        },
+        "world.transform": {
+          "position": [-7, -0.557, 33],
+          "rotation": [0, -0.99659, 0, 0.082517],
+          "scale": [0.6, 0.42, 0.69]
+        }
+      }
+    },
+    {
+      "id": "e0a5518a-72f8-88dc-ba58-59e6886fe766",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 3"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.531, 18],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "e1bc8b77-604a-8cb5-a3b8-296b372085ef",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 6"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 30],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "e453c6f6-335d-86c5-8a92-bf0c38985e5d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 24"
+        },
+        "world.transform": {
+          "position": [-5.125, 0.315, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "e7f2bde0-3c53-85f2-ae08-259da28f85ab",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 3"
+        },
+        "world.transform": {
+          "position": [8.05, 1.039, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "ead06c5d-156d-8ba3-9aff-977fbeb85d49",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 28"
+        },
+        "world.transform": {
+          "position": [-12.925, 0.011, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "eb043a12-e8bb-8977-8afa-adf6c94887ea",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south east 2"
+        },
+        "world.transform": {
+          "position": [6.1, 1.061, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "eb1172c1-036b-8dea-910a-9877e971cdaa",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail west 7"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.562, 32],
+          "scale": [0.08, 1.6, 4]
+        }
+      }
+    },
+    {
+      "id": "eb130132-fe39-80d7-918c-70c24b765fab",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "lamp post 2"
+        },
+        "world.transform": {
+          "position": [3, 1.257, 13],
+          "scale": [0.16, 3.2, 0.16]
+        }
+      }
+    },
+    {
+      "id": "ecbaf929-fc13-8540-ad77-90d1b84e63e9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 39"
+        },
+        "world.transform": {
+          "position": [12.925, 0.702, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "ee24ce5e-4383-8f72-bfba-eb1656bd3322",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south east 35"
+        },
+        "world.transform": {
+          "position": [5.125, 0.952, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "ee614061-843a-8c39-b703-14b93e37f7c0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence rail south west 31"
+        },
+        "world.transform": {
+          "position": [-18.775, 0.143, 43.8],
+          "scale": [1.95, 1.6, 0.08]
+        }
+      }
+    },
+    {
+      "id": "eed08069-095b-8630-9e56-2981807baea5",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 9"
+        },
+        "world.transform": {
+          "position": [19.8, 0.308, 42],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "f321f9d8-3733-8419-858c-0be402388657",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
+        },
+        "world.name": {
+          "text": "rock 6"
+        },
+        "world.transform": {
+          "position": [-14, -0.373, 36.5],
+          "rotation": [0, -0.823984, 0, -0.566613],
+          "scale": [1, 0.7, 1.15]
+        }
+      }
+    },
+    {
+      "id": "f411dcc8-68a9-8f86-a500-75dc4ff3eca0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 1"
+        },
+        "world.transform": {
+          "position": [-4.15, 0.489, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "f595f007-6906-8f73-9e4f-e7e4f7331995",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 1"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 10],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "f6c03ad1-a02e-8587-aab9-81ed44b8fd58",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post east 3"
+        },
+        "world.transform": {
+          "position": [19.8, 0.5, 18],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "f75097a2-13a2-8f9d-8450-f40b6897b578",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 2"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.553, 14],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "f795d6b9-808e-8bfb-b131-fa1950bc97bd",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post south west 8"
+        },
+        "world.transform": {
+          "position": [-17.8, 0.211, 43.8],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "fab98e54-1672-807b-b458-95c9f2014a8b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 4"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.558, 22],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    },
+    {
+      "id": "feb7ae42-ba93-80c5-9932-c4b334f09527",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "fence post west 7"
+        },
+        "world.transform": {
+          "position": [-19.8, 0.642, 34],
+          "scale": [0.18, 1.6, 0.18]
+        }
+      }
+    }
+  ]
+}

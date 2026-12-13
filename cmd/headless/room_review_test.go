@@ -88,6 +88,16 @@ func TestFixedRoomReview(t *testing.T) {
 			{"bombas", v{-8.85, 1, -56.4}, v{-16.54, 1.5, -56.4}, 49},
 			{"vale", v{-15.6, 2, -59.6}, v{-4.66, .32, -56.4}, 63},
 			{"mosaico", v{-14.7, 3.78, -51.5}, v{-10.6, -.8, -57}, 69},
+		}, {
+			{"deposito", v{10, -1.2, -47.6}, v{10, -3.6, -60}, 70},
+			{"baias", v{5, -2.9, -52.7}, v{1.6, -3.8, -56}, 60},
+			{"mesa", v{12.6, -1.6, -61.6}, v{10, -3, -65.6}, 58},
+			{"capataz", v{17.5, -2.5, -62.6}, v{13, -3.7, -65}, 58},
+		}, {
+			{"portao", v{0, 1.7, 43.2}, v{-2, .2, 30}, 64},
+			{"bacia", v{4.2, 3.2, 30}, v{13, -1.6, 21}, 62},
+			{"roda", v{5.2, 1.7, 24.2}, v{7.6, 1, 22}, 50},
+			{"cerca", v{-15.5, 1.6, 36}, v{-17.4, .2, 25}, 60},
 		},
 	} {
 		t.Run(fmt.Sprintf("refgame.r%d.review", i+1), func(t *testing.T) {
@@ -99,13 +109,13 @@ func TestFixedRoomReview(t *testing.T) {
 			}
 			out := filepath.Join(root, fmt.Sprintf("room%d", i+1))
 			check(os.MkdirAll(out, 0755))
-			route := [...]string{"scenarios/refgame/slice", "scenarios/refgame/slice", "scenarios/refgame/slice", "scenarios/refgame/gallery", "captures/aisle6", "captures/lectern"}[i]
+			route := [...]string{"scenarios/refgame/slice", "scenarios/refgame/slice", "scenarios/refgame/slice", "scenarios/refgame/gallery", "captures/aisle6", "captures/lectern", "captures/depot", "captures/finale"}[i]
 			f, err := os.Open(filepath.Join("../../testdata", route+".json"))
 			check(err)
 			sc, err := autopilot.Parse(f)
 			check(err)
 			check(f.Close())
-			if stop := [...]string{"powered", "fuse", "pumps", "gallery", "", ""}[i]; stop != "" {
+			if stop := [...]string{"powered", "fuse", "pumps", "gallery", "", "", "", ""}[i]; stop != "" {
 				end := slices.IndexFunc(sc.Steps, func(s autopilot.Step) bool { return s.Assert == stop })
 				if end < 0 {
 					t.Fatal(stop)

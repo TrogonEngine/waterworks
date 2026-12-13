@@ -1146,28 +1146,6 @@
       }
     },
     {
-      "id": "ebc97a98-4c4f-59bd-9606-b111dd14c353",
-      "components": {
-        "gfx.mesh_instance": {
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
-          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
-        },
-        "world.name": {
-          "text": "depot end"
-        },
-        "world.transform": {
-          "position": [6, -3, -46.6],
-          "scale": [2, 3, 0.2]
-        }
-      }
-    },
-    {
       "id": "ec6b3581-f527-5edc-8c0e-c1e6560e500e",
       "components": {
         "gfx.mesh_instance": {

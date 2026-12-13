@@ -22,7 +22,7 @@ type pumpPart struct {
 type pumpView struct {
 	parts  []pumpPart
 	live   []world.Entity
-	slots  [13]int
+	slots  []int
 	active bool
 }
 
@@ -38,9 +38,15 @@ func (c *View) pumpHandles() [13]*world.Entity {
 }
 
 func (c *View) rememberPumps(st world.Store) error {
-	p := &c.hub
+	h := c.pumpHandles()
+	return remember(st, &c.hub, h[:])
+}
+
+// remember records a deferred room's live parts and which of them the
+// handles point at, so sync can spawn them again under the same IDs.
+func remember(st world.Store, p *pumpView, handles []*world.Entity) error {
 	p.active = true
-	handles := c.pumpHandles()
+	p.slots = make([]int, len(handles))
 	for i, e := range p.live {
 		part := pumpPart{id: st.ID(e), transform: *st.Get(e, world.TransformComponentID).(*world.Transform)}
 		if light, ok := st.Get(e, gfx.SceneLightComponentID).(*gfx.SceneLight); ok {
@@ -70,9 +76,14 @@ func (p *pumpView) needed(sim *session.Session) bool {
 	return sim.Position()[2] <= -3.4 || h.Door > 0 || (h.Powered && h.OnPlate)
 }
 
-func (c *View) syncPumps(st world.Store, needed bool) (err error) {
-	p := &c.hub
-	if needed == p.active {
+func (c *View) syncPumps(st world.Store, needed bool) error {
+	h := c.pumpHandles()
+	return sync(st, &c.hub, h[:], needed)
+}
+
+// sync destroys or respawns a deferred room's parts and repoints handles.
+func sync(st world.Store, p *pumpView, handles []*world.Entity, needed bool) (err error) {
+	if needed == p.active || p.parts == nil && p.live == nil {
 		return nil
 	}
 	if !needed {
@@ -123,7 +134,7 @@ func (c *View) syncPumps(st world.Store, needed bool) (err error) {
 			*raw.(*gfx.MeshInstance) = part.mesh
 		}
 	}
-	for j, h := range c.pumpHandles() {
+	for j, h := range handles {
 		if n := p.slots[j]; n != 0 {
 			*h = p.live[n-1]
 		}

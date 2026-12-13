@@ -29,6 +29,8 @@ type Scenario struct {
 	Steps    []Step
 }
 type Step struct {
+	Start      string // the first step only: a named spawn, before tick 1
+	Hold       int    // hold interact down for this many ticks
 	Walk       *[2]float32
 	Face       *float32
 	Interact   bool
@@ -81,25 +83,28 @@ func Parse(r io.Reader) (Scenario, error) {
 			return sc, err
 		}
 	}
-	expected := []string{"waterworks", "sluice", "pumps", "gallery", "store", "maps"}
+	expected := []string{"waterworks", "sluice", "pumps", "gallery", "store", "maps", "depot", "yard"}
 	if len(sc.Rooms) < 3 || len(sc.Rooms) > len(expected) || !slices.Equal(sc.Rooms, expected[:len(sc.Rooms)]) {
 		return sc, fmt.Errorf("expected loaded Waterworks rooms")
 	}
 	for i, step := range sc.Steps {
 		count := 0
-		for _, v := range []bool{step.Walk != nil, step.Face != nil, step.Interact, step.Drop, step.Wait != 0, step.Measure != "", step.Assert != "", step.Checkpoint} {
+		if step.Start != "" && (i != 0 || session.StartPosition(step.Start) == nil) {
+			return sc, fmt.Errorf("step %d: unknown or late start %q", i, step.Start)
+		}
+		for _, v := range []bool{step.Start != "", step.Hold != 0, step.Walk != nil, step.Face != nil, step.Interact, step.Drop, step.Wait != 0, step.Measure != "", step.Assert != "", step.Checkpoint} {
 			if v {
 				count++
 			}
 		}
 		if step.Measure != "" {
 			switch step.Measure {
-			case "stairs-walk", "stairs-run", "ramp-20", "drain-40", "chute-50", "steps-30", "block-45", "patrol-laps":
+			case "stairs-walk", "stairs-run", "ramp-20", "drain-40", "chute-50", "steps-30", "block-45", "patrol-laps", "walk120", "perimeter":
 			default:
 				return sc, fmt.Errorf("unknown measurement %q", step.Measure)
 			}
 		}
-		if count != 1 || step.Wait < 0 || step.Wait > 3600 {
+		if count != 1 || step.Wait < 0 || step.Wait > 3600 || step.Hold < 0 || step.Hold > 600 {
 			return sc, fmt.Errorf("step %d needs one bounded operation", i)
 		}
 	}
@@ -120,8 +125,11 @@ func (sc Scenario) validateMutation() error {
 		}
 		return nil
 	}
-	if step.Measure != m.Expect || len(m.Also) > 1 || slices.Contains(m.Also, m.Hook) {
-		return fmt.Errorf("invalid measurement mutation at step %d", m.Step)
+	// A simulation fault is applied before its step. It must break that
+	// step's measurement or a later assertion.
+	later := slices.ContainsFunc(sc.Steps[m.Step:], func(s Step) bool { return s.Assert == m.Expect })
+	if step.Measure != m.Expect && !later || len(m.Also) > 1 || slices.Contains(m.Also, m.Hook) {
+		return fmt.Errorf("invalid simulation mutation at step %d", m.Step)
 	}
 	for _, hook := range append([]string{m.Hook}, m.Also...) {
 		var target string
@@ -134,6 +142,16 @@ func (sc Scenario) validateMutation() error {
 			target = "block-45"
 		case "swap-waypoints":
 			target = "patrol-laps"
+		case "bay-in-aisle":
+			target = "walk120"
+		case "no-wake-transition":
+			target = "tenders-awake"
+		case "freeze-foreman":
+			target = "crank"
+		case "ledge-on-walk":
+			target = "perimeter"
+		case "seized-wheel":
+			target = "wheel"
 		}
 		if target != m.Expect {
 			return fmt.Errorf("invalid hook %q for %q", hook, m.Expect)
@@ -175,6 +193,10 @@ func (p Pilot) Run(sc Scenario, restore bool) error {
 // verifies that the simulation rewinds to the captured tick and hash.
 func (p Pilot) RunStep(step Step, restore bool) error {
 	switch {
+	case step.Start != "":
+		return p.Session.PlaceKeeper(step.Start)
+	case step.Hold != 0:
+		return p.Hold(step.Hold)
 	case step.Measure != "":
 		return p.measure(step.Measure)
 	case step.Walk != nil:
@@ -311,6 +333,38 @@ func (p Pilot) RunStep(step Step, restore bool) error {
 		}
 	case "pumps":
 		if h.Pumps && !h.Carrying {
+			return nil
+		}
+	case "switch":
+		if p.Session.AtSwitch() {
+			return nil
+		}
+	case "thrown":
+		if h.Depot.Thrown() {
+			return nil
+		}
+	case "tenders-awake":
+		if h.Depot.Awake() == session.DepotTenders {
+			return nil
+		}
+	case "tenders-idle":
+		if h.Depot.Idle() == session.DepotTenders {
+			return nil
+		}
+	case "crank":
+		if h.Depot.Crank {
+			return nil
+		}
+	case "wheel":
+		if h.Yard.Turned() {
+			return nil
+		}
+	case "water-full":
+		if h.Yard.Full() && p.Session.YardWater() == session.RiseTop {
+			return nil
+		}
+	case "credits":
+		if h.Yard.Credits() {
 			return nil
 		}
 	default:

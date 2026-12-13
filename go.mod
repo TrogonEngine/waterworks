@@ -28,6 +28,12 @@ require (
 
 replace github.com/gogpu/audio => github.com/trogonengine/audio v0.1.1-0.20261212161228-36485a34c398
 
+// IME carries U7a and U7b (docs/upstream in trogon). Version-specific so the
+// ./gogpu and ./ui workspace modules still take precedence.
+replace github.com/gogpu/gogpu v0.56.0 => github.com/trogonengine/gogpu v0.56.1-0.20261212234130-0b6515722c3d
+
+replace github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7 => github.com/trogonengine/ui v0.0.0-20261212234130-7583fa3af324
+
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7

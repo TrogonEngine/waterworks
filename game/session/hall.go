@@ -25,6 +25,8 @@ type Hall struct {
 	Store              StoreState
 	Gallery            Gallery
 	MapGate            int
+	Depot              Depot
+	Yard               Yard
 	Powered, OnPlate   bool
 	Carrying, Pumps    bool
 	Lever, Door, Delay int
@@ -53,7 +55,6 @@ func (s *Session) initHall() error {
 		layer, mask uint32
 		trigger     bool
 	}{
-		{"4cc2c0fd-49d8-4710-8105-33df85e12041", mgl32.Vec3{0, 1, 4.08}, mgl32.Vec3{4, 1, .08}, 16, 0, false},
 		{plateID, mgl32.Vec3{0, .75, -2.9}, mgl32.Vec3{1, .75, .8}, 8, 2, true},
 		{breakerID, mgl32.Vec3{3.95, 1.2, -1}, mgl32.Vec3{.09, .32, .22}, 4, 0, false},
 	} {
@@ -100,6 +101,8 @@ func (s *Session) initHall() error {
 		if s.hall.Store.Spent != 0 {
 			h.Uint64(uint64(s.hall.Store.Spent))
 		}
+		s.hall.Depot.hash(h)
+		s.hall.Yard.hash(h)
 		g := s.hall.Gallery
 		h.Int64(int64(g.Gate))
 		for i := range g.Dial {
@@ -175,13 +178,19 @@ func (s *Session) mechanisms(ctx *core.SystemCtx, w *core.World, st world.Store)
 	}
 	// Test the whole doorway, including the far side, before closing.
 	s.occupied = math.Abs(float64(feet[2]-s.doorOrigin[2])) < .46 && math.Abs(float64(feet[0]-s.doorOrigin[0])) < 1.36
+	s.depotTick(st, tr, feet)
+	s.yardTick(feet)
 	s.driver.Tick(s.scripts, ctx.Time().Tick)
-	if gate, ok := st.Lookup(s.gate.ID); ok {
+	// The gate keeps time while the gallery is unloaded: the patroller's
+	// route and the hub's sound go through it.
+	if s.gate.IsGalleryGate() {
 		if h.Pumps {
 			h.Gallery.Gate = min(60, h.Gallery.Gate+1)
 		} else {
 			h.Gallery.Gate = max(0, h.Gallery.Gate-1)
 		}
+	}
+	if gate, ok := st.Lookup(s.gate.ID); ok {
 		tr.Get(gate).Position = s.GalleryDoor()
 	}
 	door, ok := st.Lookup(uuid.MustParse(doorID))
@@ -242,6 +251,8 @@ func (s *Session) restartDoors() {
 	s.scripts.Start(uuid.MustParse(breakerID), "entry.breaker", s.breaker)
 	s.scripts.Start(uuid.MustParse(doorID), "entry.door", s.slide)
 	s.startBoards()
+	s.replanForeman()
+	s.startTenders()
 }
 
 func (s *Session) breaker(c *script.Ctx) {

@@ -53,6 +53,11 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 	if level == nil || len(level.Scenes) == 0 {
 		return errors.New("missing level")
 	}
+	return newSuite(level, checkFaults).Run(ctx, directory(root), names, report)
+}
+
+// newSuite binds the corpus to a snapshot of level.
+func newSuite(level *rooms.Bundle, checkFaults bool) runner.Suite[autopilot.Scenario] {
 	// Keep the editor's inventory cache independent from the worker.
 	snapshot := *level
 	snapshot.Stock = nil
@@ -68,10 +73,16 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 			return *checkInteraction(ctx, &snapshot, sc)
 		}
 	}
-	return suite.Run(ctx, directory(root), names, report)
+	return suite
 }
 
-func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c *Case) (err error) {
+func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c *Case) error {
+	return simulateFault(ctx, level, sc, nil, c)
+}
+
+// simulateFault plays sc in a fresh session. A non-nil fault is applied
+// to the session just before its zero-based step, as the session tests do.
+func simulateFault(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, fault *autopilot.Mutation, c *Case) (err error) {
 	c.Seed = sc.Seed
 	s, err := session.NewLevel(sc.Seed, settings.Defaults("en"), level)
 	if err != nil {
@@ -96,6 +107,12 @@ func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c
 			return err
 		}
 		c.Step = i + 1
+		if fault != nil && fault.Step == i {
+			if err := s.ApplyFault(fault.Hook); err != nil {
+				c.Action = "Apply fault"
+				return err
+			}
+		}
 		if len(step.Assert) > 64 || strings.ContainsAny(step.Assert, "\r\n") {
 			c.Action = "Check predicate"
 			return errors.New("invalid predicate name")
