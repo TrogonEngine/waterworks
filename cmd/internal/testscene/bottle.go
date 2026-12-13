@@ -10,6 +10,7 @@ import (
 	"github.com/trogonengine/core/contracts/assets"
 	"github.com/trogonengine/core/contracts/gfx"
 	base "github.com/trogonengine/render/testscene"
+	"github.com/trogonengine/waterworks/game/rooms"
 )
 
 // The store's three bottle shapes. They share one envelope, a cylinder of
@@ -29,7 +30,7 @@ func WaterworksAssets() [][]byte {
 	for _, s := range BottleShapes() {
 		out = append(out, assets.EncodeMesh(MeshGUID(s), base.MeshAsset(BottleShapeMesh(s))))
 	}
-	return out
+	return append(out, rooms.YardAssets()...)
 }
 
 // BottleMesh is the sample bottle, [ShapeBottle].

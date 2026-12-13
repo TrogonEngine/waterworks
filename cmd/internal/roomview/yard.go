@@ -109,3 +109,25 @@ func appendSpray(p *gfx.FramePacket, s *session.Session) {
 		e.Append(p, t, 0)
 	}
 }
+
+func (c *View) yardHandles() []*world.Entity {
+	y := &c.yard
+	return []*world.Entity{&y.ground, &y.water, &y.spokes[0], &y.spokes[1], &y.spokes[2], &y.spokes[3], &y.marker}
+}
+
+// The yard is presented only from its visibility set: the yard, the entry
+// hall and room 2 (session.YardVisible).
+func (c *View) yardNeeded(sim *session.Session) bool {
+	return len(c.yardParts.parts) == 0 || session.YardVisible(sim.Position())
+}
+
+func (c *View) yardChanged(sim *session.Session) bool {
+	return c.yard.enabled && c.yardNeeded(sim) != c.yardParts.active
+}
+
+func (c *View) syncYard(st world.Store, sim *session.Session) error {
+	if !c.yard.enabled {
+		return nil
+	}
+	return sync(st, &c.yardParts, c.yardHandles(), c.yardNeeded(sim))
+}

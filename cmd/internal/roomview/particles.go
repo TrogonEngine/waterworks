@@ -48,6 +48,10 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 
 func appendParticles(p *gfx.FramePacket, s *session.Session) {
 	pos, t := s.Position(), s.SimulationTick()
+	if session.InYard(pos) {
+		appendSpray(p, s)
+		return
+	}
 	if pos[2] < -46.5 && pos[0] > -4.2 && s.DepotLoaded() {
 		appendVents(p, t)
 		return

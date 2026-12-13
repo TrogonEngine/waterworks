@@ -139,6 +139,16 @@ func (s *Session) initYard(blocks []Block) error {
 // YardLoaded reports whether the level has the yard.
 func (s *Session) YardLoaded() bool { return s.yard.loaded }
 
+// InYard reports membership by the authored scene GUID.
+func (b Block) InYard() bool { return b.Room == uuid.MustParse(yardGUID) }
+
+// YardVisible reports whether the yard can be seen from feet: from the
+// yard itself, the entry hall, and room 2, whose stairs and landing look
+// up through the hall's north door.
+func YardVisible(feet mgl32.Vec3) bool {
+	return feet[2] > -24.3 && feet[0] > -4.2 && feet[0] < 4.2
+}
+
 // InYard reports whether feet stand in the yard, south of the hall.
 func InYard(feet mgl32.Vec3) bool { return feet[2] > rooms.YardMinZ }
 
