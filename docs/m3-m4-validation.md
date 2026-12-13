@@ -17,7 +17,7 @@ go test -count=1 -v ./cmd/game ./game/ui -run '^Test(AudioSliderPreview|AudioPre
 - All 1,000 drops could be picked back up. Eight used fallback placement. Four 300,000-tick sluice runs recorded a maximum floor penetration of 0.010028 m.
 - The five volume sliders preview gain on a simulated device. Focus loss can mute the preview independently of pausing. These tests do not measure physical speaker output or underruns.
 - On Linux, `GOD3_TEST_PIPEWIRE=1 go test -v -count=1 ./cmd/game -run '^TestPulseServerRestart$'` ran a private PipeWire server. The monitor recovered the Vorbis stereo signal 595 ms after the interruption, with 440 Hz on the left and 660 Hz on the right. One device loss and one failed start occurred during the restart. Stream starvation count stayed at zero.
-- The [asset inventory](../assets/LICENCES.json) lists game content relative to `assets/`. Font paths refer to the linked Trogon module. The inventory test checks every non-Go asset, including sidecars, and verifies the embedded font digests. The engine carries the SIL Open Font License in `assets/fonts/OFL.txt`. The original asset list records provenance without selecting a project licence.
+- The [asset inventory](../assets/LICENCES.json) lists game content relative to `assets/`. Font paths refer to the linked Trogon text module. The inventory test checks every non-Go asset, including sidecars, and verifies the embedded font digests. The engine carries the SIL Open Font License in `assets/fonts/OFL.txt`. The original asset list records provenance without selecting a project licence.
 
 ## M4 rooms and editor
 

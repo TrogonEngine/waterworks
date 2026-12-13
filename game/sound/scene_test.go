@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	a "github.com/trogonengine/core/contracts/audio"
-	"github.com/trogonengine/trogon/plugins/audio"
+	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

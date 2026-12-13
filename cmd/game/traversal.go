@@ -12,7 +12,7 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/trogon/plugins/audio"
+	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

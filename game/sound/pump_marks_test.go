@@ -6,8 +6,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	a "github.com/trogonengine/core/contracts/audio"
-	"github.com/trogonengine/trogon/plugins/audio"
-	"github.com/trogonengine/trogon/plugins/audio/null"
+	audio "github.com/trogonengine/mixer"
+	"github.com/trogonengine/mixer/null"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 

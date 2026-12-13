@@ -4,7 +4,7 @@ package main
 
 import (
 	"github.com/trogonengine/core/contracts/audio"
-	"github.com/trogonengine/trogon/plugins/audio/gogpu"
+	"github.com/trogonengine/mixer/gogpu"
 )
 
 func playbackDevice() audio.Device { return gogpu.New() }

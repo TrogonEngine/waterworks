@@ -15,7 +15,7 @@ import (
 	"testing"
 
 	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/trogon/plugins/text/shape"
+	"github.com/trogonengine/text/shape"
 )
 
 // TestBookLavapipe runs the real game on a disposable 1280x720 X server.

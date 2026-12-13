@@ -3,7 +3,7 @@ package loc_test
 import (
 	"testing"
 
-	"github.com/trogonengine/trogon/plugins/text"
+	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 )
 

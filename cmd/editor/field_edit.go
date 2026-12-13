@@ -7,7 +7,7 @@ import (
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/trogon/plugins/text/shape"
+	"github.com/trogonengine/text/shape"
 )
 
 type fieldClipboard interface {

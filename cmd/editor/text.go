@@ -1,5 +1,5 @@
 package main
 
-import "github.com/trogonengine/trogon/plugins/text/shape"
+import "github.com/trogonengine/text/shape"
 
 type editorShaper = shape.Shaper

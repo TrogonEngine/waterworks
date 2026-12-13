@@ -8,7 +8,7 @@ import (
 
 	"github.com/trogonengine/core"
 	a "github.com/trogonengine/core/contracts/audio"
-	"github.com/trogonengine/trogon/plugins/audio"
+	audio "github.com/trogonengine/mixer"
 )
 
 type suspendDevice struct {

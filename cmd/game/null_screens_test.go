@@ -10,7 +10,7 @@ import (
 	toolkit "github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/editor/ui/null"
 	"github.com/trogonengine/render/window"
-	"github.com/trogonengine/trogon/plugins/text"
+	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/input"

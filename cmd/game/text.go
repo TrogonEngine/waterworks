@@ -2,7 +2,7 @@ package main
 
 import (
 	"github.com/trogonengine/editor/ui"
-	"github.com/trogonengine/trogon/plugins/text/shape"
+	"github.com/trogonengine/text/shape"
 )
 
 // Each panel host owns its typefaces and shaping state.
