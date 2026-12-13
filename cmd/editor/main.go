@@ -50,6 +50,7 @@ func main() {
 }
 
 func run() error {
+	aa := windowcfg.AntiAliasing(flag.CommandLine, "auto")
 	synced := flag.Bool("journal-synced", false, "sync every edit to disk before returning (default group commit every 100 ms)")
 	root := flag.String("project", ".", "project directory")
 	file := flag.String("scene", "game/rooms/waterworks.scene", "project-relative scene or prefab")
@@ -81,7 +82,7 @@ func run() error {
 		return err
 	}
 	log := slog.New(core.NewRedactHandler(slog.NewTextHandler(os.Stderr, nil)))
-	e := &editor{synced: *synced, noVSync: *noVSync, restoreSession: *restore, debugLevers: *debugLevers, root: *root, file: *file, playNow: *playNow, labNow: *labNow, missionNow: !*manual, recovery: document.Recovery{From: *from, Replay: *recoverEdits || *restore, Safe: *safe}, distance: 13, mode: translate, angle: .43}
+	e := &editor{antiAliasing: *aa, synced: *synced, noVSync: *noVSync, restoreSession: *restore, debugLevers: *debugLevers, root: *root, file: *file, playNow: *playNow, labNow: *labNow, missionNow: !*manual, recovery: document.Recovery{From: *from, Replay: *recoverEdits || *restore, Safe: *safe}, distance: 13, mode: translate, angle: .43}
 	app, err := e.newApp(log)
 	if err != nil {
 		return err
@@ -119,7 +120,11 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 	if err != nil {
 		return nil, err
 	}
-	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e}, agents...)...)
+	aa := e.antiAliasing
+	if aa == "" {
+		aa = render.AAAuto
+	}
+	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e}, agents...)...)
 	if err := input.Install(app); err != nil {
 		return nil, err
 	}
@@ -136,6 +141,7 @@ type press struct {
 }
 
 type editor struct {
+	antiAliasing          render.AntiAliasing
 	textShaper            editorShaper
 	missionNow, useClaude bool
 	lab                   *playtestLab

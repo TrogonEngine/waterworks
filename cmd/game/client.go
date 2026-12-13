@@ -59,6 +59,7 @@ type client struct {
 	dev          *development
 	choosePreset bool
 	prefs        settings.Preferences
+	appliedAA    string
 	dir          string
 	menu         menu.Menu
 	menuActions  core.ActionSnapshot
@@ -123,7 +124,7 @@ func (c *client) Build(app *core.App) error {
 					return
 				}
 				if r, ok := renderer.(*render.Renderer); ok {
-					if err := r.SetPreset(c.prefs.Preset); err != nil {
+					if err := c.applyVideo(r); err != nil {
 						c.fail(err)
 						return
 					}
@@ -144,19 +145,33 @@ func (c *client) Build(app *core.App) error {
 	})
 }
 
+func (c *client) applyVideo(r *render.Renderer) error {
+	if c.appliedAA != c.prefs.AntiAliasing {
+		if err := r.SetAntiAliasing(render.AntiAliasing(c.prefs.AntiAliasing)); err != nil {
+			return err
+		}
+		c.appliedAA = c.prefs.AntiAliasing
+	}
+	return r.SetPreset(c.prefs.Preset)
+}
+
 func (c *client) Init(app *core.App) error {
 	dev, ok := app.MustResource[gfx.Device]().(gfx.SurfaceDevice)
 	if !ok {
 		return fmt.Errorf("game needs a window surface")
 	}
 	if r, ok := app.MustResource[gfx.Renderer]().(*render.Renderer); ok {
+		caps := r.Caps()
+		c.menu.NoMSAA = caps.Backend == gfx.BackendSoftware
+		if c.menu.NoMSAA && c.prefs.AntiAliasing == "msaa4x" {
+			c.prefs.AntiAliasing = "auto"
+		}
 		if c.choosePreset {
-			caps := r.Caps()
 			if caps.DeviceType == gfx.DeviceCPU || len(caps.BelowBaseline()) > 0 {
 				c.prefs.Preset = "Low"
 			}
 		}
-		if err := r.SetPreset(c.prefs.Preset); err != nil {
+		if err := c.applyVideo(r); err != nil {
 			return err
 		}
 		c.loading.keys = r.BuiltinKeys(dev.SurfaceFormat())

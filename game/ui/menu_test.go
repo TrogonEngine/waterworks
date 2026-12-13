@@ -128,6 +128,19 @@ func TestVideoPresets(t *testing.T) {
 		if press("menu.left", -1).Changed || !press("menu.right", -1).Changed || p.UIScale != 1.25 {
 			t.Fatal("directional scale", p)
 		}
+		for _, want := range []string{"off", "fxaa", "msaa4x", "auto"} {
+			if !press("menu.click", 4).Changed || p.AntiAliasing != want {
+				t.Fatal("anti-aliasing", want, p)
+			}
+			item := m.Panel(c, p).Items[4]
+			if item.Key != "video.aa."+want || item.Text == "" || item.Text == item.Key {
+				t.Fatal(lang, item)
+			}
+		}
+		m.NoMSAA = true
+		if !press("menu.left", -1).Changed || p.AntiAliasing != "fxaa" || !press("menu.right", -1).Changed || p.AntiAliasing != "auto" {
+			t.Fatal("software AA modes", p)
+		}
 		press("resume", -1)
 		if m.Screen() != ui.Settings || m.Panel(c, p).Focus != 1 {
 			t.Fatal("lost video focus")
