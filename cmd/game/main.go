@@ -51,6 +51,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	fs := flag.NewFlagSet("game", flag.ContinueOnError)
 	platform := fs.String("platform", os.Getenv("GOD3_PLATFORM"), "Linux window platform (x11 or wayland)")
 	soundMode := fs.String("audio-mode", "stereo", "spatial output (stereo, headphones, quad, 5.1, 7.1 or 7.1.4)")
+	aa := windowcfg.AntiAliasing(fs, "saved setting")
 	preset := fs.String("preset", "", "video preset (Low, Default or High)")
 	budget := fs.Uint("vram-mib", 0, "VRAM budget in MiB (zero uses the device limit)")
 	scale := fs.Float64("resolution-scale", 1, "3D resolution scale (0.5, 0.75 or 1)")
@@ -106,6 +107,9 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	}
 	wc := window.Config{Title: cat.Format("game.title", 0, nil), Width: 1280, Height: 720, NoVSync: !prefs.VSync, Logger: log}
 	dev.window(&wc, &prefs)
+	if *aa != "" {
+		prefs.AntiAliasing = string(*aa)
+	}
 	if *preset != "" {
 		switch *preset {
 		case "Low", "Default", "High":
@@ -181,7 +185,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	s := metrics.Stats()
 	if s.Render.OutputWidth > 0 {
 		log.Info("perf.stats", "vram_bytes", s.Render.Memory.Total, "vram_budget", s.Render.Memory.Budget, "texture_bytes", s.Render.Memory.Live[gfx.MemTexture], "dropped_mips", s.Render.Memory.DroppedMips)
-		log.Info("perf.stats", "scene_samples", s.Render.SceneSamples, "preset", s.Render.Preset, "internal_width", s.Render.InternalWidth, "internal_height", s.Render.InternalHeight, "output_width", s.Render.OutputWidth, "output_height", s.Render.OutputHeight)
+		log.Info("perf.stats", "anti_aliasing", client.prefs.AntiAliasing, "scene_samples", s.Render.SceneSamples, "preset", s.Render.Preset, "internal_width", s.Render.InternalWidth, "internal_height", s.Render.InternalHeight, "output_width", s.Render.OutputWidth, "output_height", s.Render.OutputHeight)
 	}
 	if w := s.Recent; w.UIFrames > 0 {
 		log.Info("perf.stats", "ui_frames", w.UIFrames, "ui_allocs_avg", w.UIAllocsAvg, "ui_bytes_avg", w.UIBytesAvg)

@@ -14,6 +14,27 @@ go run ./cmd/editor
 
 Press Enter to start. Use WASD to move, Shift to run, the mouse to look and Escape to pause. Try `-preset=Low` for lighter graphics. Include the main menu revision in bug reports.
 
+### Smooth 3D edges
+
+In **Settings → Video**, select **Anti-aliasing**. Use the arrow keys, Enter
+or a click to cycle modes. The game saves the selection. Auto uses MSAA 4×
+on Default and High, and FXAA on Low or the software renderer. The editor
+uses FXAA by default. The HUD and editor panels stay at output resolution.
+
+Use `-aa=auto`, `-aa=off`, `-aa=fxaa` or `-aa=msaa4x` when launching the
+game, editor or headless renderer. The software backend has no MSAA support.
+The game falls back to Auto there and omits MSAA from the menu. Headless
+captures keep filtering off unless requested. Compare the same camera with
+each mode on Vulkan from the repository root.
+
+```sh
+for mode in off fxaa msaa4x; do
+  CGO_ENABLED=0 go run ./cmd/headless -backend vulkan -aa="$mode" \
+    -route testdata/captures/landing.json -width 1280 -height 720 \
+    -out "/tmp/landing-$mode.png"
+done
+```
+
 ## Test a scene
 
 In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. **Sweep step height** checks whether movement changes open shortcuts.

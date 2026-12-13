@@ -159,10 +159,10 @@ func testNullMenus(t *testing.T, g *nullGame) {
 	g.expect(menu.Settings, "settings.audio", 3)
 	g.pad(13)
 	g.pad(0)
-	g.expect(menu.Video, "video.Default", 5)
+	g.expect(menu.Video, "video.Default", 6)
 	for i, name := range []string{"Low", "Default", "High"} {
 		g.clickRow(i)
-		g.expect(menu.Video, "video."+name, 5)
+		g.expect(menu.Video, "video."+name, 6)
 		if g.prefs.Preset != name || g.host.Panel.Items[i].Value != 1 {
 			t.Fatal(name)
 		}
@@ -174,6 +174,8 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		}
 	}
 	g.clickRow(4)
+	g.expect(menu.Video, "video.aa.off", 6)
+	g.clickRow(5)
 	g.expect(menu.Settings, "settings.video", 3)
 	g.key(platform.KeyEscape)
 	g.expect(menu.Main, "menu.settings", 3)

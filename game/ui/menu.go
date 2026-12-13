@@ -32,6 +32,8 @@ func videoPresets() [3]videoOption {
 }
 
 type Menu struct {
+	// Software devices cannot attach multisampled depth.
+	NoMSAA       bool
 	screen, back Screen
 	line         session.TenderLine
 	focus        int
@@ -104,6 +106,7 @@ func (m *Menu) Panel(c Translator, p settings.Preferences) ui.Panel {
 			add(preset.key, ui.Toggle, selected)
 		}
 		add("video.scale", ui.Slider, p.UIScale)
+		add("video.aa."+p.AntiAliasing, ui.Button, 0)
 		add("settings.back", ui.Button, 0)
 	case Audio:
 		panel.Title = c.Format("settings.audio", 0, nil)
@@ -159,7 +162,7 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 	}
 	count := 3
 	if m.screen == Video {
-		count = len(videoPresets()) + 2
+		count = len(videoPresets()) + 3
 	}
 	if m.screen == LoadError {
 		count = 2
@@ -249,8 +252,28 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 			}
 			return Result{Changed: p.UIScale != old}
 		}
+		if m.focus == len(videoPresets())+1 {
+			if activate {
+				delta = 1
+			}
+			if delta == 0 {
+				return Result{}
+			}
+			modes := []string{"auto", "off", "fxaa", "msaa4x"}
+			if m.NoMSAA {
+				modes = modes[:3]
+			}
+			for i, mode := range modes {
+				if mode == p.AntiAliasing {
+					p.AntiAliasing = modes[(i+len(modes)+delta)%len(modes)]
+					return Result{Changed: true}
+				}
+			}
+			p.AntiAliasing = "auto"
+			return Result{Changed: true}
+		}
 		if activate {
-			if m.focus == len(videoPresets())+1 {
+			if m.focus == len(videoPresets())+2 {
 				m.open(Settings)
 				m.focus = 1
 				return Result{}

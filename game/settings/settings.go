@@ -20,6 +20,7 @@ const (
 
 // Preferences is the version-one user profile. Gains range from 0 to 1.
 type Preferences struct {
+	AntiAliasing   string  `json:"anti_aliasing"`
 	UIScale        float32 `json:"ui_scale"`
 	Preset         string  `json:"preset"`
 	Language       string  `json:"language"`
@@ -37,7 +38,7 @@ type Preferences struct {
 
 // Defaults takes the language selected at first launch.
 func Defaults(language string) Preferences {
-	return Preferences{UIScale: 1, Preset: "Default", Language: language, Master: 1, Music: 1, SFX: 1, Voice: 1, UI: 1, MuteUnfocused: true, PauseUnfocused: true, Sensitivity: 1, VSync: true}
+	return Preferences{AntiAliasing: "auto", UIScale: 1, Preset: "Default", Language: language, Master: 1, Music: 1, SFX: 1, Voice: 1, UI: 1, MuteUnfocused: true, PauseUnfocused: true, Sensitivity: 1, VSync: true}
 }
 
 // Load keeps valid fields independently. A corrupt file is moved to a
@@ -98,6 +99,13 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 	var scale float32
 	if json.Unmarshal(fields["ui_scale"], &scale) == nil && (scale == 1 || scale == 1.25 || scale == 1.5) {
 		p.UIScale = scale
+	}
+	var aa string
+	if json.Unmarshal(fields["anti_aliasing"], &aa) == nil {
+		switch aa {
+		case "auto", "off", "fxaa", "msaa4x":
+			p.AntiAliasing = aa
+		}
 	}
 	var preset, locale string
 	if json.Unmarshal(fields["preset"], &preset) == nil && (preset == "Low" || preset == "Default" || preset == "High") {

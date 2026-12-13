@@ -16,6 +16,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 		t.Fatal(p, name, err)
 	}
 	p.UIScale = 1.5
+	p.AntiAliasing = "fxaa"
 	p.Preset, p.Music, p.Master, p.InvertY = "Low", .25, 0, true
 	for range 2 {
 		if err = p.Save(dir); err != nil {
@@ -54,7 +55,7 @@ func TestSettingsFieldFallback(t *testing.T) {
 	dir := t.TempDir()
 	d := settings.Defaults("en")
 	file := filepath.Join(dir, "settings.json")
-	if err := os.WriteFile(file, []byte(`{"version":1,"master":-1,"language":null,"music":0.2,"voice":"no","preset":"ultra","invert_y":true,"vsync":null,"sensitivity":0,"ui_scale":1.4}`), 0600); err != nil {
+	if err := os.WriteFile(file, []byte(`{"version":1,"master":-1,"language":null,"music":0.2,"voice":"no","preset":"ultra","anti_aliasing":"unknown","invert_y":true,"vsync":null,"sensitivity":0,"ui_scale":1.4}`), 0600); err != nil {
 		t.Fatal(err)
 	}
 	got, backup, err := settings.Load(dir, d)
