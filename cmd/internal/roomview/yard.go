@@ -10,7 +10,6 @@ import (
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/trogon/plugins/particles"
-	"github.com/trogonengine/waterworks/cmd/internal/roomgi/layout"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"
@@ -25,7 +24,6 @@ type yardView struct {
 	water   world.Entity
 	spokes  [4]world.Entity
 	marker  world.Entity
-	sun     world.Entity
 }
 
 // yardShadowDistance is the sun's cascade reach in the yard.
@@ -36,12 +34,12 @@ var (
 	yardRockMesh   = uuid.MustParse(rooms.YardRockGUID)
 )
 
-func (y *yardView) build(spawn func(point, point, core.ComponentID) (world.Entity, any), mesh func(testscene.Shape, point, point, point) world.Entity, st world.Store, sun world.Entity) {
+func (y *yardView) build(spawn func(point, point, core.ComponentID) (world.Entity, any), mesh func(testscene.Shape, point, point, point) world.Entity) {
 	ground, raw := spawn(point{}, point{1, 1, 1}, gfx.MeshInstanceComponentID)
 	if raw != nil {
 		*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardGroundMesh, Color: mgl32.Vec4{.36, .42, .28, 1}}
 	}
-	y.ground, y.sun = ground, sun
+	y.ground = ground
 	// The water is a slab over the basin; pose sets its height.
 	cx, cz := float32(rooms.BasinMinX+rooms.BasinMaxX)/2, float32(rooms.BasinMinZ+rooms.BasinMaxZ)/2
 	y.water = mesh(testscene.ShapeCube, point{cx, session.RiseFrom, cz}, point{(rooms.BasinMaxX - rooms.BasinMinX) / 2, .02, (rooms.BasinMaxZ - rooms.BasinMinZ) / 2}, point{.08, .3, .42})
@@ -86,14 +84,6 @@ func (y *yardView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessio
 	q := mgl32.QuatRotate(turn, point{1, 0, 0})
 	m := tr.Get(y.marker)
 	m.Rotation, m.Position = q, hub.Add(point{-.2, 0, 0}).Add(q.Rotate(point{0, .5, 0}))
-	// Cascades reach 60 m in the yard and the hall's 28 m indoors.
-	suns := world.Write[gfx.Sun](ctx, st)
-	_, indoor := layout.Sun()
-	d := indoor.ShadowDistance
-	if session.InYard(sim.Position()) {
-		d = yardShadowDistance
-	}
-	suns.Get(y.sun).ShadowDistance = d
 }
 
 // appendSpray draws the sluice's outflow into the basin while the water

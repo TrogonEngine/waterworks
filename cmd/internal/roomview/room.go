@@ -348,7 +348,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 	}
 	if hasYard {
 		inYard = true
-		c.yard.build(spawn, mesh, st, sun)
+		c.yard.build(spawn, mesh)
 		inYard = false
 		if err != nil {
 			return err

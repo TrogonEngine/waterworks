@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "capture": true,
+  "name": "refgame.r8.landing",
+  "seed": 42,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot",
+    "yard"
+  ],
+  "steps": [
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        3,
+        -1
+      ]
+    },
+    {
+      "face": 1.5707963
+    },
+    {
+      "interact": true
+    },
+    {
+      "wait": 20
+    },
+    {
+      "assert": "unpowered"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 1
+    },
+    {
+      "assert": "powered"
+    },
+    {
+      "face": 0
+    },
+    {
+      "walk": [
+        0,
+        -1
+      ]
+    },
+    {
+      "walk": [
+        0,
+        -2.8
+      ]
+    },
+    {
+      "assert": "plate"
+    },
+    {
+      "wait": 25
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 35
+    },
+    {
+      "assert": "open"
+    },
+    {
+      "walk": [
+        0,
+        -5.5
+      ]
+    },
+    {
+      "wait": 5
+    }
+  ]
+}

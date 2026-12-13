@@ -17,7 +17,7 @@ func TestLevelHierarchy(t *testing.T) {
 	e := playEditor(t)
 	start := time.Now()
 	e.shortcut(ctrl(platform.KeyH))
-	if len(e.hierarchy) != 6 {
+	if len(e.hierarchy) != 8 {
 		t.Fatal(e.status, len(e.hierarchy))
 	}
 	frames := 0
