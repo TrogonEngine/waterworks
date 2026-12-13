@@ -40,6 +40,13 @@
       "sha256": "3fae4d7239d1faa55b234bda8091019a5251ff79df40d5e29367d84bed2a8138"
     },
     {
+      "path": "github.com/trogonengine/text/fonts/NotoSansDevanagari.ttf",
+      "source": "https://github.com/notofonts/devanagari",
+      "author": "The Noto Project Authors",
+      "licence": "OFL-1.1",
+      "sha256": "ffb0d05ef3d8e6d0c3d7c9380099127b003854242c11d0751b6a2e85e1f8f1b5"
+    },
+    {
       "path": "github.com/trogonengine/text/fonts/NotoSansHebrew.ttf",
       "source": "https://github.com/notofonts/hebrew",
       "author": "The Noto Project Authors",

@@ -25,3 +25,14 @@ On 13 December 2026, the software renderer and Vulkan lavapipe (Mesa 26.2.8, LLV
 The reference is calculated at runtime from the game's rasterized HUD. Approval of the typography and stored reference images still requires visual review. This test does not cover signed distance fields on world geometry.
 
 The same checks passed on an RTX 3070 Ti with Vulkan driver 620.85.02. Both surface formats matched the opaque HUD exactly, with a maximum error of one level on the linear fade. A null-only build can check PNG encoding and dimensions. It rejects a required pixel comparison or reference update because the null device produces blank frames.
+
+## Complex scripts in the inspector
+
+Trogon Text now includes a Noto Sans Devanagari face with the regular and bold weights. Its [locale tests](https://github.com/TrogonEngine/text/blob/27d2d3911ef09a80cea2cdc6f08d55aa997750de/shape/locale_test.go) exercise shaping, glyph coverage, caret stops and drawing. On Linux amd64 and js/wasm, the regular 40 px line `नमस्ते क्षत्रिय हिन्दी` used 16 glyphs with an advance of 265.17 px. The Arabic line `السلام عليكم` used 12 glyphs with an advance of 212.97 px. These are measurements for the embedded faces.
+
+```sh
+go test -count=1 . -run '^TestAssetInventory$'
+go test -count=1 ./cmd/editor -run '^TestInspector(DevanagariField|RTLField|Graphemes)$'
+```
+
+The Devanagari inspector test selects the final cluster in `नमस्ते`, copies it, deletes it, undoes the deletion and saves the restored name. The asset inventory verifies the digest of the font linked into the executable.

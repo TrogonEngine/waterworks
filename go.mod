@@ -42,7 +42,7 @@ require (
 	github.com/trogonengine/physics v0.0.0-20261213011710-1fd163b4c956
 	github.com/trogonengine/playtest v0.0.0-20261213010916-4f7a5c2a59da
 	github.com/trogonengine/render v0.0.0-20261213191026-14e1f9bb2a88
-	github.com/trogonengine/text v0.1.0-alpha.3
+	github.com/trogonengine/text v0.1.0-alpha.4
 	github.com/trogonengine/trogon v0.1.0-alpha.7
 )
 
