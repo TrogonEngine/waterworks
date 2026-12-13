@@ -17,6 +17,14 @@ import (
 	"github.com/trogonengine/waterworks/game/settings"
 )
 
+// NumGoroutine can count a batch of dead goroutines while the runtime
+// moves them between free lists. Request a nonempty profile for a consistent
+// snapshot. Even if the buffer is too small, n is the required record count.
+func playGoroutineCount() int {
+	n, _ := runtime.GoroutineProfile(make([]runtime.StackRecord, 1))
+	return n
+}
+
 func TestPlayFailureIsolation(t *testing.T) {
 	e := playEditor(t)
 	e.debugLevers = true
@@ -25,7 +33,7 @@ func TestPlayFailureIsolation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	baseline := runtime.NumGoroutine()
+	baseline := playGoroutineCount()
 	pos := e.position()
 	id := e.rows[e.selected].id
 	for i := range 100 {
@@ -74,8 +82,10 @@ func TestPlayFailureIsolation(t *testing.T) {
 		if p.view.Alive() || e.position() != pos || e.doc.Revision() != uint64(i+1) {
 			t.Fatal("world or history leaked", i)
 		}
-		if n := runtime.NumGoroutine(); n > baseline+2 {
-			t.Fatalf("cycle %d goroutines %d -> %d", i, baseline, n)
+		if n := playGoroutineCount(); n > baseline+2 {
+			stacks := make([]byte, 64<<10)
+			size := runtime.Stack(stacks, true)
+			t.Fatalf("cycle %d goroutines %d -> %d\n%s", i, baseline, n, stacks[:size])
 		}
 		b, err := os.ReadFile(asset)
 		if err != nil || !bytes.Equal(src, b) {

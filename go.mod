@@ -34,12 +34,16 @@ require (
 	github.com/trogonengine/animation v0.0.0-20261213011710-31412a19754f
 	github.com/trogonengine/assets v0.0.0-20261213031254-d59ef9b8f239
 	github.com/trogonengine/core v0.0.0-20261213010916-26ec47ad9a0d
+	github.com/trogonengine/diagnostics v0.1.0-alpha.1
 	github.com/trogonengine/editor v0.0.0-20261213023808-dc21b0b2b128
+	github.com/trogonengine/effects v0.1.0-alpha.1
+	github.com/trogonengine/mixer v0.1.0-alpha.1
 	github.com/trogonengine/navigation v0.0.0-20261213011710-baa024ec22e0
 	github.com/trogonengine/physics v0.0.0-20261213011710-1fd163b4c956
 	github.com/trogonengine/playtest v0.0.0-20261213010916-4f7a5c2a59da
 	github.com/trogonengine/render v0.0.0-20261213105658-0161d5bfcb4f
-	github.com/trogonengine/trogon v0.0.0-20261213024203-e788de2ce264
+	github.com/trogonengine/text v0.1.0-alpha.1
+	github.com/trogonengine/trogon v0.1.0-alpha.1
 )
 
 // Use the TrogonEngine forks at these versions so workspace checkouts still take precedence.

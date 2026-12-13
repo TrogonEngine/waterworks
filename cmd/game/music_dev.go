@@ -14,7 +14,7 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/assets"
 	a "github.com/trogonengine/core/contracts/audio"
-	"github.com/trogonengine/trogon/plugins/audio"
+	audio "github.com/trogonengine/mixer"
 )
 
 // Preview an owner-supplied track without creating .meta files, scanning

@@ -65,7 +65,8 @@ var gameModules = map[string]gameModule{
 	"github.com/trogonengine/navigation": {why: "path finding for characters"},
 	"github.com/trogonengine/assets":     {why: "the bake library, for the bake tools under game/internal"},
 	"github.com/trogonengine/editor":     {why: "editor documents, merge and null UI, to test rooms and the UI", testOnly: true},
-	"github.com/trogonengine/trogon":     {why: "text, audio and null plugins, to test input, sound and the UI", testOnly: true},
+	"github.com/trogonengine/mixer":      {why: "offline mixing and null output in sound tests", testOnly: true},
+	"github.com/trogonengine/text":       {why: "localized UI and input tests", testOnly: true},
 }
 
 // gameImportException lets one file import one package the rules deny.
@@ -131,8 +132,8 @@ func TestGameImportRulesCatchViolations(t *testing.T) {
 		{"reflect in a test", gameFile{rel: "game/x/x_test.go", test: true, imports: []string{"reflect"}}, `"reflect"`},
 		{"cgo", gameFile{rel: "game/x/x.go", imports: []string{"C"}}, "CGO_ENABLED=0"},
 		{"denied match is by path element", gameFile{rel: "game/x/x.go", imports: []string{"network/x"}}, ""},
-		{"test-only module from production", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/trogon/plugins/text"}},
-			"only test files may import github.com/trogonengine/trogon"},
+		{"test-only module from production", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/text"}},
+			"only test files may import github.com/trogonengine/text"},
 		{"unlisted module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/gogpu/wgpu"}}, "not on the game/ import allowlist"},
 		{"module prefix is not a module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/corex"}}, "not on the game/ import allowlist"},
 		{"exception for its file", gameFile{rel: "game/components/components_test.go", test: true, imports: []string{"os/exec"}}, ""},

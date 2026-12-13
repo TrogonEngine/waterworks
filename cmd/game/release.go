@@ -7,9 +7,9 @@ import (
 	"io/fs"
 
 	"github.com/trogonengine/core"
+	diag "github.com/trogonengine/diagnostics"
+	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/render/window"
-	"github.com/trogonengine/trogon/plugins/audio"
-	"github.com/trogonengine/trogon/plugins/diag"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )

@@ -16,7 +16,7 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/editor/ui"
-	"github.com/trogonengine/trogon/plugins/text"
+	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/input"

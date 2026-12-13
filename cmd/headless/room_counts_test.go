@@ -12,9 +12,9 @@ import (
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/perf"
 	"github.com/trogonengine/core/contracts/world"
+	diag "github.com/trogonengine/diagnostics"
 	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
-	"github.com/trogonengine/trogon/plugins/diag"
 	"github.com/trogonengine/waterworks/game/session"
 )
 

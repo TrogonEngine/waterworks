@@ -10,7 +10,7 @@ import (
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/core/script"
-	"github.com/trogonengine/trogon/plugins/diag"
+	diag "github.com/trogonengine/diagnostics"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 

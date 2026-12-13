@@ -9,7 +9,7 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/trogon/plugins/particles"
+	particles "github.com/trogonengine/effects"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/game/session"
 )
