@@ -57,5 +57,6 @@ bash tools/check.sh -short
 - See [display tests and limits](docs/m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](docs/editor-motion.md).
 - [Verify localized HUD text and gamma](docs/text-rendering.md).
+- [Measure ten minutes of spatial audio on private PipeWire](docs/audio-soak.md).
 
 This project has no project-wide license. Check the [dependency](tools/lint/licences.txt) and [asset](assets/LICENCES.json) inventories.
