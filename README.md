@@ -70,7 +70,7 @@ The slice ends after 729 ticks with hash `8b5898914496adee`. See [all scenarios]
 
 Before upgrading, run `bash tools/compare-engine.sh ../trogon`. It builds both versions of the game, records each scenario twice and replays each recording through the other version of the game, editor and headless host. The command compares ticks and simulation hashes and leaves your workspace unchanged.
 
-To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent if you have no workspace yet. Use `go work use ./editor ./agents ./playtest` to include local copies of those modules when editing them. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the GoGPU audio fork replacement in this module as well as the engine.
+To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent if you have no workspace yet. Use `go work use ./editor ./agents ./playtest` to include local copies of those modules when editing them. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the six TrogonEngine fork replacements in sync with the SDK. Go ignores replacements declared only by dependencies.
 
 On Linux, the game and editor use swapchain VSync without an additional Wayland frame callback by default. Set `GOGPU_WAYLAND_FRAME_CALLBACK=1` to request the callback explicitly. See the [M3 and M4 validation notes](docs/m3-m4-validation.md) for the display tests and current limits.
 

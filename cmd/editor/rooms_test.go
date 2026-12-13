@@ -69,6 +69,8 @@ func TestEditorRoomRoundTrip(t *testing.T) {
 		t.Fatal("PIE lost an unsaved change in another room")
 	}
 	next("maps.scene")
+	next("depot.scene")
+	next("yard.scene")
 	next("waterworks.scene")
 	next("sluice.scene")
 	next("pumps.scene")

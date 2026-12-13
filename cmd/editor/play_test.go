@@ -25,7 +25,19 @@ func playEditorPlugins(t *testing.T, extra ...core.Plugin) *editor {
 	t.Helper()
 	e, root := testEditorPlugins(t, extra...)
 	e.root = root
-	for _, name := range []string{"maps.scene", "maps.scene.meta", "store.scene", "store.scene.meta", "bottle.prefab", "bottle.prefab.meta", "shelf.prefab", "shelf.prefab.meta", "rack.prefab", "rack.prefab.meta", "gallery.scene", "gallery.scene.meta", "sluice.scene", "pumps.scene", "sluice.scene.meta", "pumps.scene.meta"} {
+	// Use the level's linked rooms and prefab library, including their GUID sidecars.
+	bundle, err := rooms.Sources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := append([]string(nil), bundle.RoomFiles...)
+	for name := range bundle.PrefabFiles {
+		names = append(names, name)
+	}
+	for _, name := range names {
+		names = append(names, name+".meta")
+	}
+	for _, name := range names {
 		b, err := os.ReadFile(filepath.Join("../../game/rooms", name))
 		if err != nil {
 			t.Fatal(err)
