@@ -4,6 +4,7 @@ package agenthost
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"os/exec"
 	"path/filepath"
@@ -11,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/agent"
 )
 
@@ -123,14 +125,28 @@ func StartHeadless(t testing.TB, moduleRoot string) *Headless {
 		t.Fatal(err)
 	}
 	exited := make(chan error, 1)
-	go func() { exited <- cmd.Wait() }()
+	tasks := core.NewTaskGroup(t.Context(), "agenthost", nil)
+	if err := tasks.Go("wait", func(context.Context) error {
+		defer close(exited)
+		exited <- cmd.Wait()
+		return nil
+	}); err != nil {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		_ = tasks.Shutdown(0)
+		t.Fatal(err)
+	}
 	t.Cleanup(func() {
 		_ = cmd.Process.Signal(syscall.SIGTERM)
 		select {
 		case <-exited:
 		case <-time.After(30 * time.Second):
 			_ = cmd.Process.Kill()
+			<-exited
 			t.Errorf("headless did not exit on SIGTERM\n%s", h.out.String())
+		}
+		if err := tasks.Shutdown(0); err != nil {
+			t.Error(err)
 		}
 	})
 	WaitSocket(t, h.Socket, exited, &h.out, time.Minute)

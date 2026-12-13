@@ -13,7 +13,7 @@ import (
 )
 
 // ledgeID names the kerb that the ledge-on-walk fault spawns.
-var ledgeID = uuid.MustParse("5d0f7c2e-9a1b-4c3d-8e6f-1a2b3c4d5e6f")
+const ledgeID = "5d0f7c2e-9a1b-4c3d-8e6f-1a2b3c4d5e6f"
 
 // ApplyFault applies one of the scenario corpus's simulation faults
 // (autopilot.Mutation hooks other than skip-interaction) between ticks,
@@ -37,7 +37,7 @@ func (s *Session) ApplyFault(hook string) error {
 	case "ledge-on-walk":
 		// A 0.5 m kerb across the west side of the walk: higher than the
 		// Keeper can step.
-		e, err := s.spawn(ledgeID, mgl32.Vec3{-17, rooms.YardHeight(-17, 24) + .25, 24})
+		e, err := s.spawn(uuid.MustParse(ledgeID), mgl32.Vec3{-17, rooms.YardHeight(-17, 24) + .25, 24})
 		if err != nil {
 			return fmt.Errorf("fault %q: %w", hook, err)
 		}
