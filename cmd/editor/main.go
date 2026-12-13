@@ -344,6 +344,11 @@ func (e *editor) Build(a *core.App) error {
 			layer, _ := viewportLayout(e.dock, w, h, e.win.ScaleFactor())
 			e.uploadDirty = false
 			dirty := e.paintOverlay(layer.X, layer.Y)
+			// A scale transition can move the IME candidate rectangle even
+			// when the layer and caret stay fixed and no input arrives.
+			if e.ime.on && e.ime.framebuffer != image.Pt(w, h) {
+				e.syncTextInput()
+			}
 			if err := e.win.DrawOverlayRegion(e.layer, dirty); err != nil {
 				e.err = err
 				a.RequestQuit()
@@ -508,6 +513,11 @@ func (e *editor) dispatchPress(input press) {
 		defer e.probeInput(input.event)
 	}
 	if input.event.Kind == core.InputPress && input.event.Device == core.DeviceKeyboard && e.drag == nil && e.browser.drag == nil {
+		// Candidate navigation and acceptance belong to the input method.
+		// Escape keeps its existing field-cancel behaviour.
+		if e.ime.comp.Active && input.event.Code != platform.KeyEscape {
+			return
+		}
 		e.shortcut(chord{input.event.Code, input.ctrl, input.shift})
 		return
 	}

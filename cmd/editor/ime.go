@@ -22,11 +22,12 @@ type editorIME struct {
 	group, pushed bool
 
 	// The state last sent to the platform, so it is sent only on change.
-	sent         bool
-	on           bool
-	area         image.Rectangle
-	text         string
-	caret, ancho int
+	sent               bool
+	on                 bool
+	area               image.Rectangle
+	framebuffer, layer image.Point
+	text               string
+	caret, ancho       int
 }
 
 type imeTarget int
@@ -174,15 +175,20 @@ func (e *editor) syncTextInput() {
 	} else {
 		area = e.filterCaret()
 	}
-	if area != g.area && !area.Empty() {
-		// The overlay is laid out in layer pixels (e.width by e.height) and
-		// stretched to the framebuffer; the platform takes framebuffer
-		// pixels.
+	// The platform expects framebuffer pixels. Changing outputs can
+	// change this ratio without moving the caret in layer pixels.
+	layer := image.Pt(e.width, e.height)
+	buffer := layer
+	if fb, ok := ti.(interface{ FramebufferSize() (int, int) }); ok {
+		if w, h := fb.FramebufferSize(); w > 0 && h > 0 {
+			buffer = image.Pt(w, h)
+		}
+	}
+	if !area.Empty() && (area != g.area || buffer != g.framebuffer || layer != g.layer) {
+		g.framebuffer, g.layer = buffer, layer
 		sx, sy := float32(1), float32(1)
-		if fb, ok := ti.(interface{ FramebufferSize() (int, int) }); ok && e.width > 0 && e.height > 0 {
-			if fw, fh := fb.FramebufferSize(); fw > 0 && fh > 0 {
-				sx, sy = float32(fw)/float32(e.width), float32(fh)/float32(e.height)
-			}
+		if layer.X > 0 && layer.Y > 0 {
+			sx, sy = float32(buffer.X)/float32(layer.X), float32(buffer.Y)/float32(layer.Y)
 		}
 		ti.SetTextInputArea(float32(area.Min.X)*sx, float32(area.Min.Y)*sy, float32(area.Dx())*sx, float32(area.Dy())*sy)
 		g.area = area
