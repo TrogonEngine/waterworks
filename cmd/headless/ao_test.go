@@ -24,6 +24,7 @@ import (
 // golden image covers how AO looks; this covers that it is there at all.
 // GOD3_GOLDEN_OUT keeps the two images of a failure.
 func TestAmbientOcclusionDarkensCorners(t *testing.T) {
+	requirePixels(t)
 	skipUnderRace(t)
 	const aoWidth, aoHeight = 128, 72
 	draw := func(noAO bool) (*image.NRGBA, mgl32.Mat4) {

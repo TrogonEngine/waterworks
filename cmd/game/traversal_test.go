@@ -5,6 +5,9 @@ package main
 import (
 	"bytes"
 	"context"
+	"log/slog"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -130,9 +133,14 @@ func (d benchDevice) Underruns() (uint64, bool) { return d.count, d.measured }
 
 func TestTraversalAudio(t *testing.T) {
 	out := &audio.Output{Mixer: audio.New(a.Format{Rate: 48000, Channels: 2}, 1)}
+	report := func() string {
+		var log bytes.Buffer
+		logAudioStats(slog.New(slog.NewTextHandler(&log, nil)), "stereo", out)
+		return log.String()
+	}
 	for _, device := range []a.Device{nil, benchDevice{count: 4}} {
 		out.Device = device
-		if _, ok := traversalAudio(out)["underruns"]; ok {
+		if _, ok := traversalAudio(out)["underruns"]; ok || strings.Contains(report(), "audio_underruns") {
 			t.Fatal("counted a server without an observation")
 		}
 	}
@@ -140,6 +148,9 @@ func TestTraversalAudio(t *testing.T) {
 		out.Device = benchDevice{count: count, measured: true}
 		if n, ok := traversalAudio(out)["underruns"]; !ok || n != count {
 			t.Fatal("missing server observation", n, ok)
+		}
+		if stats := report(); !strings.Contains(stats, "msg=perf.stats audio_underruns="+strconv.FormatUint(count, 10)+"\n") {
+			t.Fatal("missing perf.stats server observation", stats)
 		}
 	}
 }

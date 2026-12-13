@@ -51,7 +51,12 @@ func measureEditorWindow(t *testing.T, drag bool) {
 	// presents and acquires time the same frames from window.Stats: when
 	// each present returned and when its image was acquired, free of the
 	// update loop's own scheduling (see window.Stats.LastPresent).
-	var presents, acquires []time.Duration
+	presents := make([]time.Duration, 0, cap(samples))
+	acquires := make([]time.Duration, 0, cap(samples))
+	// Reading memory stats stops the world. Keep the peak check separate
+	// from the timing run and include all Go allocations as an upper bound.
+	measurePeak := os.Getenv("GOD3_TEST_FRAME_ALLOC") == "1"
+	var lastAlloc, peakAlloc uint64
 	var shown window.Stats
 	var begin, end runtime.MemStats
 	var failure error
@@ -103,9 +108,15 @@ func measureEditorWindow(t *testing.T, drag bool) {
 		now := time.Now()
 		if frames == warmup {
 			runtime.ReadMemStats(&begin)
+			lastAlloc = begin.TotalAlloc
 		}
 		st := e.win.Stats()
 		if frames > warmup {
+			if measurePeak {
+				runtime.ReadMemStats(&end)
+				peakAlloc = max(peakAlloc, end.TotalAlloc-lastAlloc)
+				lastAlloc = end.TotalAlloc
+			}
 			samples = append(samples, now.Sub(last))
 			if st.Presents == shown.Presents+1 {
 				presents = append(presents, st.LastPresent.Sub(shown.LastPresent))
@@ -149,6 +160,9 @@ func measureEditorWindow(t *testing.T, drag bool) {
 	}
 	if failure != nil || e.err != nil || len(samples) != cap(samples) || !drag && e.drawnFirst != 900+3*frames {
 		t.Fatal(failure, e.err, len(samples), e.drawnFirst, frames)
+	}
+	if measurePeak {
+		t.Logf("instrumented run, peak whole-process allocation %d bytes over %d image intervals (timings diagnostic only)", peakAlloc, len(samples))
 	}
 	// Samples are taken when Update sees a new image, so they carry the
 	// update loop's jitter as well as the presents. The mean rate shows

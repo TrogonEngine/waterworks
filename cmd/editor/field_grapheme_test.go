@@ -88,3 +88,28 @@ func TestInspectorRTLField(t *testing.T) {
 		t.Fatal("LTR Left", v.caret)
 	}
 }
+
+// The final cluster combines two consonants, a virama and a vowel sign.
+// A selection or edit within it would leave a broken conjunct.
+func TestInspectorDevanagariField(t *testing.T) {
+	e, _ := newTestEditor(t)
+	startName(t, e)
+	clip := new(fieldClipTest)
+	e.fields.clip = clip
+	const name = "नमस्ते"
+	enterText(e, name)
+	e.shortcut(chord{key: platform.KeyLeft, shift: true})
+	e.shortcut(ctrl(platform.KeyC))
+	if clip.text != "स्ते" {
+		t.Fatalf("copied %q", clip.text)
+	}
+	e.shortcut(key(platform.KeyBackspace))
+	if v := fieldState(e); v.text != "नम" || v.caret != len("नम") {
+		t.Fatal(v)
+	}
+	e.shortcut(ctrl(platform.KeyZ))
+	e.shortcut(key(platform.KeyEnter))
+	if got := e.rows[e.selected].name; got != name {
+		t.Fatalf("saved name %q", got)
+	}
+}

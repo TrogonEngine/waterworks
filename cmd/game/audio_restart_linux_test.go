@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -23,6 +24,11 @@ func TestPulseServerRestart(t *testing.T) {
 	if os.Getenv("GOD3_TEST_PIPEWIRE") != "1" {
 		t.Skip("set GOD3_TEST_PIPEWIRE=1 to run a private PipeWire server")
 	}
+	runPrivatePlayback(t, false)
+}
+
+func runPrivatePlayback(t *testing.T, soak bool) {
+	t.Helper()
 	dir := t.TempDir()
 	music, err := os.ReadFile("testdata/music.ogg")
 	if err != nil {
@@ -35,7 +41,21 @@ func TestPulseServerRestart(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	timeout := 15 * time.Second
+	if soak {
+		timeout += audioSoakDuration + 30*time.Second
+		if end, ok := t.Deadline(); ok && time.Until(end) < timeout {
+			t.Fatal("use go test -timeout=12m for the audio soak")
+		}
+		route, err := os.ReadFile("../../testdata/scenarios/refgame/slice.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "slice.json"), route, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, exe, "-test.run=^TestPrivatePlayback$", "-test.v")
 	cmd.Dir = dir
@@ -44,6 +64,9 @@ func TestPulseServerRestart(t *testing.T) {
 		"PIPEWIRE_RUNTIME_DIR=" + dir, "PULSE_RUNTIME_PATH=" + dir + "/pulse",
 		"PULSE_SERVER=unix:" + dir + "/pulse/native", "PULSE_SINK=god3test",
 		"GOD3_AUDIO_TEST_ROOT=" + dir,
+	}
+	if soak {
+		cmd.Env = append(cmd.Env, "GOD3_PRIVATE_SOAK=1")
 	}
 	log, err := cmd.CombinedOutput()
 	t.Log(string(log))
@@ -62,7 +85,12 @@ func TestPrivatePlayback(t *testing.T) {
 		os.Getenv("PULSE_SINK") != "god3test" {
 		t.Fatal("expected an isolated audio server")
 	}
-	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	soak := os.Getenv("GOD3_PRIVATE_SOAK") == "1"
+	timeout := 10 * time.Second
+	if soak {
+		timeout += audioSoakDuration + 30*time.Second
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), timeout)
 	defer cancel()
 	start := func(name string, args ...string) func() {
 		t.Helper()
@@ -129,19 +157,20 @@ func TestPrivatePlayback(t *testing.T) {
 		t.Fatal("music did not prebuffer")
 	}
 	clip := &a.Clip{Stream: stream}
-	if !m.Submit(a.Command{Kind: a.Play, ID: 1, Sound: a.Sound{Clip: clip, Bus: a.Music, Gain: 1}}) {
+	if !m.Submit(a.Command{Kind: a.Play, ID: 9, Sound: a.Sound{Clip: clip, Bus: a.Music, Gain: 1, Priority: 1}}) {
 		t.Fatal("play")
 	}
-	o := &audio.Output{Mixer: m, Device: d}
+	o := &audio.Output{Mixer: m, Device: withMenuAudio(d)}
 	play, end := context.WithCancel(ctx)
 	done := make(chan error, 1)
 	go func() { done <- o.Run(play) }()
-	defer func() {
+	finishPlayback := sync.OnceFunc(func() {
 		end()
 		if err := <-done; err != nil {
 			t.Error(err)
 		}
-	}()
+	})
+	defer finishPlayback()
 	signal := func() {
 		t.Helper()
 		rec, finish := context.WithTimeout(ctx, 3*time.Second)
@@ -179,6 +208,13 @@ func TestPrivatePlayback(t *testing.T) {
 		}
 	}
 	signal()
+	if soak {
+		runAudioSoak(t, ctx, o, stream)
+		signal()
+		finishPlayback()
+		checkAudioSoak(t, o)
+		return
+	}
 	loss := time.Now()
 	stop()
 	wait(func() bool { return o.Stats().Losses == 1 && o.Stats().SilentFrames > 0 })

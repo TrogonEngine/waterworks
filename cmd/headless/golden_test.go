@@ -241,6 +241,7 @@ func testGolden(t *testing.T, backend gfx.Backend, c goldenCase) {
 // GOD3_GOLDEN_DEBUG=1, no pipeline compiled inside a frame. It returns nil
 // when the backend has no adapter and the test was skipped.
 func renderGolden(t *testing.T, backend gfx.Backend, c goldenCase) *headless.Result {
+	requirePixels(t)
 	t.Helper()
 	logs := &countingHandler{}
 	debug := os.Getenv("GOD3_GOLDEN_DEBUG") == "1"
@@ -520,7 +521,7 @@ func TestCompareImages(t *testing.T) {
 
 func TestRunWritesPNG(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "x.png")
-	if err := run([]string{"-backend", "software", "-width", "96", "-height", "54", "-out", out}); err != nil {
+	if err := run([]string{"-backend", pngBackend, "-width", "96", "-height", "54", "-out", out}); err != nil {
 		t.Fatal(err)
 	}
 	f, err := os.Open(out)
@@ -532,7 +533,12 @@ func TestRunWritesPNG(t *testing.T) {
 	if err != nil || cfg.Width != 96 || cfg.Height != 54 {
 		t.Fatalf("PNG %+v, %v", cfg, err)
 	}
-	if err := run([]string{"-backend", "nope"}); !errors.Is(err, gfx.ErrUnknownBackend) {
+	err = run([]string{"-backend", "nope"})
+	if pngBackend == "null" {
+		if err == nil || !strings.Contains(err.Error(), "only the null backend") {
+			t.Fatalf("expected null-only backend rejection, got %v", err)
+		}
+	} else if !errors.Is(err, gfx.ErrUnknownBackend) {
 		t.Fatalf("unknown backend: %v", err)
 	}
 }

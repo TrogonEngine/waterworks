@@ -163,6 +163,7 @@ type editor struct {
 	uploadDirty           bool
 	beforeBottle          float32
 	drawnFirst            int
+	drawnUI               ui.Editor
 	painter               widgets.EditorPainter
 	materials             map[uuid.UUID][4]float32
 	mat                   *materialEdit
@@ -488,8 +489,19 @@ func (e *editor) packet() ui.Editor {
 	if notice := e.journalStatus(); notice != "" {
 		p.Status = notice
 	}
-	for i := e.first(); i < min(e.rowCount(), e.first()+e.pageSize()); i++ {
-		file, j, r := e.rowAt(i)
+	first := e.first()
+	n := min(e.pageSize(), p.RowCount-first)
+	p.Rows = make([]string, n)
+	p.Icons = make([]ui.EntityIcon, n)
+	p.Hidden = make([]bool, n)
+	p.Marked = make([]bool, n)
+	e.fillRows(&p, first, 0, n)
+	return p
+}
+
+func (e *editor) fillRows(p *ui.Editor, first, start, end int) {
+	for i := start; i < end; i++ {
+		file, j, r := e.rowAt(first + i)
 		name := r.name
 		if len(e.hierarchy) > 0 {
 			name = strings.TrimSuffix(filepath.Base(file), ".scene") + " / " + name
@@ -497,12 +509,34 @@ func (e *editor) packet() ui.Editor {
 		if r.hidden {
 			name = "[H] " + name
 		}
-		p.Rows = append(p.Rows, name)
-		p.Icons = append(p.Icons, r.icon())
-		p.Hidden = append(p.Hidden, r.hidden)
-		p.Marked = append(p.Marked, file == e.file && e.marked(j))
+		p.Rows[i], p.Icons[i] = name, r.icon()
+		p.Hidden[i], p.Marked[i] = r.hidden, file == e.file && e.marked(j)
 	}
-	return p
+}
+
+// The painter shifts the retained pixels. Move the matching row data with
+// them and format only the exposed strip. The rest of the packet still
+// describes the retained layer, including panels that block scrolling.
+func (e *editor) scrollOverlay(first int) image.Rectangle {
+	p := &e.drawnUI
+	n, delta := len(p.Rows), first-e.drawnFirst
+	if delta <= -n || delta >= n || p.RowCount != e.rowCount() {
+		return image.Rectangle{}
+	}
+	from, to := max(0, delta), max(0, -delta)
+	copy(p.Rows[to:], p.Rows[from:])
+	copy(p.Icons[to:], p.Icons[from:])
+	copy(p.Hidden[to:], p.Hidden[from:])
+	copy(p.Marked[to:], p.Marked[from:])
+	if !p.Empty {
+		p.Selected = e.primaryRow() - first
+	}
+	if delta > 0 {
+		e.fillRows(p, first, n-delta, n)
+	} else {
+		e.fillRows(p, first, 0, -delta)
+	}
+	return e.painter.ScrollHierarchy(e.layer, *p, delta)
 }
 
 func (e *editor) handle(ev core.InputEvent, ctrl bool, x, y float32) {
@@ -781,19 +815,20 @@ func (e *editor) editorInput(input press) {
 
 func (e *editor) paintOverlay(w, h int) image.Rectangle {
 	if e.layer != nil && e.width == w && e.height == h && e.drawnRevision == e.doc.Revision() {
-		delta := e.first() - e.drawnFirst
-		if delta == 0 {
+		first := e.first()
+		if first == e.drawnFirst {
 			return image.Rectangle{}
 		}
-		if dirty := e.painter.ScrollHierarchy(e.layer, e.packet(), delta); !dirty.Empty() {
-			e.drawnFirst = e.first()
+		if dirty := e.scrollOverlay(first); !dirty.Empty() {
+			e.drawnFirst = first
 			return dirty
 		}
 	}
 	e.drawnRevision = e.doc.Revision()
 	e.width, e.height = w, h
 	e.drawnFirst = e.first()
-	e.layer = e.painter.Overlay(e.packet())
+	e.drawnUI = e.packet()
+	e.layer = e.painter.Overlay(e.drawnUI)
 	return image.Rectangle{}
 }
 

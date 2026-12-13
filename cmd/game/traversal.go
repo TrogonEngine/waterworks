@@ -285,10 +285,8 @@ func traversalAudio(out *audio.Output) map[string]uint64 {
 		"dropped_commands": out.Mixer.Dropped(), "voice_steals": out.Mixer.Steals(),
 		"stream_starvations": out.Mixer.Starvations(),
 	}
-	if c, ok := out.Device.(interface{ Underruns() (uint64, bool) }); ok {
-		if n, measured := c.Underruns(); measured {
-			r["underruns"] = n
-		}
+	if n, measured := audioUnderruns(out); measured {
+		r["underruns"] = n
 	}
 	return r
 }

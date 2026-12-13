@@ -20,10 +20,11 @@ import (
 func TestAssetInventory(t *testing.T) {
 	const prefix = "github.com/trogonengine/text/fonts/"
 	err := checkInventory(os.DirFS("assets"), map[string][]byte{
-		prefix + "Inter-Regular.ttf":  fonts.InterRegular,
-		prefix + "Inter-Bold.ttf":     fonts.InterBold,
-		prefix + "NotoSansArabic.ttf": fonts.NotoSansArabic,
-		prefix + "NotoSansHebrew.ttf": fonts.NotoSansHebrew,
+		prefix + "Inter-Regular.ttf":      fonts.InterRegular,
+		prefix + "Inter-Bold.ttf":         fonts.InterBold,
+		prefix + "NotoSansArabic.ttf":     fonts.NotoSansArabic,
+		prefix + "NotoSansHebrew.ttf":     fonts.NotoSansHebrew,
+		prefix + "NotoSansDevanagari.ttf": fonts.NotoSansDevanagari,
 	})
 	if err != nil {
 		t.Fatal(err)
