@@ -14,7 +14,7 @@ func TestFarmFlags(t *testing.T) {
 		t.Fatal(err)
 	}
 	var o headless.Options
-	if farm(&o) || o.RunFarm == nil {
+	if farm(&o) || o.RunFarm == nil || o.FarmTicks == nil {
 		t.Fatal("the agent host got no farm")
 	}
 	fs = flag.NewFlagSet("headless", flag.ContinueOnError)

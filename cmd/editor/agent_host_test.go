@@ -120,3 +120,19 @@ func TestEditorAgentHostEndToEnd(t *testing.T) {
 		t.Error("the audit log holds the token")
 	}
 }
+
+// TestEditorInputMatchesHeadless: a workspace run with injected input
+// gives the same state hashes in the live editor, whose clock runs free
+// and ticks between each injection and its step, as in cmd/headless,
+// whose clock moves only when stepped. Injected input lands on the
+// workspace's own step, never on a free tick of the editor.
+func TestEditorInputMatchesHeadless(t *testing.T) {
+	h := startEditorHost(t)
+	headless := agenthost.StartHeadless(t, filepath.Join("..", ".."))
+	edited := agenthost.InputRun(t, h.socket, 50*time.Millisecond)
+	stepped := agenthost.InputRun(t, headless.Socket, 0)
+	if !slices.Equal(edited, stepped) {
+		t.Fatalf("state hashes differ:\neditor   %v\nheadless %v", edited, stepped)
+	}
+	t.Logf("%d steps, last hash %s", len(edited), edited[len(edited)-1])
+}

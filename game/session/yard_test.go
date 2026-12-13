@@ -53,3 +53,21 @@ func TestYardGroundMesh(t *testing.T) {
 		t.Fatalf("feet strayed %.3f m from the ground", worst)
 	}
 }
+
+// The yard's visibility set: the yard, the entry hall and room 2, whose
+// landing and stairs look up through the hall's north door; not the hub.
+func TestYardVisibilitySet(t *testing.T) {
+	for _, c := range []struct {
+		feet [3]float32
+		want bool
+	}{
+		{[3]float32{0, 0, 42.4}, true}, {[3]float32{6.45, 0, 22}, true}, {[3]float32{-17, 0, 7}, true},
+		{[3]float32{0, 0, 3.2}, true}, {[3]float32{0, 0, -3.9}, true}, {[3]float32{0, 0, -5.6}, true},
+		{[3]float32{-1.2, -4.5, -20.5}, true}, {[3]float32{0, -4.5, -31.6}, false},
+		{[3]float32{28.2, -3.3, -32.7}, false}, {[3]float32{10, -4.5, -60}, false},
+	} {
+		if got := YardVisible(c.feet); got != c.want {
+			t.Errorf("YardVisible(%v) = %v", c.feet, got)
+		}
+	}
+}

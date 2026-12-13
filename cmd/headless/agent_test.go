@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -149,5 +150,18 @@ func TestAgentHostEndToEndSoftware(t *testing.T) {
 	// The camera looks at (0, 1, 0), inside the ball: the centre is red.
 	if p := after.NRGBAAt(80, 45); p.R < 40 || int(p.R)*10 < int(p.G)*13 || int(p.R)*10 < int(p.B)*13 {
 		t.Errorf("the centre pixel is %v, not the red ball", p)
+	}
+}
+
+// TestAgentHostInputDeterminism: the same workspace run with injected
+// input gives the same hashes twice, however long the agent waits
+// between an injection and its step.
+func TestAgentHostInputDeterminism(t *testing.T) {
+	checkHostAvailable(t)
+	h := agenthost.StartHeadless(t, filepath.Join("..", ".."))
+	first := agenthost.InputRun(t, h.Socket, 0)
+	second := agenthost.InputRun(t, h.Socket, 30*time.Millisecond)
+	if !slices.Equal(first, second) {
+		t.Fatalf("state hashes differ:\n%v\n%v", first, second)
 	}
 }

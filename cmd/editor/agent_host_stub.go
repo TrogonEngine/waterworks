@@ -13,4 +13,7 @@ import (
 // the agentapi tag (agent_host.go).
 func addAgentFlags(*flag.FlagSet) {}
 
+// agentPhysics is false: the editor registers the collider itself.
+const agentPhysics = false
+
 func (*editor) agentPlugins(*slog.Logger) ([]core.Plugin, error) { return nil, nil }

@@ -37,6 +37,8 @@ func TestRoomSeams(t *testing.T) {
 		{"store", -4.5, []point{{0, -27.05}}, point{15.45, -27.05}, point{16.95, -27.05}},
 		{"gallery", -4.5, []point{{0, -30}}, point{-11.25, -30}, point{-12.75, -30}},
 		{"depot", -4.5, nil, point{6, -43.65}, point{6, -45.15}},
+		// The entry hall's open south side onto the yard's ground mesh.
+		{"yard", 0, nil, point{0, 3.25}, point{0, 4.75}},
 	} {
 		t.Run("refgame.seams/"+tc.name, func(t *testing.T) {
 			s := start(t, settings.Defaults("en"))
@@ -64,7 +66,7 @@ func TestRoomSeams(t *testing.T) {
 				// Solve the valve sequence, stopping before the final walk through the gate.
 				route.Steps = route.Steps[:len(route.Steps)-2]
 			}
-			if tc.name == "entry" {
+			if tc.name == "entry" || tc.name == "yard" {
 				for i, step := range route.Steps {
 					if step.Assert == "open" {
 						route.Steps = route.Steps[:i+1]

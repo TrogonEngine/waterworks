@@ -4,8 +4,9 @@ package main
 
 // test.run and test.save through the shipped agent host (M5.4): the M3
 // corpus gives the same cases and faults through the API as the Go
-// runner, an inline scenario runs in one call, and test.save refuses a
-// scenario its mutation does not break.
+// runner, every mutation (input-only or simulation) is detected, an
+// inline scenario runs in one call, and test.save refuses a scenario its
+// mutation does not break.
 
 import (
 	"bytes"
@@ -111,6 +112,9 @@ func TestScenariosThroughAPI(t *testing.T) {
 		if r.Case != w.c || (r.Fault == nil) != (w.f == nil) || r.Fault != nil && *r.Fault != *w.f {
 			t.Errorf("%s: API %+v %+v, runner %+v %+v", names[i], r.Case, r.Fault, w.c, w.f)
 		}
+		if w.f == nil || w.f.Status != playtest.Detected {
+			t.Errorf("%s: mutation not detected: %+v", names[i], w.f)
+		}
 	}
 
 	// One call runs an inline scenario: the stairs scenario sent as JSON.
@@ -158,6 +162,38 @@ func TestScenariosThroughAPI(t *testing.T) {
 	wantFuse.Name, wantFuse.ScenarioHash = "fuse-copy", fmt.Sprintf("%x", sha256.Sum256(fuse))
 	if r := got.Results[0]; !r.Passed || r.Case != wantFuse || r.Fault == nil || *r.Fault != *want[fi].f {
 		t.Fatalf("saved scenario %+v %+v, want %+v %+v", r.Case, r.Fault, wantFuse, want[fi].f)
+	}
+
+	// test.save with a simulation fault, applied by the runner in a fresh
+	// session: a copy of stairs (risers-40 before its stairs-run) is saved
+	// and run by name.
+	c.OK(agent.MethodTestSave, map[string]any{"name": "stairs-copy", "scenario": json.RawMessage(stairs)}, nil)
+	saved, err = os.ReadFile(filepath.Join(corpus, "stairs-copy.json"))
+	if err != nil || !bytes.Equal(saved, stairs) {
+		t.Fatalf("saved %d bytes, %v", len(saved), err)
+	}
+	got.Results = nil
+	c.OK(agent.MethodTestRun, map[string]any{"names": []string{"stairs-copy"}, "check_fault": true}, &got)
+	wantStairs := wantInline
+	wantStairs.Name = "stairs-copy"
+	if r := got.Results[0]; !r.Passed || r.Case != wantStairs || r.Fault == nil || *r.Fault != *want[idx].f || r.Fault.Status != playtest.Detected {
+		t.Fatalf("saved stairs %+v %+v, want %+v %+v", r.Case, r.Fault, wantStairs, want[idx].f)
+	}
+	// Every valid stairs mutation precedes its stairs-run and breaks it, so
+	// the weakened route is the finale: its seized wheel moved after the
+	// hold has turned the wheel, where it cannot break "wheel". Refused.
+	finale := compactFile(t, filepath.Join(corpus, "finale.json"))
+	late := bytes.Replace(finale, []byte(`"step":2,`), []byte(`"step":3,`), 1)
+	if bytes.Equal(late, finale) {
+		t.Fatal("finale mutation changed")
+	}
+	resp = c.Call(agent.MethodTestSave, map[string]any{"name": "finale-late", "scenario": json.RawMessage(late)})
+	if agenthost.Code(resp) != "invalid" || !strings.Contains(resp.Error.Message, "must fail under its mutation") || !strings.Contains(resp.Error.Message, "route still passed under the fault") {
+		t.Fatalf("late fault: %+v", resp)
+	}
+	t.Logf("late fault refused: %s", resp.Error.Message)
+	if _, err := os.Stat(filepath.Join(corpus, "finale-late.json")); err == nil {
+		t.Fatal("a refused scenario was written")
 	}
 }
 

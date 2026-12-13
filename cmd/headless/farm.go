@@ -12,7 +12,9 @@ import (
 
 // addFarmFlags gives the agent host's sim.farm its workers (M5.5,
 // blueprint §4.7): this binary again, with -farm-worker, one process per
-// world. The returned func reports whether this process is a worker.
+// world, kept between calls. sim.farm charges each seed the ticks the
+// scenario runs in this process (playtest.TickEstimate). The returned
+// func reports whether this process is a worker.
 func addFarmFlags(fs *flag.FlagSet) func(*headless.Options) bool {
 	worker := fs.Bool("farm-worker", false, "internal: run as a sim.farm worker process, serving jobs on stdin and stdout")
 	workers := fs.Int("farm", 0, "most worker processes of the agent API's sim.farm (0: one per CPU)")
@@ -21,7 +23,11 @@ func addFarmFlags(fs *flag.FlagSet) func(*headless.Options) bool {
 			return true
 		}
 		if exe, err := os.Executable(); err == nil {
-			o.RunFarm = playtest.Farm{Command: []string{exe, "-farm-worker"}, Workers: *workers}.Run
+			// Workers stay between calls for playtest.DefaultIdle. The
+			// host keeps the pool until it exits; then the idle workers
+			// read the end of their stdin and exit too.
+			o.RunFarm = playtest.Farm{Command: []string{exe, "-farm-worker"}, Workers: *workers, Pool: &playtest.Pool{}}.Run
+			o.FarmTicks = (&playtest.TickEstimate{Host: playtest.NewHost("", rooms.Sources)}).Ticks
 		}
 		return false
 	}

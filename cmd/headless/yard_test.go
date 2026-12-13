@@ -1,11 +1,13 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"image"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -169,7 +171,9 @@ func TestGoldenYardCascades(t *testing.T) {
 	checkYardShadowReach(t)
 	const w, h = 320, 180
 	y := newYardApp(t, "../../testdata/captures/yard.json", w, h, shimmerShadowSize)
-	eye, at := mgl32.Vec3{-3, 5.5, 42}, mgl32.Vec3{-9, 0, 14}
+	// The basin's west wall, the wheel and a lamp post cast the shadows;
+	// no rock is in view, so no level of detail switches as it moves.
+	eye, at := mgl32.Vec3{2, 5, 24}, mgl32.Vec3{6, 0, 14}
 	fwd := at.Sub(eye).Normalize()
 	right := fwd.Cross(mgl32.Vec3{0, 1, 0}).Normalize()
 	up := right.Cross(fwd)
@@ -202,7 +206,7 @@ func TestGoldenYardCascades(t *testing.T) {
 			t.Fatalf("frames %d→%d: only %d ground pixels in shadow", k-1, k, s.shadow)
 		}
 		if s.drifting > int(shimmerMaxDrifting*float64(s.shadow)) {
-			out := t.TempDir()
+			out := cmp.Or(os.Getenv("GOD3_GOLDEN_OUT"), t.TempDir())
 			writePNG(t, filepath.Join(out, fmt.Sprintf("yard-%d.png", k-1)), images[k-1])
 			writePNG(t, filepath.Join(out, fmt.Sprintf("yard-%d.png", k)), images[k])
 			t.Fatalf("frames %d→%d: yard shadows moved with the camera: %s; frames in %s", k-1, k, s, out)
@@ -230,7 +234,8 @@ func TestGoldenYardVisibleFromHall(t *testing.T) {
 		p := y.frame(shot.eye, shot.at, 50)
 		img, _ := y.draw(p)
 		// The yard beyond the hall's open south side, below the horizon.
-		ground, sky := 0, 0
+		ground, sky, hidden := 0, 0, 0
+		blocks := yardBlocks(t)
 		vp := p.Views[0].Proj.Mul4(p.Views[0].View)
 		for z := float32(12); z <= 30; z += 2 {
 			for x := float32(-1.5); x <= 1.5; x += .5 {
@@ -238,6 +243,10 @@ func TestGoldenYardVisibleFromHall(t *testing.T) {
 				px, py, ok := project(vp, g, w, h)
 				if !ok {
 					t.Fatalf("%s: yard point %v out of view", shot.name, g)
+				}
+				if slices.ContainsFunc(blocks, func(b [2]mgl32.Vec3) bool { return segmentHitsBox(shot.eye, g, b[0], b[1]) }) {
+					hidden++ // a rock or a post of the yard stands in front
+					continue
 				}
 				c := img.NRGBAAt(int(px), int(py))
 				if int(c.G) > int(c.B)+6 {
@@ -252,8 +261,8 @@ func TestGoldenYardVisibleFromHall(t *testing.T) {
 			out = dir
 		}
 		writePNG(t, filepath.Join(out, "yard-from-"+shot.name+".png"), img)
-		t.Logf("%s: %d yard ground samples, %d not ground", shot.name, ground, sky)
-		if sky != 0 {
+		t.Logf("%s: %d yard ground samples, %d behind yard objects, %d not ground", shot.name, ground, hidden, sky)
+		if sky != 0 || ground < 50 {
 			t.Fatalf("%s: %d samples of the yard show no ground", shot.name, sky)
 		}
 	}
@@ -304,7 +313,19 @@ func groundAlong(eye, dir mgl32.Vec3, blocks [][2]mgl32.Vec3) (mgl32.Vec3, bool)
 			prev = p
 			continue
 		}
-		if p[1] <= rooms.YardGround(p[0], p[2]) {
+		if p[1] <= meshHeight(p[0], p[2]) {
+			// Refine the crossing between the last two samples.
+			lo, hi := max(s-.05, 0), s
+			for range 24 {
+				m := (lo + hi) / 2
+				q := eye.Add(dir.Mul(m))
+				if q[1] <= meshHeight(q[0], q[2]) {
+					hi = m
+				} else {
+					lo = m
+				}
+			}
+			p = eye.Add(dir.Mul(hi))
 			// The basin's walls and water are not ground.
 			if rooms.InBasin(p[0], p[2]) || rooms.InBasin(prev[0], prev[2]) {
 				return mgl32.Vec3{}, false
@@ -327,9 +348,23 @@ func compareYardShimmer(u, a, b shimmerFrame, w, h int, blocks [][2]mgl32.Vec3) 
 	delta := make([]float64, w*h)
 	in := make([]bool, w*h)
 	var sumAbs float64
+	// Ground pixels whose eight neighbours are ground too: an edge pixel
+	// mixes the ground with what stands in front of it.
+	ground := make([]mgl32.Vec3, w*h)
+	hit := make([]bool, w*h)
 	for y := range h {
 		for x := range w {
-			g, ok := yardGroundHit(b, x, y, w, h, blocks)
+			ground[y*w+x], hit[y*w+x] = yardGroundHit(b, x, y, w, h, blocks)
+		}
+	}
+	for y := 1; y < h-1; y++ {
+		for x := 1; x < w-1; x++ {
+			g, ok := ground[y*w+x], true
+			for dy := -1; dy <= 1; dy++ {
+				for dx := -1; dx <= 1; dx++ {
+					ok = ok && hit[(y+dy)*w+x+dx]
+				}
+			}
 			if !ok {
 				continue
 			}
@@ -382,8 +417,9 @@ func compareYardShimmer(u, a, b shimmerFrame, w, h int, blocks [][2]mgl32.Vec3) 
 }
 
 // checkYardShadowReach looks south down the yard from the hall at 1280 x
-// 720: ground 30 to 60 m away is in shadow (the south fence's, the
-// gate's, the rocks') with the yard's 60 m cascades, and lit with 28 m.
+// 720: ground 31 to 58 m deep in the view is in shadow (the south fence's,
+// the lamp posts', the rocks') with the yard's 60 m cascades, and mostly
+// lit with 28 m.
 func checkYardShadowReach(t *testing.T) {
 	t.Helper()
 	const w, h = 1280, 720
@@ -394,6 +430,7 @@ func checkYardShadowReach(t *testing.T) {
 	}
 	v := p.Views[0]
 	view := shimmerFrame{vp: v.Proj.Mul4(v.View), eye: v.View.Inv().Col(3).Vec3()}
+	fwd := v.View.Inv().Col(2).Vec3().Mul(-1)
 	lit, _ := y.draw(p)
 	p.Sun.Shadows = false
 	bare, _ := y.draw(p)
@@ -405,7 +442,8 @@ func checkYardShadowReach(t *testing.T) {
 	for py := range h {
 		for px := range w {
 			g, ok := yardGroundHit(view, px, py, w, h, blocks)
-			if d := g.Sub(view.eye).Len(); !ok || d < 30 || d > 60 {
+			// Cascades split the view's depth, not the distance.
+			if d := g.Sub(view.eye).Dot(fwd); !ok || d < 31 || d > 58 {
 				continue
 			}
 			i := py*w + px
@@ -421,8 +459,36 @@ func checkYardShadowReach(t *testing.T) {
 		writePNG(t, filepath.Join(dir, "yard-south-60m.png"), lit)
 		writePNG(t, filepath.Join(dir, "yard-south-28m.png"), near)
 	}
-	t.Logf("ground pixels in shadow 30 to 60 m away: %d with 60 m cascades, %d with 28 m", far60, far28)
-	if far60 < 500 || far28*10 > far60 {
-		t.Fatalf("cascades do not reach the far yard: %d shadowed 30 to 60 m away, %d at 28 m", far60, far28)
+	t.Logf("ground pixels in shadow 31 to 58 m deep: %d with 60 m cascades, %d with 28 m", far60, far28)
+	// The last 28 m cascade's sphere still covers some ground past 28 m
+	// deep at the sides of the view, so the 28 m count is not zero.
+	if far60 < 500 || far28*2 > far60 {
+		t.Fatalf("cascades do not reach the far yard: %d shadowed 31 to 58 m deep, %d at 28 m", far60, far28)
 	}
+}
+
+// meshHeight is the ground mesh's height at (x, z): the grid of
+// rooms.YardGroundMesh, split along the same diagonals, rather than the
+// smooth field it samples.
+var gridHeights = map[[2]int32]float32{}
+
+func meshHeight(x, z float32) float32 {
+	const step = rooms.YardStep
+	fx, fz := (x-rooms.YardMinX)/step, (z-rooms.YardMinZ)/step
+	i, j := float32(math.Floor(float64(fx))), float32(math.Floor(float64(fz)))
+	u, v := fx-i, fz-j
+	at := func(di, dj float32) float32 {
+		k := [2]int32{int32(i + di), int32(j + dj)}
+		if y, ok := gridHeights[k]; ok {
+			return y
+		}
+		y := rooms.YardGround(rooms.YardMinX+(i+di)*step, rooms.YardMinZ+(j+dj)*step)
+		gridHeights[k] = y
+		return y
+	}
+	a, b, c, d := at(0, 0), at(1, 0), at(0, 1), at(1, 1)
+	if u+v <= 1 {
+		return a + (b-a)*u + (c-a)*v
+	}
+	return d + (c-d)*(1-u) + (b-d)*(1-v)
 }

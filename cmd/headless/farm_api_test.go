@@ -70,12 +70,13 @@ func TestFarmThroughAPI(t *testing.T) {
 		} `json:"results"`
 		ElapsedMS int64 `json:"elapsed_ms"`
 		Workers   int   `json:"workers"`
+		Started   int   `json:"started"`
 		Truncated bool  `json:"truncated"`
 	}
 	seeds := []uint64{1, 2, 3, 42, 5, 6, 7, 8, 1 << 33, 10}
 	var got result
 	c.OK(agent.MethodSimFarm, map[string]any{"name": "slice", "seeds": seeds}, &got)
-	if got.Workers != 4 || got.Truncated || len(got.Results) != len(seeds) {
+	if got.Workers != 4 || got.Started != 4 || got.Truncated || len(got.Results) != len(seeds) {
 		t.Fatalf("farm %d workers, truncated %v, %d results", got.Workers, got.Truncated, len(got.Results))
 	}
 	data, err := os.ReadFile(filepath.Join(root, "testdata", "scenarios", "refgame", "slice.json"))
@@ -94,15 +95,24 @@ func TestFarmThroughAPI(t *testing.T) {
 	}
 	t.Logf("%d seeds on %d workers in %d ms", len(seeds), got.Workers, got.ElapsedMS)
 
-	// Inline, on fewer workers.
+	// Inline, on fewer workers: one kept from the first call.
 	var compact bytes.Buffer
 	if err := json.Compact(&compact, data); err != nil {
 		t.Fatal(err)
 	}
 	got = result{}
 	c.OK(agent.MethodSimFarm, map[string]any{"name": "slice", "scenario": json.RawMessage(compact.Bytes()), "seeds": seeds[:2], "workers": 1}, &got)
-	if got.Workers != 1 || len(got.Results) != 2 || !got.Results[1].Passed {
+	if got.Workers != 1 || got.Started != 0 || len(got.Results) != 2 || !got.Results[1].Passed {
 		t.Fatalf("inline farm %+v", got)
+	}
+	t.Logf("second call: %d seeds on a kept worker in %d ms", len(got.Results), got.ElapsedMS)
+	// Each seed is charged the scenario's ticks (729 for the slice): 600
+	// seeds are past the session's burst of simulation ticks, refused
+	// before any worker starts.
+	if resp := c.Call(agent.MethodSimFarm, map[string]any{"name": "slice", "seeds": make([]uint64, 600)}); agenthost.Code(resp) != "quota" {
+		t.Fatalf("600 seeds: %+v", resp)
+	} else {
+		t.Logf("600 seeds: %s", resp.Error.Message)
 	}
 	// Past the advertised cap.
 	if resp := c.Call(agent.MethodSimFarm, map[string]any{"name": "slice", "seeds": make([]uint64, 1025)}); agenthost.Code(resp) != "quota" {

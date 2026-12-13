@@ -75,3 +75,32 @@ with `fault.predicate` and inspect the actual `fault.tick` and `fault.hash`.
 
 For example, Maps normally reaches the depot. Omitting the interaction at
 step 83 breaks the valve check before the walk to the depot begins.
+
+## Run one scenario over many seeds
+
+```sh
+CGO_ENABLED=0 go run ./cmd/playtest -scenario slice -seeds 1-64
+CGO_ENABLED=0 go run ./cmd/playtest -scenario slice -seeds 1-8,42 -farm 4
+```
+
+`-seeds` replays one `-scenario` once per seed, with the scenario's own
+`seed` replaced. It takes seeds and inclusive ranges separated by commas,
+at most 1024 in all. The runs are spread over worker processes, one world
+each: `-farm N` caps them at N, and the default is one per CPU. Each
+worker is this command started again with `-farm-worker`. That flag is
+internal: the worker loads the level once, then reads jobs from stdin and
+writes one result line per job to stdout.
+
+Standard output has one record per seed, in the order given, with the
+fields described above. A worker that dies fails only the seed it was
+running: that record has `"crashed": true` and a `failure` with the exit
+status. A new worker takes the remaining seeds. `-seeds` cannot be
+combined with `-check-faults`, and the command exits unsuccessfully if
+any seed failed.
+
+The agent host serves the same farm as `sim.farm`. Run
+`go run -tags agentapi ./cmd/headless -backend null -agent-socket … -token-file … -farm N`
+to cap its worker processes at N; the default is one per CPU. The host
+keeps its workers between calls and ends an idle one after 30 seconds.
+Each seed is charged the scenario's ticks against the session's tick
+quota, measured once by running the scenario in the host.

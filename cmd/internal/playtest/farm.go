@@ -43,7 +43,7 @@ type Farm struct {
 	// Command is the argv of one worker process.
 	Command []string
 	// Env is added to the workers' environment. Unless GOMAXPROCS is
-	// set, each of n workers gets GOMAXPROCS = CPUs / n.
+	// set, each worker gets GOMAXPROCS = CPUs / Workers.
 	Env []string
 	// Workers is the most worker processes at once; 0 means the CPU count.
 	Workers int
@@ -53,6 +53,10 @@ type Farm struct {
 	// context's deadline. Past either, Run stops the workers and reports
 	// the seeds that finished, Truncated.
 	Timeout time.Duration
+	// Pool, if set, keeps the workers between runs: a later run takes
+	// idle workers of the same Command and environment instead of
+	// starting processes. Nil starts and ends them with each run.
+	Pool *Pool
 }
 
 // farmJob is one line to a worker: a seed, and the scenario with the
@@ -111,35 +115,64 @@ func (f Farm) Run(ctx context.Context, name string, data []byte, seeds []uint64,
 	env := f.Env
 	if os.Getenv("GOMAXPROCS") == "" {
 		// Each worker runs one simulation at a time: its own share of the
-		// CPUs keeps n Go runtimes, and their collectors, off each other.
-		env = append([]string{fmt.Sprintf("GOMAXPROCS=%d", max(1, runtime.NumCPU()/n))}, env...)
+		// CPUs keeps the Go runtimes, and their collectors, off each
+		// other. The share is of the farm's most workers, not this run's,
+		// so pooled workers suit every run.
+		env = append([]string{fmt.Sprintf("GOMAXPROCS=%d", max(1, runtime.NumCPU()/cmp.Or(f.Workers, runtime.NumCPU())))}, env...)
 	}
 
 	results := make([]SeedResult, len(seeds))
 	done := make([]bool, len(seeds))
-	var next, restarts atomic.Int64
+	var next, restarts, started atomic.Int64
 	var wg sync.WaitGroup
+	key := strings.Join(f.Command, "\x00") + "\x01" + strings.Join(env, "\x00")
+	base := run
+	if f.Pool != nil {
+		if f.Pool.isClosed() {
+			return rep, errPoolClosed
+		}
+		base = f.Pool.base()
+	}
 	for range n {
 		wg.Go(func() {
 			var w *worker
-			defer func() { w.close() }()
+			var stop func() bool
+			// release returns a healthy worker to the pool, or ends it.
+			release := func() {
+				if w != nil && f.Pool != nil && !w.waited && (stop == nil || stop()) {
+					f.Pool.put(key, w)
+				} else if w != nil {
+					w.close()
+				}
+				w, stop = nil, nil
+			}
+			defer release()
 			crashed := false
 			for {
 				i := int(next.Add(1) - 1)
 				if i >= len(seeds) || run.Err() != nil {
 					return
 				}
+				if w == nil && f.Pool != nil {
+					w = f.Pool.get(key)
+				}
 				if w == nil {
 					var err error
-					if w, err = f.start(run, env); err != nil {
+					if w, err = f.start(base, env); err != nil {
 						if run.Err() == nil {
 							fail(err)
 						}
 						return
 					}
+					started.Add(1)
 					if crashed {
 						restarts.Add(1)
 					}
+				}
+				if f.Pool != nil && stop == nil {
+					// A pooled process outlives the run: end it with the
+					// run only if the run is cut short.
+					w.sent, stop = false, context.AfterFunc(run, w.kill)
 				}
 				c, err := w.run(name, data, seeds[i])
 				var refused refusedError
@@ -149,10 +182,13 @@ func (f Farm) Run(ctx context.Context, name string, data []byte, seeds []uint64,
 				case errors.As(err, &refused):
 					fail(err)
 					return
+				case err != nil && f.Pool != nil && f.Pool.isClosed():
+					fail(errPoolClosed)
+					return
 				case err != nil:
 					c = Case{Name: name, Seed: seeds[i], Failure: err.Error()}
-					w.close()
-					w, crashed = nil, true
+					release()
+					crashed = true
 				}
 				results[i], done[i] = SeedResult{Seed: seeds[i], Case: c, Crashed: err != nil}, true
 			}
@@ -165,7 +201,7 @@ func (f Farm) Run(ctx context.Context, name string, data []byte, seeds []uint64,
 	if err := ctx.Err(); err != nil && !errors.Is(err, context.DeadlineExceeded) {
 		return FarmReport{}, err
 	}
-	rep = FarmReport{Workers: n, Restarts: int(restarts.Load()), Results: make([]SeedResult, 0, len(seeds))}
+	rep = FarmReport{Workers: n, Started: int(started.Load()), Restarts: int(restarts.Load()), Results: make([]SeedResult, 0, len(seeds))}
 	for i, ok := range done {
 		if ok {
 			rep.Results = append(rep.Results, results[i])
@@ -244,6 +280,9 @@ func (w *worker) run(name string, data []byte, seed uint64) (Case, error) {
 	}
 	return *r.Case, nil
 }
+
+// kill ends the process at once; a reader of its output then fails.
+func (w *worker) kill() { _ = w.cmd.Process.Kill() }
 
 func (w *worker) crash() error {
 	return errors.New("the farm worker running this seed died: " + w.exit())

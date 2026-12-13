@@ -229,9 +229,15 @@ func (*editor) Requires() []core.Capability {
 	return []core.Capability{platform.CapWindow, gfx.CapRenderer, world.Capability}
 }
 
+// OptionalAfter builds the editor after physics, when an agent build
+// composes it (agent_host.go): physics then registers the collider.
+func (*editor) OptionalAfter() []core.Capability { return []core.Capability{physics.Capability} }
+
 func (e *editor) Build(a *core.App) error {
-	if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
-		return err
+	if !agentPhysics {
+		if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
+			return err
+		}
 	}
 	if err := gamecomponents.Register(a); err != nil {
 		return err

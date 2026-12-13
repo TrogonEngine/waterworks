@@ -11,10 +11,12 @@ package main
 // without the tag links none of it (agent_host_stub.go).
 //
 // Unlike headless, the editor's clock keeps running: editor input runs in
-// FixedUpdate, so the clock cannot be step-only. sim.step still runs exact
-// ticks, but a workspace also advances with the editor's frames between
-// calls. The editor composes no physics, so a workspace's state hash only
-// changes through batches and inputs.
+// FixedUpdate. Workspaces are step-only worlds (core.WorldConfig.StepOnly):
+// they tick only when sim.step asks, with an input of their own, so a
+// workspace run gives the same state hashes here as in headless. For that
+// the editor composes the same simulation as the headless host: physics
+// steps the API's play worlds. The human's Play runs in a session App of
+// its own and is not touched.
 
 import (
 	"errors"
@@ -23,11 +25,17 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"uuid"
 
 	"github.com/trogonengine/agents/agentapi"
 	"github.com/trogonengine/core"
+	collision "github.com/trogonengine/physics"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
+
+// agentPhysics: an agent build composes the physics plugin, which
+// registers the collider component the editor registers otherwise.
+const agentPhysics = true
 
 // agentHostFlags are the editor's agent API flags.
 type agentHostFlags struct {
@@ -55,6 +63,7 @@ type agentHostConfig struct {
 	ReadOnly          bool
 	Root              string
 	Logger            *slog.Logger
+	PrefabRoot        func(*core.World, uuid.UUID) (uuid.UUID, bool) // agent_prefab.go
 }
 
 // newAgentAPI returns the editor's agent API plugin.
@@ -66,14 +75,14 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 	return agentapi.NewPlugin(agentapi.Config{
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
-		LocalBounds: local,
+		LocalBounds: local, PrefabRoot: cfg.PrefabRoot,
 	}), nil
 }
 
 // agentPlugins returns the agent API plugin when -agent-socket asks for it.
 func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 	if agentFlags == nil || *agentFlags.socket == "" {
-		return nil, nil
+		return []core.Plugin{collision.New()}, nil
 	}
 	if *agentFlags.tokens == "" {
 		return nil, errors.New("-agent-socket needs -token-file")
@@ -95,9 +104,9 @@ func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 		audit = l // closed when the process exits
 	}
 	api, err := newAgentAPI(agentHostConfig{Socket: *agentFlags.socket, TokenFile: *agentFlags.tokens,
-		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log})
+		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot})
 	if err != nil {
 		return nil, err
 	}
-	return []core.Plugin{api}, nil
+	return []core.Plugin{collision.New(), api}, nil
 }

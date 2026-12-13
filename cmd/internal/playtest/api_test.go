@@ -52,6 +52,10 @@ func TestHostMatchesRunSuite(t *testing.T) {
 			t.Errorf("%s without fault check: %+v %+v %v", name, c, f, err)
 		}
 	}
+	// Every route's mutation is detected, the simulation faults included.
+	if detected != len(names) {
+		t.Errorf("%d of %d mutations detected", detected, len(names))
+	}
 	t.Logf("%d scenarios, %d mutations detected", len(names), detected)
 }
 
