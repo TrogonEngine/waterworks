@@ -28,6 +28,10 @@ For scripts, run [the playtest CLI](cmd/playtest) or [the traversal check](cmd/t
 
 Run `CGO_ENABLED=0 go run ./cmd/playtest --check-faults` to replay the eleven routes and check whether skipping a required interaction breaks each applicable route. Seven routes support this fault. For the other four, the report explains the skip. Run `CGO_ENABLED=0 go test -count=1 ./game/session -run TestEveryScenarioMutationFails -v` to exercise the full set of scenario mutations.
 
+## Identify a playtest build
+
+Use the short commit on the main menu when reporting a problem. Run `./waterworks -version` for the full game revision and linked modules. See [Linux playtest builds](deploy/README.md) to stage, verify or roll back a build.
+
 ## Play and edit
 
 Run from this directory with Go 1.27.1 and a compatible desktop graphics driver.

@@ -48,6 +48,7 @@ type client struct {
 	exit      hudExit
 	view      *core.World
 	core.BasePlugin
+	buildLabel   string
 	sound        *sound.Scene
 	output       *audio.Output
 	click        int
@@ -355,6 +356,9 @@ func (c *client) prepareUI() {
 		return
 	}
 	p := c.menu.Panel(c.locale, c.prefs)
+	if c.menu.Screen() == menu.Main {
+		p.Subtitle = c.buildLabel
+	}
 	if p.Count > 0 && c.window.Focused() {
 		x, y := c.app.Input().Snapshot().Pointer()
 		row := c.hitPanel(c.window, x, y)

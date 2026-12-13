@@ -55,10 +55,14 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	budget := fs.Uint("vram-mib", 0, "VRAM budget in MiB (zero uses the device limit)")
 	scale := fs.Float64("resolution-scale", 1, "3D resolution scale (0.5, 0.75 or 1)")
 	pathsOnly := fs.Bool("print-paths", false, "show resolved user directories and exit")
+	version := fs.Bool("version", false, "print build and linked module revisions as JSON and exit")
 	var dev development
 	dev.flags(fs)
 	if err := fs.Parse(args); err != nil {
 		return err
+	}
+	if *version {
+		return json.NewEncoder(os.Stdout).Encode(currentBuild())
 	}
 	if _, err := audio.SpatialChannels(*soundMode); err != nil {
 		return err
@@ -140,7 +144,8 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		return err
 	}
 	client := &client{
-		audioMode: *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
+		buildLabel: currentBuild().label(),
+		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
 		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
