@@ -108,6 +108,7 @@ type Session struct {
 	boards         [4]Block
 	contentHash    [32]byte
 	frame          Frame
+	dropTrace      *DropTrace // only set for the duration of StepDrop
 	yaw, pitch     float32
 	paused         bool
 	audio          [5]float32

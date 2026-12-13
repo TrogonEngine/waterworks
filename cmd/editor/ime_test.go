@@ -246,3 +246,57 @@ func TestRuneBounds(t *testing.T) {
 		}
 	}
 }
+
+type resizableTextInput struct {
+	fakeTextInput
+	scale int
+}
+
+func (ti *resizableTextInput) FramebufferSize() (int, int) { return ti.scale * 1440, ti.scale * 900 }
+
+func TestCompositionShortcutIsolation(t *testing.T) {
+	e, _ := newTestEditor(t)
+	ti := &resizableTextInput{scale: 1}
+	e.textInput = ti
+	startName(t, e)
+	typeText(e, "Bomb")
+	before, rev := fieldState(e), e.doc.Revision()
+	compose(e, "ã", 3, 3)
+	for _, k := range []chord{key(platform.KeyLeft), key(platform.KeyBackspace), ctrl(platform.KeyZ), key(platform.KeyEnter)} {
+		pressKey(e, k.key, k.ctrl)
+		if !e.ime.comp.Active || e.fields == nil || e.fields.history == nil || fieldState(e) != before || e.doc.Revision() != rev {
+			t.Fatalf("candidate key %v escaped composition", k)
+		}
+	}
+	ti.take()
+	ti.scale = 2
+	e.syncTextInput()
+	r := e.ime.area
+	want := fmt.Sprintf("area %d %d %d %d", 2*r.Min.X, 2*r.Min.Y, 2*r.Dx(), 2*r.Dy())
+	if !reflect.DeepEqual(ti.take(), []string{want}) {
+		t.Fatal("scale change did not re-anchor the candidate window", want)
+	}
+	e.syncTextInput()
+	if len(ti.take()) != 0 {
+		t.Fatal("unchanged area was resent")
+	}
+	commit(e, "ão")
+	if fieldState(e).text != "Bombão" {
+		t.Fatal(fieldState(e))
+	}
+	pressKey(e, platform.KeyZ, true)
+	if fieldState(e) != before || e.doc.Revision() != rev {
+		t.Fatal("undo left the focused field")
+	}
+	pressKey(e, platform.KeyEscape, false)
+	pressKey(e, platform.KeyEscape, false)
+	pos := e.position()
+	pressKey(e, platform.KeyRight, false)
+	if e.position() == pos || e.doc.Revision() != rev+1 {
+		t.Fatal("viewport did not regain shortcuts", e.status)
+	}
+	pressKey(e, platform.KeyZ, true)
+	if e.position() != pos || e.doc.Dirty() {
+		t.Fatal("scene undo did not return to the original position")
+	}
+}

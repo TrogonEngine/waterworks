@@ -12,6 +12,41 @@ import (
 
 // The sphere encloses the fuse's 9.5 × 16 × 9.5 cm half extents.
 const fuseRadius float32 = .21
+const dropMask = 1 | 16 | 32
+
+// DropTrace reports the first placement attempt. FailureTick is zero when
+// the requested spot succeeds. Fallback means the lattice found another spot.
+// A zero trace means the frame never attempted placement (e.g. paused).
+type DropTrace struct {
+	Aim          mgl32.Vec3
+	ContactStage string // "sweep", "support", or empty if no contact was observed
+	FirstContact physics.Hit
+	FailureTick  uint64
+	Fallback     bool
+}
+
+// StepDrop submits a normal Drop frame with diagnostics enabled for that tick.
+// The observer is neither checkpointed nor part of the simulation hash.
+func (s *Session) StepDrop() (DropTrace, error) {
+	var trace DropTrace
+	s.dropTrace = &trace
+	defer func() { s.dropTrace = nil }()
+	err := s.Step(Frame{Tick: s.Tick() + 1, Command: Drop})
+	return trace, err
+}
+
+// PlaceSphere discards rejected hits. Probe the same two segments before
+// the lattice search changes the candidate. Only the original PlaceSphere
+// result decides placement.
+func (t *DropTrace) probe(sp physics.Space, hand mgl32.Vec3) {
+	above := mgl32.Vec3{t.Aim[0], hand[1], t.Aim[2]}
+	dir := above.Sub(hand)
+	if h, ok := sp.SphereCast(hand, fuseRadius, dir, dir.Len(), dropMask); ok {
+		t.ContactStage, t.FirstContact = "sweep", h
+	} else if h, ok := sp.SphereCast(above, fuseRadius, mgl32.Vec3{0, -1, 0}, above[1]-t.Aim[1]+.5, dropMask); ok {
+		t.ContactStage, t.FirstContact = "support", h
+	}
+}
 
 func (s *Session) placeFuse(feet mgl32.Vec3) (mgl32.Vec3, uuid.UUID, bool) {
 	sp, _ := physics.SpaceOf(s.w)
@@ -19,12 +54,20 @@ func (s *Session) placeFuse(feet mgl32.Vec3) (mgl32.Vec3, uuid.UUID, bool) {
 	sin, cos := math.Sincos(float64(s.yaw))
 	aim := feet.Add(mgl32.Vec3{.8 * float32(sin), 0, -.8 * float32(cos)})
 	var room uuid.UUID
-	try := func(at mgl32.Vec3) (mgl32.Vec3, bool) {
+	try := func(at mgl32.Vec3, trace *DropTrace) (mgl32.Vec3, bool) {
 		delta := at.Sub(feet)
 		if delta.LenSqr() < .52*.52 || delta.LenSqr() > 1 {
 			return mgl32.Vec3{}, false
 		}
-		hit, ok := sp.PlaceSphere(hand, at, fuseRadius, 1|16|32)
+		hit, ok := sp.PlaceSphere(hand, at, fuseRadius, dropMask)
+		if trace != nil {
+			trace.Aim = at
+			if ok {
+				trace.ContactStage, trace.FirstContact = "support", hit
+			} else {
+				trace.probe(sp, hand)
+			}
+		}
 		if !ok {
 			return mgl32.Vec3{}, false
 		}
@@ -41,8 +84,11 @@ func (s *Session) placeFuse(feet mgl32.Vec3) (mgl32.Vec3, uuid.UUID, bool) {
 		}
 		return mgl32.Vec3{}, false
 	}
-	if p, ok := try(aim); ok {
+	if p, ok := try(aim, s.dropTrace); ok {
 		return p, room, true
+	}
+	if s.dropTrace != nil {
+		s.dropTrace.FailureTick = s.frame.Tick
 	}
 	// Search the local half-metre lattice. Minimize distance to the
 	// requested spot, breaking ties by row then column.
@@ -60,12 +106,16 @@ func (s *Session) placeFuse(feet mgl32.Vec3) (mgl32.Vec3, uuid.UUID, bool) {
 			if d >= dist {
 				continue
 			}
-			if pos, ok := try(at); ok {
+			if pos, ok := try(at, nil); ok {
 				best, dist = pos, d
 			}
 		}
 	}
-	return best, room, dist < math.MaxFloat32
+	ok := dist < math.MaxFloat32
+	if s.dropTrace != nil {
+		s.dropTrace.Fallback = ok
+	}
+	return best, room, ok
 }
 
 func (s *Session) inDoorSweep(pos mgl32.Vec3) bool {

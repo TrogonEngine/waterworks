@@ -13,6 +13,7 @@ import (
 
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/game/rooms"
+	"github.com/trogonengine/waterworks/game/session"
 )
 
 func main() {
@@ -30,8 +31,22 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	flags.SetOutput(diagnostics)
 	name := flags.String("scenario", "", "one scenario stem, or the entire corpus when omitted")
 	check := flags.Bool("check-faults", false, "verify authored skip-interaction faults after successful replays")
+	door := flags.Bool("patrol-door", false, "trace a closing gallery gate and replay from the open approach")
 	farm := addFarmFlags(flags)
 	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	if *door {
+		if flags.NFlag() != 1 || flags.NArg() != 0 {
+			return errors.New("-patrol-door must be used on its own")
+		}
+		trace, err := session.ReplayPatrolDoor(ctx)
+		if err != nil {
+			trace.Failure = err.Error()
+		}
+		if writeErr := json.NewEncoder(out).Encode(trace); writeErr != nil {
+			return writeErr
+		}
 		return err
 	}
 	if handled, err := farm(ctx, root, *name, *check, out); handled {

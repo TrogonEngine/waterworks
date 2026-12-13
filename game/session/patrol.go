@@ -6,6 +6,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"slices"
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
@@ -29,7 +30,31 @@ type Patrol struct {
 	waypoint, next                  int
 	last                            mgl32.Vec3
 	path                            nav.Path
+	// Diagnostic only. Like path, the joined cells stay immutable across checkpoints.
+	change PatrolChange
 }
+
+// PatrolChange explains the most recent gallery door edge in shared grid
+// coordinates. A zero invalidation tick means no crossing was discarded.
+// A zero ready tick means no replacement for that edge has joined yet.
+type PatrolChange struct {
+	Cell        nav.Cell   `json:"cell"`
+	Open        bool       `json:"open"`
+	Changed     uint64     `json:"changed_tick"`
+	Invalidated uint64     `json:"invalidated_tick"`
+	Ready       uint64     `json:"ready_tick"`
+	Partial     bool       `json:"partial"`
+	Replacement []nav.Cell `json:"replacement"`
+}
+
+// PatrolRouteChange returns a detached snapshot for playtests and inspectors.
+func (s *Session) PatrolRouteChange() PatrolChange {
+	c := s.patrol.change
+	c.Replacement = slices.Clone(c.Replacement)
+	return c
+}
+
+const galleryDoorX = 8
 
 func (s *Session) Init(a *core.App) error {
 	group, err := a.NewTaskGroup("waterworks.paths", nil)
@@ -80,7 +105,7 @@ func (s *Session) initPatrol(blocks []Block) error {
 		if err != nil {
 			return err
 		}
-		lane, err = lane.WithDoor(0, []nav.Cell{{X: 8}}, false)
+		lane, err = lane.WithDoor(0, []nav.Cell{{X: galleryDoorX}}, false)
 		if err != nil {
 			return err
 		}
@@ -186,11 +211,15 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 	id := uuid.MustParse(tenderID)
 	tick := ctx.Time().Tick
 	if open := s.hall.Gallery.Gate == 60; s.gate.IsGalleryGate() && open != p.gateOpen {
-		lane, err := p.west.Grid.WithDoor(tick, []nav.Cell{{X: 8}}, open)
+		lane, err := p.west.Grid.WithDoor(tick, []nav.Cell{{X: galleryDoorX}}, open)
 		if err != nil {
 			panic(err)
 		}
 		p.west.Grid, p.gateOpen = lane, open
+		p.change = PatrolChange{
+			Cell: nav.Cell{X: p.west.Origin.X + galleryDoorX, Z: p.west.Origin.Z},
+			Open: open, Changed: tick,
+		}
 	}
 	if err := s.jobs.Join(tick, func(_ uuid.UUID, path nav.Path, err error) {
 		if err != nil {
@@ -198,6 +227,9 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 		}
 		p.join = 0
 		p.path, p.next = path, 1
+		if c := &p.change; c.Invalidated != 0 && c.Ready == 0 {
+			c.Ready, c.Partial, c.Replacement = tick, path.Partial, path.Cells
+		}
 	}); err != nil {
 		panic(err)
 	}
@@ -218,6 +250,7 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 	}
 	// Check after joining as the leaf may have moved during the job.
 	if p.crossing && p.plannedOpen != p.gateOpen {
+		p.change.Invalidated = tick
 		p.path = nav.Path{}
 		p.next = 0
 		p.Replans++

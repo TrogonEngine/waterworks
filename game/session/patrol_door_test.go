@@ -132,6 +132,15 @@ func TestPatrolDoorDuringJob(t *testing.T) {
 			t.Fatal("stale open path accepted")
 		}
 	}
+	c := s.PatrolRouteChange()
+	if c.Open || c.Changed != 2 || c.Invalidated != 4 || c.Ready != 7 || !c.Partial || len(c.Replacement) == 0 {
+		t.Fatalf("incorrect in-flight route change: %+v", c)
+	}
+	last := len(c.Replacement) - 1
+	c.Replacement[last].X = -99
+	if s.PatrolRouteChange().Replacement[last].X != 0 {
+		t.Fatal("diagnostic aliases patrol state")
+	}
 	if !s.patrol.path.Partial || s.patrol.path.Cells[len(s.patrol.path.Cells)-1].X != 0 {
 		t.Fatal(s.patrol.path)
 	}

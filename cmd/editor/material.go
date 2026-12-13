@@ -13,12 +13,14 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/browser"
 	"github.com/trogonengine/editor/document"
 	"github.com/trogonengine/editor/material"
 )
 
 type materialEdit struct {
 	sphere   *sphereRequest
+	reload   *sphereRequest
 	pending  bool
 	doc      *material.Document
 	id       assets.GUID
@@ -123,7 +125,7 @@ func (m *materialEdit) packet() *ui.MaterialPanel {
 	p := &ui.MaterialPanel{Name: filepath.Base(m.doc.Path()), Emission: values.Emissive, Dirty: m.doc.Dirty(), Typing: m.typing}
 	if m.sphere != nil {
 		p.Preview = m.sphere.image
-		p.PreviewFailed = m.sphere.failed
+		p.PreviewFailed = m.sphere.failed || (m.reload != nil && m.reload.failed)
 	}
 	for i := range p.RGB {
 		p.RGB[i] = material.SRGB(c[i])
@@ -156,6 +158,9 @@ func (m *materialEdit) show(e *editor, err error) {
 	values := m.doc.Values()
 	values.BaseColor = base
 	m.queueSphere(values)
+	if m.reload != nil && !m.reload.ready && err == nil {
+		e.status = "Reloading material    /    Esc to cancel"
+	}
 	if m.slider >= 0 {
 		// Start the drag sample before the next update processes more motion.
 		e.pollSphere()
@@ -233,6 +238,12 @@ func (e *editor) materialKey(k chord) {
 			m.typing = false
 			break
 		}
+		if m.reload != nil && !m.reload.ready {
+			m.cancelReload()
+			e.status = "Reload cancelled    /    Ctrl+R to retry"
+			e.layer = nil
+			return
+		}
 		if m.doc.Dirty() {
 			e.status = "Ctrl+S saves the material. Ctrl+Backspace discards its unsaved changes."
 			e.layer = nil
@@ -269,7 +280,8 @@ func (e *editor) materialKey(k chord) {
 			}
 		}
 	case k.ctrl && k.key == platform.KeyR:
-		m.sphere = nil // Ctrl+R reloads source maps without replacing unsaved edits.
+		m.cancelReload()
+		m.reload = &sphereRequest{values: m.doc.Values(), cache: new(browser.MaterialSphere)}
 	case k.ctrl && k.key == platform.KeyS:
 		err = m.doc.Save()
 		if err == nil {
@@ -306,6 +318,8 @@ func (e *editor) closeMaterial() {
 		e.mat.show(e, err)
 		return
 	}
+	e.mat.cancelReload()
+	e.mat.sphere.stop()
 	e.mat = nil
 	e.loadMaterials()
 	e.status = "Returned to scene"

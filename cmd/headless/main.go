@@ -47,7 +47,7 @@ func run(args []string) error {
 }
 
 func projectScenes() map[string]headless.Scene {
-	return map[string]headless.Scene{"m3-skinned": skinnedScene}
+	return map[string]headless.Scene{"m3-skinned": skinnedScene, "m3-skinning-limit": skinningLimitScene}
 }
 
 func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {

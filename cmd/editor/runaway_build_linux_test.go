@@ -80,11 +80,15 @@ func TestRunawayBuildKilled(t *testing.T) {
 	for range 30 { // warm the painter's caches, as a running editor has
 		frame()
 	}
-	base := editorFrames(frame, func() { time.Sleep(time.Second) })
+	// With fewer than 100 frames nearest-rank p99 is just the maximum.
+	// Alternate idle and loaded windows, keeping every frame and checking
+	// both process limits on every trial, independently of frame timing.
+	const trials = 3
+	var base, load []time.Duration
 	const mem = 256 << 20
 	var results []child.Result
 	var errs []error
-	load := editorFrames(frame, func() {
+	run := func() {
 		for _, c := range []struct {
 			bin  string
 			l    child.Limits
@@ -104,17 +108,27 @@ func TestRunawayBuildKilled(t *testing.T) {
 				errs = append(errs, fmt.Errorf("%s: %s, want %s\n%s", c.bin, r, c.want, r.Stderr))
 			}
 		}
-	})
+	}
+	for range trials {
+		base = append(base, editorFrames(frame, func() { time.Sleep(time.Second) })...)
+		load = append(load, editorFrames(frame, run)...)
+	}
 	for _, err := range errs {
 		t.Error(err)
 	}
-	if len(results) == 2 {
-		if cpu := results[0].CPU; cpu < 950*time.Millisecond || cpu > 1300*time.Millisecond {
-			t.Errorf("spin killed after %s of CPU, want about 1 s", cpu)
+	if len(results) != 2*trials {
+		t.Fatalf("only %d of %d child results", len(results), 2*trials)
+	}
+	for i := range trials {
+		if cpu := results[2*i].CPU; cpu < 950*time.Millisecond || cpu > 1300*time.Millisecond {
+			t.Errorf("trial %d spin killed after %s of CPU, want about 1 s", i+1, cpu)
 		}
-		if rss := results[1].PeakRSS; rss < mem || rss > mem+mem/2 {
-			t.Errorf("hog killed at %d MiB resident, want %d to %d MiB", rss>>20, mem>>20, (mem+mem/2)>>20)
+		if rss := results[2*i+1].PeakRSS; rss < mem || rss > mem+mem/2 {
+			t.Errorf("trial %d hog killed at %d MiB resident, want %d to %d MiB", i+1, rss>>20, mem>>20, (mem+mem/2)>>20)
 		}
+	}
+	if len(base) < 100 || len(load) < 100 {
+		t.Fatalf("insufficient frames for p99: baseline %d, loaded %d", len(base), len(load))
 	}
 	bp, lp := framePercentile(base, 99), framePercentile(load, 99)
 	budget := 2*bp + 4*time.Millisecond

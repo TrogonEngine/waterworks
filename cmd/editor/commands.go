@@ -356,6 +356,12 @@ func (e *editor) execute(c command) {
 		return
 	}
 	e.menu = menuState{}
+	// A save can begin before the next periodic checkpoint. Record the
+	// whole session before the first document can be replaced.
+	var checkpointErr error
+	if len(e.opened) > 1 && (c.id == "file.save" || c.id == "file.saveAll") {
+		checkpointErr = e.saveWorkspace()
+	}
 	var err error
 	switch c.id {
 	case "room.new":
@@ -538,5 +544,8 @@ func (e *editor) execute(c command) {
 	}
 	if err != nil {
 		e.status = err.Error()
+	}
+	if checkpointErr != nil {
+		e.status += "    /    Session checkpoint failed: " + checkpointErr.Error()
 	}
 }
