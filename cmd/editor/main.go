@@ -170,6 +170,7 @@ type editor struct {
 	scroll, anchor        int
 	extra                 map[uuid.UUID]bool
 	restoreSession, ready bool
+	checkpoints           workspaceCheckpoint
 	debugLevers           bool
 	monitor               script.Monitor
 	stockCache            rooms.LayoutCache
@@ -303,6 +304,10 @@ func (e *editor) Build(a *core.App) error {
 	}
 	if err := a.AddSystem(core.Update, core.System{Name: "editor.dispatch", Run: func(*core.SystemCtx) {
 		e.indexRooms()
+		if err := e.checkpointWorkspace(time.Now()); err != nil {
+			e.status = "Session checkpoint failed    /    " + err.Error()
+			e.layer = nil
+		}
 		e.pollAssets()
 		if e.lab != nil && (len(e.lab.done) > 0 || len(e.lab.progress) > 0) {
 			if err := a.Post(e.pollLab); err != nil {
