@@ -43,14 +43,14 @@ func (y *yardView) build(spawn func(point, point, core.ComponentID) (world.Entit
 	// The water is a slab over the basin; pose sets its height.
 	cx, cz := float32(rooms.BasinMinX+rooms.BasinMaxX)/2, float32(rooms.BasinMinZ+rooms.BasinMaxZ)/2
 	y.water = mesh(testscene.ShapeCube, point{cx, session.RiseFrom, cz}, point{(rooms.BasinMaxX - rooms.BasinMinX) / 2, .02, (rooms.BasinMaxZ - rooms.BasinMinZ) / 2}, point{.08, .3, .42})
-	hub := rooms.WheelPosition
+	hub := rooms.WheelPosition()
 	for i := range y.spokes {
 		y.spokes[i] = mesh(testscene.ShapeCube, hub.Add(point{-.18, 0, 0}), point{.03, .62, .04}, point{.86, .43, .09})
 	}
 	// A white bar on one spoke shows the wheel turning without colour.
 	y.marker = mesh(testscene.ShapeCube, hub.Add(point{-.2, .5, 0}), point{.035, .09, .05}, point{.9, .9, .86})
 	one := point{1, 1, 1}
-	for _, l := range rooms.YardLamps {
+	for _, l := range rooms.YardLamps() {
 		e, v := spawn(point{l[0], rooms.YardHeight(l[0], l[1]) + 3.1, l[1]}, one, gfx.SceneLightComponentID)
 		if v != nil {
 			*v.(*gfx.SceneLight) = gfx.SceneLight{Color: point{1, .78, .5}, Range: 9, Intensity: 6}
@@ -74,7 +74,7 @@ func (y *yardView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessio
 	h := sim.Hall().Yard
 	tr := world.Write[world.Transform](ctx, st)
 	tr.Get(y.water).Position[1] = h.Water()
-	hub := rooms.WheelPosition
+	hub := rooms.WheelPosition()
 	turn := wheelTurn(h)
 	for i, e := range y.spokes {
 		q := mgl32.QuatRotate(turn+float32(i)*math.Pi/4, point{1, 0, 0})

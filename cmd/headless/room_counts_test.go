@@ -172,6 +172,12 @@ func measureRoomDraws(t *testing.T, backend gfx.Backend) {
 	t.Logf("%s %s Default %dx%d", r.Caps().Backend, r.Caps().Adapter, w, h)
 	for _, cp := range checkpoints {
 		check(host.sim.Restore(cp))
+		// Rewind changes the visibility set. Settle deferred rooms before measuring.
+		for i := 0; i < 4 && host.view.Streaming(host.sim); i++ {
+			host.view.Stream(wd, host.sim, check)
+			check((core.ManualDriver{}).Step(app))
+			check(host.presentationErr)
+		}
 		if !host.sim.SluiceActive() || host.view.Streaming(host.sim) {
 			t.Fatal("room or neighbours absent", host.sim.Position())
 		}

@@ -238,14 +238,15 @@ func (p Pilot) perimeter() error {
 	if d := start.Sub(gate); math.Hypot(float64(d[0]), float64(d[2])) > .06 {
 		return fmt.Errorf("perimeter needs the south gate, got %v", start)
 	}
-	walk := rooms.PerimeterWalk
+	walk := rooms.PerimeterWalk()
 	length := 0.0
 	for i := 1; i < len(walk); i++ {
 		length += math.Hypot(float64(walk[i][0]-walk[i-1][0]), float64(walk[i][1]-walk[i-1][1]))
 	}
 	limit := int(1.25 * 60 * length / 1.6)
 	var ticks, grounded, still, stalled int
-	var topped [len(rooms.YardBumps)]bool
+	bumps := rooms.YardBumps()
+	var topped [len(bumps)]bool
 	last := start
 	for leg := 0; leg < len(walk); {
 		pos := s.Position()
@@ -277,7 +278,7 @@ func (p Pilot) perimeter() error {
 			still = 0
 		}
 		last = now
-		for i, b := range rooms.YardBumps {
+		for i, b := range bumps {
 			if math.Hypot(float64(now[0]-b[0]), float64(now[2]-b[1])) < .3 && now[1] > rooms.YardHeight(b[0], b[1])-.06 {
 				topped[i] = true
 			}

@@ -272,14 +272,9 @@ func (w *worker) close() {
 	}
 	w.waited = true
 	_ = w.in.Close()
-	exited := make(chan error, 1)
-	go func() { exited <- w.cmd.Wait() }()
-	select {
-	case w.err = <-exited:
-	case <-time.After(5 * time.Second):
-		_ = w.cmd.Process.Kill()
-		w.err = <-exited
-	}
+	timeout := time.AfterFunc(5*time.Second, func() { _ = w.cmd.Process.Kill() })
+	w.err = w.cmd.Wait()
+	timeout.Stop()
 }
 
 // headBuffer keeps the first max bytes written to it.

@@ -60,6 +60,9 @@ func (c *View) BuildSession(st world.Store, sim *session.Session) error {
 	if err := c.applyLights(st, [][]byte{rooms.Level()}); err != nil {
 		return err
 	}
+	if err := c.depot.sync(st, sim); err != nil {
+		return err
+	}
 	if err := c.syncYard(st, sim); err != nil {
 		return err
 	}
@@ -69,7 +72,7 @@ func (c *View) BuildSession(st world.Store, sim *session.Session) error {
 func (c *View) build(st world.Store, blocks []session.Block, deferred bool) error {
 	c.baseBlocks = len(blocks)
 	n := 0
-	inHub, inYard := false, false
+	inHub, inYard, inDepot := false, false, false
 	var err error
 	spawn := func(pos, scale point, id core.ComponentID) (world.Entity, any) {
 		var e world.Entity
@@ -91,6 +94,9 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 		*comp.(*world.Transform) = tr
 		if deferred && inHub {
 			c.hub.live = append(c.hub.live, e)
+		}
+		if inDepot {
+			c.depot.parts.live = append(c.depot.parts.live, e)
 		}
 		if inYard {
 			// Every view can drop the yard where it cannot be seen.
@@ -341,7 +347,17 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 	if hasDepot {
 		// Last, so every earlier presentation entity keeps its ID.
 		inHub = false
+		inDepot = true
 		c.depot.build(spawn, mesh, st)
+		inDepot = false
+		if err != nil {
+			return err
+		}
+		if err := remember(st, &c.depot.parts, c.depot.handles()); err != nil {
+			return err
+		}
+		// The crank can leave the depot with the Keeper.
+		c.depot.crank = mesh(testscene.ShapeCube, session.ForemanStand(), point{.04, .04, .22}, brass)
 		if err != nil {
 			return err
 		}

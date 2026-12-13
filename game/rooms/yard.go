@@ -41,10 +41,14 @@ const YardGroundGUID = "6b0d8c52-62e4-5d3f-9d52-0c3f4e1a8a10"
 const YardRockGUID = "8e9f3a71-1c4b-5e2d-a6f0-7b2d4c9e1f33"
 
 // PerimeterWalk is the loop the perimeter scenario walks, from the gate.
-var PerimeterWalk = [...][2]float32{{0, 41}, {-17, 41}, {-17, 7}, {5.5, 7}, {5.5, 38}, {17, 38}, {17, 41}, {0, 41}}
+func PerimeterWalk() [8][2]float32 {
+	return [...][2]float32{{0, 41}, {-17, 41}, {-17, 7}, {5.5, 7}, {5.5, 38}, {17, 38}, {17, 41}, {0, 41}}
+}
 
 // YardBumps are the humps across the perimeter walk.
-var YardBumps = [...][2]float32{{-9, 41}, {-17, 30}, {-17, 16}, {-6, 7}, {5.5, 20}, {11, 38}}
+func YardBumps() [6][2]float32 {
+	return [...][2]float32{{-9, 41}, {-17, 30}, {-17, 16}, {-6, 7}, {5.5, 20}, {11, 38}}
+}
 
 func smooth(e0, e1, x float32) float32 {
 	t := min(max((x-e0)/(e1-e0), 0), 1)
@@ -72,7 +76,7 @@ func YardHeight(x, z float32) float32 {
 	roll *= smooth(0, 4, rectDistance(x, z, -5, YardMinZ, 5, 8))
 	roll *= smooth(0, 3, rectDistance(x, z, BasinMinX-1.5, BasinMinZ-1.5, BasinMaxX, BasinMaxZ+1.5))
 	h := roll
-	for _, b := range YardBumps {
+	for _, b := range YardBumps() {
 		r := float32(math.Hypot(float64(x-b[0]), float64(z-b[1])))
 		if r < bumpRadius {
 			h += BumpHeight * (1 + float32(math.Cos(float64(math.Pi*r/bumpRadius)))) / 2
@@ -221,18 +225,19 @@ func YardRockMesh() *gfx.MeshData {
 	return m
 }
 
-// Yard positions for the finale.
-var (
-	// WheelPosition is the sluice wheel's hub on the basin's west rim.
-	WheelPosition = mgl32.Vec3{7.55, 1.15, 22}
-	// WheelStand is where the Keeper turns the wheel.
-	WheelStand = mgl32.Vec3{6.45, 0, 22}
-	// GateStart is where a new game starts, inside the south gate.
-	GateStart = mgl32.Vec3{0, 0, 42.4}
-)
+// WheelPosition is the sluice wheel's hub on the basin's west rim.
+func WheelPosition() mgl32.Vec3 { return mgl32.Vec3{7.55, 1.15, 22} }
+
+// WheelStand is where the Keeper turns the wheel.
+func WheelStand() mgl32.Vec3 { return mgl32.Vec3{6.45, 0, 22} }
+
+// GateStart is where a new game starts, inside the south gate.
+func GateStart() mgl32.Vec3 { return mgl32.Vec3{0, 0, 42.4} }
 
 // YardLamps are the six lamp posts.
-var YardLamps = [6][2]float32{{-12, 9}, {-12, 31}, {3, 13}, {3, 31}, {-6, 40}, {12, 39.5}}
+func YardLamps() [6][2]float32 {
+	return [...][2]float32{{-12, 9}, {-12, 31}, {3, 13}, {3, 31}, {-6, 40}, {12, 39.5}}
+}
 
 // YardAssets returns the yard's baked meshes: the ground and the rock with
 // its levels of detail.
