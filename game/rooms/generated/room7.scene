@@ -1,0 +1,1963 @@
+{
+  "schema_version": 1,
+  "entities": [
+    {
+      "id": "02f203ca-78b2-843d-8783-b223b6f4ecc6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot south east"
+        },
+        "world.transform": {
+          "position": [15.5, -1.5, -46.6],
+          "scale": [17, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "0c56e370-42ef-80d4-abd7-845f81430dea",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "steam vent 2"
+        },
+        "world.transform": {
+          "position": [2, -4.51, -58.1],
+          "scale": [0.8, 0.02, 0.8]
+        }
+      }
+    },
+    {
+      "id": "0ee8ac9d-276a-822b-8eca-e0d965c41664",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 6"
+        },
+        "world.transform": {
+          "position": [19.2, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "0f12231c-cf49-839c-8cc7-afbc58047447",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 10"
+        },
+        "world.transform": {
+          "position": [24, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "0f9cbead-2f5e-8d08-8387-e287a0df4645",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 0"
+        },
+        "world.transform": {
+          "position": [12, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "1173b436-6745-8994-a458-b1b685c8d4cf",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 9"
+        },
+        "world.transform": {
+          "position": [6.8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "13e85ce4-09d3-84cc-81a6-0af48ad3efdd",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 8"
+        },
+        "world.transform": {
+          "position": [5.6, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "1c9443e1-2ac1-8db2-8d7a-bcbd792cea15",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 1"
+        },
+        "world.transform": {
+          "position": [-2.8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "2150da3c-1037-872c-a3ec-410ffebe7bd3",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 2"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "234e4e19-4f42-8904-add3-60b70a17beb9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 1"
+        },
+        "world.transform": {
+          "position": [-2.8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "24761f0b-4dd9-8ad4-9ee2-66c33826bd1f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west back"
+        },
+        "world.transform": {
+          "position": [2, -3, -61.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "2acbe176-f4b8-805d-95a4-9524794e4076",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 4"
+        },
+        "world.transform": {
+          "position": [0.8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "2b1d85c5-f68b-89ff-8cc6-9faf5c7bb01a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 3"
+        },
+        "world.transform": {
+          "position": [15.6, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "2bd470ca-a18c-8cb5-a2b3-a303f022d799",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 7"
+        },
+        "world.transform": {
+          "position": [20.4, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "305cf699-1993-8b8d-b2f1-030370cb0c6e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 4"
+        },
+        "world.transform": {
+          "position": [16.8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "33cc20c1-54a3-87cd-8a49-03a56460898f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 1"
+        },
+        "world.transform": {
+          "position": [13.2, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "38893389-b7aa-8db5-a9da-13e3ef6c39f8",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "desk platform"
+        },
+        "world.transform": {
+          "position": [10, -4, -64.9],
+          "scale": [4, 1, 3]
+        }
+      }
+    },
+    {
+      "id": "38c31a77-c8c9-825f-acb8-3bc9c73815ef",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 3"
+        },
+        "world.transform": {
+          "position": [15.6, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "3d5dbe92-cbfc-81f2-aeeb-1a6d5c0472ac",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 9"
+        },
+        "world.transform": {
+          "position": [6.8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "3f194ffd-a288-85cc-93ca-88764b4a7497",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "desk step 1"
+        },
+        "world.transform": {
+          "position": [7.25, -4.25, -64.9],
+          "scale": [0.5, 0.5, 2]
+        }
+      }
+    },
+    {
+      "id": "4091a80f-0cd9-82ef-b486-3005d023d2ab",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 7"
+        },
+        "world.transform": {
+          "position": [4.4, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "40a18096-04c9-8e27-8b8a-57077d7c12b6",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 10"
+        },
+        "world.transform": {
+          "position": [24, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "412e0f00-ee89-8328-a04b-07797bceae4c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot west"
+        },
+        "world.transform": {
+          "position": [-4.1, -1.5, -56.6],
+          "scale": [0.2, 6, 20.2]
+        }
+      }
+    },
+    {
+      "id": "4b9a8ed6-c55b-80c8-be42-1a88a21f6909",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 0"
+        },
+        "world.transform": {
+          "position": [-4, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "4c09e0c5-b864-8853-b74b-e348c57f7c2f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "steam vent 0"
+        },
+        "world.transform": {
+          "position": [2, -4.51, -53.1],
+          "scale": [0.8, 0.02, 0.8]
+        }
+      }
+    },
+    {
+      "id": "5381ad0f-b4a3-87d8-b00d-457a41968abd",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 2"
+        },
+        "world.transform": {
+          "position": [14.4, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "55995135-a897-8a80-92e2-ba97994505d0",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 10"
+        },
+        "world.transform": {
+          "position": [24, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "57a4db7b-f5b3-8e72-be32-398333d81c78",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 8"
+        },
+        "world.transform": {
+          "position": [21.6, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "5a4a1076-f8c4-8e45-9ffb-a95f84305b09",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 0"
+        },
+        "world.transform": {
+          "position": [-4, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "5ce2b5de-7efc-89d3-a426-2a93b6d3e5d7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 3"
+        },
+        "world.transform": {
+          "position": [-0.4, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "5fe0aa4f-71b8-84a0-808f-3db1106d14f1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east back"
+        },
+        "world.transform": {
+          "position": [18, -3, -61.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "622fd652-318f-8da5-a8d2-8b187ef1d77f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 3"
+        },
+        "world.transform": {
+          "position": [15.6, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "6a6f0e36-ac9c-8f89-9dd8-d522c45521b4",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "desk step 0"
+        },
+        "world.transform": {
+          "position": [6.75, -4.375, -64.9],
+          "scale": [0.5, 0.25, 2]
+        }
+      }
+    },
+    {
+      "id": "6ab39ff1-a2be-8c28-a030-cc72a8d11d0b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 4"
+        },
+        "world.transform": {
+          "position": [0.8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "6c452f0e-5c60-8cac-8321-61b3e4ee233f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 1"
+        },
+        "world.transform": {
+          "position": [-2.8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "758325ad-3b80-8e6e-876e-6c2105f6990e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 3"
+        },
+        "world.transform": {
+          "position": [-0.4, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "7750a587-286c-86e5-8a5f-e20a5fa68126",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west back"
+        },
+        "world.transform": {
+          "position": [2, -3, -56.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "802471f8-cea5-8697-82c2-4242d648ea43",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 2"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "816c6e33-eb6b-85b0-b870-846c88e9d52f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 7"
+        },
+        "world.transform": {
+          "position": [20.4, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "81d268b5-994e-8de2-9e6c-02240e485f84",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east back"
+        },
+        "world.transform": {
+          "position": [18, -3, -51.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "830085a2-c27e-8ae5-a39e-1fd85d16836a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot door head"
+        },
+        "world.transform": {
+          "position": [6, 0, -46.6],
+          "scale": [2, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "8664f077-212c-8421-825d-44d5be38ec6b",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 1"
+        },
+        "world.transform": {
+          "position": [13.2, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "869631ad-1b89-8995-8af2-aabb8f5f7572",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 10"
+        },
+        "world.transform": {
+          "position": [8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "87109dca-4a35-8942-a79c-40de3cd82b28",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 7"
+        },
+        "world.transform": {
+          "position": [4.4, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "89e13f4c-4f6a-83d0-861d-7ae369194d65",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot ceiling"
+        },
+        "world.transform": {
+          "position": [10, 1.6, -56.6],
+          "scale": [28, 0.2, 20]
+        }
+      }
+    },
+    {
+      "id": "8e1fd7ae-4f73-8863-a10a-9df6de50ce98",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "desk step 2"
+        },
+        "world.transform": {
+          "position": [7.75, -4.125, -64.9],
+          "scale": [0.5, 0.75, 2]
+        }
+      }
+    },
+    {
+      "id": "901c92fe-00c1-8a56-9981-38781161e72d",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 2"
+        },
+        "world.transform": {
+          "position": [14.4, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "9182527e-caf2-8ef7-94ca-9f037f79acbd",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 2"
+        },
+        "world.transform": {
+          "position": [14.4, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "97cbc7e1-30e2-8d86-8f41-e0a4c32454ea",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 5"
+        },
+        "world.transform": {
+          "position": [2, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "97e4adad-19a5-82b2-aa39-cc6f14b23e09",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 0"
+        },
+        "world.transform": {
+          "position": [-4, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "9991adc8-c85d-830a-99d7-5e7ae7510cac",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east back"
+        },
+        "world.transform": {
+          "position": [18, -3, -56.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "9e086e35-f9c6-86a0-bf20-2930d9bcf551",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 5"
+        },
+        "world.transform": {
+          "position": [2, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "9f33b099-78df-84d6-99e2-720e46bed243",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 10"
+        },
+        "world.transform": {
+          "position": [8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "a0bfc6b5-7fb2-8eac-a70b-ce67096f75bc",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 7"
+        },
+        "world.transform": {
+          "position": [20.4, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "a13e66c0-98e3-8fb8-b48f-51fdb6c9d859",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west back"
+        },
+        "world.transform": {
+          "position": [2, -3, -51.3],
+          "scale": [12, 3, 0.2]
+        }
+      }
+    },
+    {
+      "id": "a4403471-8eff-87a6-b06d-5b89286f2985",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 9"
+        },
+        "world.transform": {
+          "position": [22.8, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "a5479959-fec8-8bc5-85e4-efdaa60ee536",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 3"
+        },
+        "world.transform": {
+          "position": [-0.4, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "a6efde4e-de22-83c8-a43c-d06c1e91d6a7",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 5"
+        },
+        "world.transform": {
+          "position": [18, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "a7f93394-9887-8d79-bbe0-b2aab6864a50",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot east"
+        },
+        "world.transform": {
+          "position": [24.1, -1.5, -56.6],
+          "scale": [0.2, 6, 20.2]
+        }
+      }
+    },
+    {
+      "id": "a9687aeb-3f61-8c8f-bf69-803467030469",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 4"
+        },
+        "world.transform": {
+          "position": [16.8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "ad61b565-4b89-8e7b-a55d-579d52bd9ee5",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 8"
+        },
+        "world.transform": {
+          "position": [21.6, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "b50adc7b-7cc2-8e23-8691-a2e863340f2f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot north"
+        },
+        "world.transform": {
+          "position": [10, -1.5, -66.7],
+          "scale": [28.4, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "b6483cc2-a6c0-8f75-840d-03f3311af38a",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 7"
+        },
+        "world.transform": {
+          "position": [4.4, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "b82d46b8-2d40-8735-94d7-983e7347aec4",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 0"
+        },
+        "world.transform": {
+          "position": [12, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "bb145e63-a1cd-8dfa-81e8-2f79666a5ffe",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 8"
+        },
+        "world.transform": {
+          "position": [5.6, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "bf8a133d-f88e-803c-a2e5-79535d831b62",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "462aa52a-6c33-466d-a9bd-7aef60deae5e",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "control desk"
+        },
+        "world.transform": {
+          "position": [10, -3.1, -66],
+          "scale": [3.2, 0.8, 0.8]
+        }
+      }
+    },
+    {
+      "id": "c2ec01c9-bc75-8b46-99a8-dfd8f53e02eb",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 west divider 6"
+        },
+        "world.transform": {
+          "position": [3.2, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "c404a332-0b21-840b-94b1-8d9c8f460d92",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "steam vent 3"
+        },
+        "world.transform": {
+          "position": [18, -4.51, -58.1],
+          "scale": [0.8, 0.02, 0.8]
+        }
+      }
+    },
+    {
+      "id": "c55cdc26-1ecd-8e5a-826a-c8aa03960a3c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 5"
+        },
+        "world.transform": {
+          "position": [2, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "c69e25c9-b6ee-895d-a27a-7511121ce942",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 6"
+        },
+        "world.transform": {
+          "position": [3.2, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "c73c5639-cd48-8db2-8c64-5c00d4c63bf2",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 4"
+        },
+        "world.transform": {
+          "position": [0.8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "d628ff46-7751-8a34-8327-f7c632637065",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 8"
+        },
+        "world.transform": {
+          "position": [21.6, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "d644fe05-c8e6-8343-9163-635722180405",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 5"
+        },
+        "world.transform": {
+          "position": [18, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "d7c666b5-a991-8b2c-872e-391e9f87df07",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 9"
+        },
+        "world.transform": {
+          "position": [22.8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "dd23c94b-bcbf-8a68-95b1-66e8433aa8d1",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 8"
+        },
+        "world.transform": {
+          "position": [5.6, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "de0f7b74-fb17-8c63-ab92-fa53a3191412",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 1"
+        },
+        "world.transform": {
+          "position": [13.2, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "e1483618-3269-8978-a69a-a6c98479806f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 0"
+        },
+        "world.transform": {
+          "position": [12, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "e1690a3b-efa8-8a43-a21c-67894cefba5c",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 6"
+        },
+        "world.transform": {
+          "position": [3.2, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "e63a608f-2468-8d91-ba32-61879ed1987e",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 east divider 6"
+        },
+        "world.transform": {
+          "position": [19.2, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "f2df42ec-68e9-8c9f-b742-849ea13dc2ec",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 6"
+        },
+        "world.transform": {
+          "position": [19.2, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "f3d1ae12-0ec8-8095-b522-d1da72547422",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 2 west divider 10"
+        },
+        "world.transform": {
+          "position": [8, -3.4, -60.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "f4fde4b8-31c4-8bd7-908c-9218d961a225",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 2"
+        },
+        "world.transform": {
+          "position": [-1.6, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "f751f40f-f76f-8946-8f0c-abcf231a4eda",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "96704976-334b-45d0-aecd-8f20e2d5cc18",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot floor"
+        },
+        "world.transform": {
+          "position": [10, -4.6, -56.6],
+          "scale": [28, 0.2, 20]
+        }
+      }
+    },
+    {
+      "id": "faa5f065-ae52-8150-9603-250670dc7c45",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 west divider 9"
+        },
+        "world.transform": {
+          "position": [6.8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "fb47d727-f8dd-8606-9aed-1eb65f9ed627",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "steam vent 1"
+        },
+        "world.transform": {
+          "position": [18, -4.51, -53.1],
+          "scale": [0.8, 0.02, 0.8]
+        }
+      }
+    },
+    {
+      "id": "fc55c950-3051-8b28-8788-53d6d2248fc9",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 4"
+        },
+        "world.transform": {
+          "position": [16.8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "fc7d9add-6d05-89c7-b30e-e2fb6560732f",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "depot south west"
+        },
+        "world.transform": {
+          "position": [0.5, -1.5, -46.6],
+          "scale": [9, 6, 0.2]
+        }
+      }
+    },
+    {
+      "id": "fdac3bac-614c-8e7d-9769-75a7592df431",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 1 east divider 9"
+        },
+        "world.transform": {
+          "position": [22.8, -3.4, -55.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    },
+    {
+      "id": "fef81b41-2ee6-8b6f-adee-f4b54abd5fad",
+      "components": {
+        "gfx.mesh_instance": {
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "material": "dd2771df-356a-4913-bd4c-331b3937d106",
+          "mesh": "f95db441-2f66-8943-8381-5895383ed36d"
+        },
+        "world.name": {
+          "text": "bay row 0 east divider 5"
+        },
+        "world.transform": {
+          "position": [18, -3.4, -50.6],
+          "scale": [0.1, 2.2, 1.2]
+        }
+      }
+    }
+  ]
+}

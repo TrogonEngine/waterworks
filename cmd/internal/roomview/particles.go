@@ -38,6 +38,7 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 			return
 		}
 		view.actors.append(pk.Back(), sim, ctx.Time().Alpha, true)
+		view.depot.append(pk.Back(), &view.actors, sim, true)
 		if view.hub.active {
 			pk.Back().Billboards = append(pk.Back().Billboards, view.glass...)
 		}
@@ -47,6 +48,10 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 
 func appendParticles(p *gfx.FramePacket, s *session.Session) {
 	pos, t := s.Position(), s.SimulationTick()
+	if pos[2] < -46.5 && pos[0] > -4.2 && s.DepotLoaded() {
+		appendVents(p, t)
+		return
+	}
 	if pos[2] > -4 || pos[2] < -44.5 || pos[0] < -12 || pos[0] > 12 {
 		return
 	}

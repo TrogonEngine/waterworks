@@ -18,6 +18,8 @@ import (
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/world"
 	worldplugin "github.com/trogonengine/core/world"
+	"github.com/trogonengine/waterworks/cmd/internal/roomview"
+	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 
 const token = "token-integration-0000"
@@ -32,7 +34,18 @@ func (prefabTypes) Build(a *core.App) error {
 
 func startWithAssets(t *testing.T, root string, limits agent.Limits) (*core.App, *agentapi.Plugin) {
 	t.Helper()
-	api := agentapi.NewPlugin(agentapi.Config{AssetRoot: root, Limits: limits, StepOnly: true, Tokens: []agentapi.Token{
+	// Bottles get the store's bottle box, other entities their mesh's.
+	mesh, err := agentapi.MeshBounds(testscene.WaterworksAssets())
+	if err != nil {
+		t.Fatal(err)
+	}
+	local := func(s world.Store, e world.Entity) ([3]float32, [3]float32, bool) {
+		if lo, hi, ok := roomview.LocalBounds(s, e); ok {
+			return lo, hi, true
+		}
+		return mesh(s, e)
+	}
+	api := agentapi.NewPlugin(agentapi.Config{AssetRoot: root, Limits: limits, StepOnly: true, LocalBounds: local, Tokens: []agentapi.Token{
 		{AgentID: "a", Token: token, Scopes: []agent.Scope{agent.ScopeRead, agent.ScopeSim, agent.ScopeEditAll}}}})
 	app := core.NewApp(worldplugin.New(), prefabTypes{}, api)
 	if err := app.Start(); err != nil {

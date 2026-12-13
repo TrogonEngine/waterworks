@@ -25,6 +25,7 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 
@@ -52,7 +53,16 @@ func projectScenes() map[string]headless.Scene {
 func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 	route := fs.String("route", "", "render the final game camera of a Waterworks scenario")
 	replay := addReplayFlags(fs)
+	scenarios := addScenarioFlags(fs)
+	farm := addFarmFlags(fs)
 	return func(o *headless.Options) (bool, error) {
+		if farm(o) {
+			return true, serveFarmWorker()
+		}
+		scenarios(o)
+		// An agent host's viewport.describe boxes store bottles by the
+		// shapes the store view draws, and other entities by their mesh.
+		o.LocalBounds = roomview.LocalBounds
 		if handled, err := replay(); handled {
 			return true, err
 		}

@@ -1,6 +1,9 @@
 package roomview
 
 import (
+	"strings"
+	"uuid"
+
 	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/trogonengine/core"
@@ -251,4 +254,26 @@ func (v *stockView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessi
 		}
 		meshes.Get(e).Color = tint
 	}
+}
+
+// BottleBounds is a store bottle's box in its own space: the envelope the
+// three shapes share ([testscene.BottleShapes]) at the size the store
+// draws them.
+func BottleBounds() (lo, hi [3]float32) {
+	s := bottleScale()
+	return [3]float32{-.92 * s[0], -s[1], -.92 * s[2]}, [3]float32{.92 * s[0], s[1], .92 * s[2]}
+}
+
+// LocalBounds boxes a store bottle for viewport.describe
+// (headless.Options.LocalBounds). A bottle names no mesh: the store view
+// gives it one of the bottle shapes, so it gets [BottleBounds]. It
+// answers ok false for every other entity.
+func LocalBounds(s world.Store, e world.Entity) (lo, hi [3]float32, ok bool) {
+	if mi, found := s.Get(e, gfx.MeshInstanceComponentID).(*gfx.MeshInstance); found && mi.Mesh == (uuid.UUID{}) {
+		if n, found := s.Get(e, world.NameComponentID).(*world.Name); found && strings.HasPrefix(n.Text.String(), "bottle ") {
+			lo, hi = BottleBounds()
+			return lo, hi, true
+		}
+	}
+	return lo, hi, false
 }

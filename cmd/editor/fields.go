@@ -167,7 +167,9 @@ func (e *editor) fieldText(r rune) {
 	if p.history == nil || unicode.IsControl(r) {
 		return
 	}
+	prev := p.cursor
 	p.replace(string(r))
+	e.ime.merge(p, prev)
 	e.layer = nil
 }
 

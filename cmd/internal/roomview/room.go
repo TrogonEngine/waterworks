@@ -4,6 +4,7 @@ package roomview
 import (
 	"errors"
 	"math"
+	"strings"
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/core"
@@ -29,6 +30,7 @@ type View struct {
 	actors            actors
 	stock             stockView
 	gallery           gallery
+	depot             depotView
 	cam               world.Entity
 	door, lever, fuse world.Entity
 	mapGate           world.Entity
@@ -111,7 +113,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 	green, cream, brass := layout.Green(), layout.Stone(), point{.86, .43, .09}
 	steel, ink := layout.Trim(), point{.022, .055, .061}
 	var windows []session.Block
-	foundDoor := false
+	foundDoor, hasDepot := false, false
 	for _, b := range blocks {
 		c.maps.sheet(b)
 		color := cream
@@ -138,9 +140,16 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			c.gallery.board[i] = b
 			color = ink
 		}
-		if b.Name == "slate" || b.Name == "gallery floor" {
+		if b.Name == "slate" || b.Name == "gallery floor" || b.Name == "depot floor" {
 			color = steel
 		}
+		if strings.HasPrefix(b.Name, "bay row ") || b.Name == "desk platform" || strings.HasPrefix(b.Name, "desk step") {
+			color = green
+		}
+		if b.Name == "control desk" || strings.HasPrefix(b.Name, "steam vent") {
+			color = ink
+		}
+		hasDepot = hasDepot || b.Name == "depot floor"
 		if b.Name == "rack" {
 			continue
 		}
@@ -301,6 +310,14 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			return err
 		}
 	}
+	if hasDepot {
+		// Last, so every earlier presentation entity keeps its ID.
+		inHub = false
+		c.depot.build(spawn, mesh, st)
+		if err != nil {
+			return err
+		}
+	}
 	return c.rememberPumps(st)
 }
 
@@ -347,6 +364,9 @@ func (c *View) Pose(ctx *core.SystemCtx, st world.Store, sim *session.Session, f
 	hand := handPosition(feet, face, sim.KeeperHand(ctx.Time().Alpha))
 	if c.stock.enabled {
 		c.stock.pose(ctx, st, sim, hand)
+	}
+	if c.depot.enabled {
+		c.depot.pose(ctx, st, sim, hand, face)
 	}
 	fuse := transforms.Get(c.fuse)
 	poseFuse(fuse, hall, hand, face)

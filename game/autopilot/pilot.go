@@ -58,6 +58,16 @@ func (p Pilot) Face(yaw float32) error {
 }
 func (p Pilot) Interact() error { return p.send(session.Frame{Interact: true}) }
 
+// Hold presses interact and keeps it down for n ticks in all.
+func (p Pilot) Hold(n int) error {
+	for i := range n {
+		if err := p.send(session.Frame{Interact: i == 0, Hold: true}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Offline processes any pending room request before the next free action
 // slot. Headless routes and preview setup have no window Update loop.
 // The resulting activation is recorded exactly like a live worker result.

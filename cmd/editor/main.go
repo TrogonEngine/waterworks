@@ -67,6 +67,7 @@ func run() error {
 	to := flag.String("asset-to", "", "destination in an existing folder under assets/")
 	noVSync := flag.Bool("no-vsync", false, "disable vertical sync for editor measurements")
 	replay := addReplayFlags(flag.CommandLine)
+	addAgentFlags(flag.CommandLine)
 	flag.Parse()
 	if *src != "" || *assetFrom != "" || *to != "" {
 		item, err := assetCommand(context.Background(), *root, *src, *assetFrom, *to)
@@ -101,6 +102,7 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 		return nil, err
 	}
 	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "Trogon   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
+	e.textInput = e.win
 	src := assets.NewMemSource()
 	e.meshes = &meshLibrary{root: e.root, source: src}
 	for _, mesh := range testscene.WaterworksAssets() {
@@ -113,8 +115,15 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 		OnPendingChanged: func() { e.uploadDirty = true },
 	})
 	e.setView = renderer.SetWorld
-	app := core.NewApp(e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e)
+	agents, err := e.agentPlugins(log)
+	if err != nil {
+		return nil, err
+	}
+	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e}, agents...)...)
 	if err := input.Install(app); err != nil {
+		return nil, err
+	}
+	if err := e.startInputLog(app); err != nil {
 		return nil, err
 	}
 	return app, nil
@@ -184,6 +193,10 @@ type editor struct {
 	root, file            string
 	recovery              document.Recovery
 	win                   *window.Plugin
+	textInput             platform.TextInput // the window's input method, nil in tests
+	ime                   editorIME
+	recordInput           func(core.InputEvent) // dev input recording (inputlog_dev.go)
+	probeInput            func(core.InputEvent) // dev field probes (inputlog_dev.go)
 	doc                   *document.Document
 	view                  *core.World
 	camera                world.Entity
@@ -256,6 +269,9 @@ func (e *editor) Build(a *core.App) error {
 			e.pending = append(e.pending, f)
 		}
 		for _, event := range in.Events() {
+			if e.recordInput != nil {
+				e.recordInput(event)
+			}
 			if event.Kind == core.InputReset || event.Kind == core.InputFocus && event.X == 0 {
 				e.ctrl, e.shift = false, false
 			}
@@ -267,7 +283,7 @@ func (e *editor) Build(a *core.App) error {
 					e.shift = event.Kind == core.InputPress
 				}
 			}
-			if event.Kind != core.InputText && event.Kind != core.InputPress && event.Kind != core.InputFocus && event.Kind != core.InputReset && !(event.Device == core.DeviceMouse && (event.Kind == core.InputRelease || event.Kind == core.InputPointer || event.Kind == core.InputScroll)) {
+			if event.Kind != core.InputText && event.Kind != core.InputCompose && event.Kind != core.InputPress && event.Kind != core.InputFocus && event.Kind != core.InputReset && !(event.Device == core.DeviceMouse && (event.Kind == core.InputRelease || event.Kind == core.InputPointer || event.Kind == core.InputScroll)) {
 				continue
 			}
 			x, y := in.Pointer()
@@ -295,13 +311,7 @@ func (e *editor) Build(a *core.App) error {
 			e.layer = nil
 		}
 		for _, input := range e.presses {
-			if err := a.Post(func() {
-				if input.event.Kind == core.InputPress && input.event.Device == core.DeviceKeyboard && e.drag == nil && e.browser.drag == nil {
-					e.shortcut(chord{input.event.Code, input.ctrl, input.shift})
-					return
-				}
-				e.handlePress(input)
-			}); err != nil {
+			if err := a.Post(func() { e.dispatchPress(input) }); err != nil {
 				e.status = err.Error()
 				e.layer = nil
 			}
@@ -414,7 +424,7 @@ func (e *editor) packet() ui.Editor {
 	if e.play != nil {
 		mode = "PLAY    /    F8 eject    F6 pause"
 	}
-	p := ui.Editor{Shaper: &e.textShaper, Markers: e.markers(), Dock: e.dock, Empty: len(e.rows) == 0, Menu: e.menuPacket(), Tool: mode, Orientation: e.orientation(), Width: e.width, Height: e.height, Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis, Filter: e.filter, FilterFocus: e.filterFocus}
+	p := ui.Editor{Shaper: &e.textShaper, Markers: e.markers(), Dock: e.dock, Empty: len(e.rows) == 0, Menu: e.menuPacket(), Tool: mode, Orientation: e.orientation(), Width: e.width, Height: e.height, Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis, Filter: e.ime.filterPreedit(e.filter, e.filterFocus), FilterFocus: e.filterFocus}
 	if len(e.reports) > 0 {
 		p.Recovery = &e.reports[0]
 	} else if e.checkout != nil {
@@ -442,6 +452,7 @@ func (e *editor) packet() ui.Editor {
 	}
 	if e.fields != nil {
 		p.Fields = e.fields.packet(e.width, e.height)
+		e.ime.fieldPreedit(p.Fields)
 	}
 	if e.browser.open {
 		p.Browsing = true
@@ -476,6 +487,22 @@ func (e *editor) handle(ev core.InputEvent, ctrl bool, x, y float32) {
 	e.handlePress(press{ev, ctrl, e.shift, x, y})
 }
 
+// dispatchPress routes one input on the main thread: keyboard presses to
+// shortcuts, the rest to handlePress. The input method follows the focused
+// text field after every input.
+func (e *editor) dispatchPress(input press) {
+	e.ime.endGroup(input.event)
+	defer e.syncTextInput()
+	if e.probeInput != nil {
+		defer e.probeInput(input.event)
+	}
+	if input.event.Kind == core.InputPress && input.event.Device == core.DeviceKeyboard && e.drag == nil && e.browser.drag == nil {
+		e.shortcut(chord{input.event.Code, input.ctrl, input.shift})
+		return
+	}
+	e.handlePress(input)
+}
+
 func (e *editor) handlePress(input press) {
 	if e.lab != nil && !e.viewportGesture() {
 		e.labInput(input)
@@ -492,6 +519,10 @@ func (e *editor) viewportGesture() bool {
 
 func (e *editor) editorInput(input press) {
 	ev, ctrl, x, y := input.event, input.ctrl, input.x, input.y
+	if ev.Kind == core.InputCompose {
+		e.composeInput(ev)
+		return
+	}
 	if ev.Kind == core.InputText {
 		if e.filterFocus && !ctrl && e.fields == nil && e.checkout == nil && e.conflict == nil && len(e.reports) == 0 {
 			e.filterText(rune(ev.X))

@@ -49,9 +49,14 @@ func TestEveryScenarioMutationFails(t *testing.T) {
 						if err := p.Run(route, false); err != nil {
 							t.Fatal(err)
 						}
-						if hook == "swap-waypoints" {
+						switch hook {
+						case "swap-waypoints":
 							s.SwapPatrolStopsForTest()
-						} else {
+						case "no-wake-transition", "freeze-foreman", "bay-in-aisle":
+							s.MutateDepotForTest(t, hook)
+						case "ledge-on-walk", "seized-wheel":
+							s.MutateYardForTest(t, hook)
+						default:
 							s.MutateSluiceForTest(t, hook)
 						}
 						route.Steps = sc.Steps[m.Step:]

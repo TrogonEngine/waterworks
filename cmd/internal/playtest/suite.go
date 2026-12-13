@@ -53,6 +53,11 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 	if level == nil || len(level.Scenes) == 0 {
 		return errors.New("missing level")
 	}
+	return newSuite(level, checkFaults).Run(ctx, directory(root), names, report)
+}
+
+// newSuite binds the corpus to a snapshot of level.
+func newSuite(level *rooms.Bundle, checkFaults bool) runner.Suite[autopilot.Scenario] {
 	// Keep the editor's inventory cache independent from the worker.
 	snapshot := *level
 	snapshot.Stock = nil
@@ -68,7 +73,7 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 			return *checkInteraction(ctx, &snapshot, sc)
 		}
 	}
-	return suite.Run(ctx, directory(root), names, report)
+	return suite
 }
 
 func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c *Case) (err error) {

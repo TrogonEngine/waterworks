@@ -14,6 +14,7 @@ import (
 type Checkpoint struct {
 	load       roomState
 	blocks     []Block
+	galleryOff bool
 	resources  *core.ResourceCheckpoint
 	tick       uint64
 	keeper     uuid.UUID
@@ -32,7 +33,7 @@ func (s *Session) Checkpoint() (Checkpoint, error) {
 	if s.sluice != nil {
 		load = s.sluice.roomState
 	}
-	return Checkpoint{load: load, blocks: s.blocks, resources: r, tick: s.app.Clock().Tick(), keeper: s.objects().ID(s.keeper), frame: s.frame, yaw: s.yaw, pitch: s.pitch, paused: s.paused, audio: s.audio}, nil
+	return Checkpoint{load: load, blocks: s.blocks, galleryOff: s.gallery != nil && s.gallery.away, resources: r, tick: s.app.Clock().Tick(), keeper: s.objects().ID(s.keeper), frame: s.frame, yaw: s.yaw, pitch: s.pitch, paused: s.paused, audio: s.audio}, nil
 }
 
 // Restore rewinds this session. Rebind entity handles by stable identity
@@ -50,6 +51,9 @@ func (s *Session) Restore(c Checkpoint) error {
 		l.roomState = c.load
 		l.staged = nil
 		s.blocks = c.blocks
+	}
+	if g := s.gallery; g != nil {
+		g.away = c.galleryOff
 	}
 	s.app.Clock().Restore(c.tick)
 	s.frame, s.yaw, s.pitch, s.paused, s.audio = c.frame, c.yaw, c.pitch, c.paused, c.audio

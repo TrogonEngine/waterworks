@@ -25,7 +25,7 @@ func TestPumpVisibilityAndRetry(t *testing.T) {
 	check(v.BuildSession(st, sim))
 	p := &v.hub
 	base := st.Len()
-	if p.active || len(p.parts) != 92 || len(p.live) != 0 {
+	if p.active || len(p.parts) != 91 || len(p.live) != 0 {
 		t.Fatal("entry retained hall", len(p.parts), len(p.live))
 	}
 	for _, part := range p.parts {
@@ -89,7 +89,7 @@ func TestPumpVisibilityAndRetry(t *testing.T) {
 			t.Fatal("level scope changed")
 		}
 		check(v.syncPumps(st, true))
-		if st.Len() != base+92 {
+		if st.Len() != base+91 {
 			t.Fatal("wrong hall entity count", st.Len())
 		}
 	}

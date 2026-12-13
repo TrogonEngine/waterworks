@@ -3,6 +3,7 @@
 package session
 
 import (
+	"math"
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
@@ -81,4 +82,92 @@ func (s *Session) startBoards() {
 			}
 		})
 	}
+}
+
+// The gallery is a sub-scene of its own in a streaming session: once the
+// Keeper is well away and nothing in it is moving, its bodies and board
+// scripts are released, and they come back as the Keeper returns. Its
+// counters stay in Hall, so the chase resumes where it stopped; only
+// runtime fields of its bodies wait in the dormant rooms.
+const (
+	galleryGUID   = "ada0b846-5872-5326-b3d8-3e7e1dd9b966"
+	galleryReload = 6  // m from the gallery's floor plan: load
+	galleryLeave  = 10 // m: unload, once at rest
+)
+
+type galleryLoad struct {
+	blocks []Block
+	lo, hi mgl32.Vec2 // floor plan, x and z
+	away   bool
+}
+
+func newGalleryLoad(blocks []Block) *galleryLoad {
+	g := &galleryLoad{lo: mgl32.Vec2{math.MaxFloat32, math.MaxFloat32}, hi: mgl32.Vec2{-math.MaxFloat32, -math.MaxFloat32}}
+	for _, b := range blocks {
+		if b.Room != uuid.MustParse(galleryGUID) {
+			continue
+		}
+		g.blocks = append(g.blocks, b)
+		for _, a := range [2]int{0, 2} {
+			k := a / 2
+			g.lo[k] = min(g.lo[k], b.Center[a]-b.Size[a]/2)
+			g.hi[k] = max(g.hi[k], b.Center[a]+b.Size[a]/2)
+		}
+	}
+	if len(g.blocks) == 0 {
+		return nil
+	}
+	return g
+}
+
+// distance is how far p is from the gallery's floor plan.
+func (g *galleryLoad) distance(p mgl32.Vec3) float32 {
+	dx := max(g.lo[0]-p[0], 0, p[0]-g.hi[0])
+	dz := max(g.lo[1]-p[2], 0, p[2]-g.hi[1])
+	return float32(math.Hypot(float64(dx), float64(dz)))
+}
+
+// GalleryResident reports whether the gallery's bodies and board scripts
+// are loaded. Sessions that do not stream keep it loaded.
+func (s *Session) GalleryResident() bool { return s.gallery == nil || !s.gallery.away }
+
+// galleryAtRest holds when no board is chasing and the gate is still:
+// unloading then stops nothing halfway. (The gate's counter runs while
+// unloaded, but its body is placed only on load.)
+func (s *Session) galleryAtRest() bool {
+	g := s.hall.Gallery
+	for i := range g.Dial {
+		goal := 0
+		if g.Dial[i] == Pattern(i) {
+			goal = 8
+		}
+		if g.Wait[i] != 0 || g.Columns[i] != goal {
+			return false
+		}
+	}
+	return g.Gate == 0 && !s.hall.Pumps || g.Gate == 60 && s.hall.Pumps
+}
+
+func (s *Session) updateGallery() error {
+	g := s.gallery
+	if g == nil {
+		return nil
+	}
+	d := g.distance(s.Position())
+	switch {
+	case g.away && d < galleryReload:
+		if err := s.installBodies(g.blocks); err != nil {
+			return err
+		}
+		s.objects().Propagate()
+		g.away = false
+		s.startBoards()
+	case !g.away && d > galleryLeave && s.galleryAtRest():
+		// The board scripts end on their next tick: their owners are gone.
+		if err := s.releaseBodies(g.blocks); err != nil {
+			return err
+		}
+		g.away = true
+	}
+	return nil
 }

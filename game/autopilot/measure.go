@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"
 )
 
@@ -14,6 +15,10 @@ func (p Pilot) measure(name string) error {
 	switch name {
 	case "patrol-laps":
 		return p.patrolLaps()
+	case "walk120":
+		return p.walk120()
+	case "perimeter":
+		return p.perimeter()
 	case "stairs-walk", "stairs-run", "ramp-20":
 		return p.roundTrip(name)
 	default:
@@ -174,4 +179,118 @@ func (p Pilot) patrolLaps() error {
 		}
 	}
 	return &PredicateFailure{"patrol-laps", fmt.Sprintf("stalled after %d visits", visits)}
+}
+
+// walk120 runs from the depot door along the centre aisle for 120 ticks.
+// It covers at least 8 m, is on the floor for 95% of the ticks and never
+// stalls for five ticks running.
+func (p Pilot) walk120() error {
+	s := p.Session
+	start := s.Position()
+	if d := start.Sub(session.StartPosition("depot-door").Feet); d.Len() > .06 {
+		return fmt.Errorf("walk120 needs the depot door, got %v", start)
+	}
+	route := [...][2]float32{{10, -49.6}, {10, -64}}
+	leg, covered := 0, float32(0)
+	var grounded, still, stalled int
+	last := start
+	for range 120 {
+		pos := s.Position()
+		if leg == 0 && math.Hypot(float64(route[0][0]-pos[0]), float64(route[0][1]-pos[2])) < .3 {
+			leg = 1
+		}
+		dx, dz := float64(route[leg][0]-pos[0]), float64(route[leg][1]-pos[2])
+		dist := math.Hypot(dx, dz)
+		yaw, _ := s.Angles()
+		sn, cs := math.Sincos(float64(yaw))
+		f := session.Frame{Right: float32((cs*dx + sn*dz) / dist), Forward: float32((sn*dx - cs*dz) / dist), Run: true}
+		if err := p.send(f); err != nil {
+			return err
+		}
+		now := s.Position()
+		step := now.Sub(last)
+		step[1] = 0
+		covered += step.Len()
+		last = now
+		if s.OnFloor() {
+			grounded++
+		}
+		if step.Len() < .01 {
+			still++
+			stalled = max(stalled, still)
+		} else {
+			still = 0
+		}
+	}
+	if covered < 8 || grounded*100 < 95*120 || stalled >= 5 {
+		return &PredicateFailure{"walk120", fmt.Sprintf("covered %.2f m to %v, on floor %d/120, longest stall %d ticks", covered, s.Position(), grounded, stalled)}
+	}
+	return nil
+}
+
+// perimeter walks the yard's loop from the south gate at walking pace,
+// over the sculpted ground and its 0.35 m humps. The Keeper must stay on
+// the ground, never stall, and top every hump.
+func (p Pilot) perimeter() error {
+	s := p.Session
+	start := s.Position()
+	gate := session.StartPosition("gate").Feet
+	if d := start.Sub(gate); math.Hypot(float64(d[0]), float64(d[2])) > .06 {
+		return fmt.Errorf("perimeter needs the south gate, got %v", start)
+	}
+	walk := rooms.PerimeterWalk
+	length := 0.0
+	for i := 1; i < len(walk); i++ {
+		length += math.Hypot(float64(walk[i][0]-walk[i-1][0]), float64(walk[i][1]-walk[i-1][1]))
+	}
+	limit := int(1.25 * 60 * length / 1.6)
+	var ticks, grounded, still, stalled int
+	var topped [len(rooms.YardBumps)]bool
+	last := start
+	for leg := 0; leg < len(walk); {
+		pos := s.Position()
+		dx, dz := float64(walk[leg][0]-pos[0]), float64(walk[leg][1]-pos[2])
+		dist := math.Hypot(dx, dz)
+		if dist < .3 {
+			leg++
+			continue
+		}
+		if ticks >= limit {
+			return &PredicateFailure{"perimeter", fmt.Sprintf("leg %d unfinished at %v after %d ticks", leg, pos, ticks)}
+		}
+		yaw, _ := s.Angles()
+		sn, cs := math.Sincos(float64(yaw))
+		if err := p.send(session.Frame{Right: float32((cs*dx + sn*dz) / dist), Forward: float32((sn*dx - cs*dz) / dist)}); err != nil {
+			return err
+		}
+		ticks++
+		now := s.Position()
+		if s.OnFloor() {
+			grounded++
+		}
+		step := now.Sub(last)
+		step[1] = 0
+		if step.Len() < .01 {
+			still++
+			stalled = max(stalled, still)
+		} else {
+			still = 0
+		}
+		last = now
+		for i, b := range rooms.YardBumps {
+			if math.Hypot(float64(now[0]-b[0]), float64(now[2]-b[1])) < .3 && now[1] > rooms.YardHeight(b[0], b[1])-.06 {
+				topped[i] = true
+			}
+		}
+	}
+	over := 0
+	for _, t := range topped {
+		if t {
+			over++
+		}
+	}
+	if grounded*100 < ticks*95 || stalled >= 5 || over != len(topped) {
+		return &PredicateFailure{"perimeter", fmt.Sprintf("%.0f m in %d ticks, on floor %d, longest stall %d ticks, humps topped %d/%d", length, ticks, grounded, stalled, over, len(topped))}
+	}
+	return nil
 }

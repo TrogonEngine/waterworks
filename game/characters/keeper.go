@@ -3,6 +3,7 @@ package characters
 import (
 	"crypto/sha256"
 	"fmt"
+	"io/fs"
 	"slices"
 
 	"github.com/trogonengine/animation"
@@ -50,4 +51,30 @@ func KeeperRig() (anim.Rig, int, [32]byte, error) {
 	}
 	r := *d.rig
 	return r, d.hand, d.hash, nil
+}
+
+// TenderRig decodes the tender's hierarchy and clips without a renderer.
+func TenderRig() (anim.Rig, error) {
+	paths, err := fs.Glob(files, "baked/tender-*.bin")
+	if err != nil {
+		return anim.Rig{}, err
+	}
+	for _, path := range paths {
+		b, err := files.ReadFile(path)
+		if err != nil {
+			return anim.Rig{}, err
+		}
+		_, obj, err := assets.Decode(b, assets.DefaultLimits())
+		if err != nil {
+			return anim.Rig{}, err
+		}
+		if m, ok := obj.(*assets.Model); ok {
+			r, err := anim.FromModel(m, 0)
+			if err != nil {
+				return anim.Rig{}, err
+			}
+			return *r, nil
+		}
+	}
+	return anim.Rig{}, fmt.Errorf("missing tender model")
 }

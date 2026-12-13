@@ -50,7 +50,7 @@ const (
 type Frame struct {
 	Tick                       uint64
 	Right, Forward, Yaw, Pitch float32
-	Run, Interact              bool
+	Run, Interact, Hold        bool // Hold: interact is down
 	Command                    Command
 	Value                      float32
 }
@@ -59,7 +59,7 @@ type Frame struct {
 func Actions(m *core.ActionMap, a core.ActionSnapshot, p settings.Preferences, focusLost bool) Frame {
 	const radiansPerUnit = .0025
 	scale := float32(radiansPerUnit) * p.Sensitivity
-	f := Frame{Tick: a.Tick, Right: a.MoveX, Forward: a.MoveY, Yaw: a.LookX * scale, Pitch: a.LookY * scale, Run: a.Down&m.Action("run") != 0, Interact: a.Pressed&m.Action("interact") != 0}
+	f := Frame{Tick: a.Tick, Right: a.MoveX, Forward: a.MoveY, Yaw: a.LookX * scale, Pitch: a.LookY * scale, Run: a.Down&m.Action("run") != 0, Interact: a.Pressed&m.Action("interact") != 0, Hold: a.Down&m.Action("interact") != 0}
 	if a.Pressed&m.Action("drop") != 0 && !f.Interact {
 		f.Command = Drop
 	}
@@ -78,6 +78,9 @@ func Actions(m *core.ActionMap, a core.ActionSnapshot, p settings.Preferences, f
 // Session owns its app so render-only plugins never enter the replay header.
 type Session struct {
 	sluice    *sluiceLoad
+	gallery   *galleryLoad
+	depot     depotRuntime
+	yard      yardRuntime
 	dormant   dormantRooms
 	rig       anim.Rig
 	handR     int
@@ -127,7 +130,11 @@ func NewLevel(seed uint64, p settings.Preferences, sources *rooms.Bundle) (*Sess
 
 func newLevel(seed uint64, p settings.Preferences, sources *rooms.Bundle, sluice *sluiceLoad) (*Session, error) {
 	s := &Session{sluice: sluice, monitor: new(script.Monitor), profile: p, audio: [5]float32{p.Master, p.Music, p.SFX, p.Voice, p.UI}}
-	s.app = core.NewApp(store.NewSimulation(), collision.New(), s)
+	yard, err := s.yardAssets()
+	if err != nil {
+		return nil, err
+	}
+	s.app = core.NewApp(store.NewSimulation(), yard, collision.New(), s)
 	if err := s.app.Start(); err != nil {
 		return nil, err
 	}
@@ -291,6 +298,9 @@ func (s *Session) load(sources *rooms.Bundle) error {
 	if err := s.installBodies(blocks); err != nil {
 		return err
 	}
+	if s.sluice != nil {
+		s.gallery = newGalleryLoad(blocks)
+	}
 	s.keeper, err = s.spawn(uuid.MustParse("d288b276-bb12-426c-a58c-9d86c1158daf"), mgl32.Vec3{0, 0, 3.2})
 	if err != nil {
 		return err
@@ -301,6 +311,12 @@ func (s *Session) load(sources *rooms.Bundle) error {
 	}
 	body.(*physics.CharacterBody).Layer = 2
 	body.(*physics.CharacterBody).Mask = 1 | 16 | 32
+	if err := s.initDepot(blocks); err != nil {
+		return err
+	}
+	if err := s.initYard(blocks); err != nil {
+		return err
+	}
 	if err := s.initHall(); err != nil {
 		return err
 	}
@@ -389,9 +405,11 @@ func (s *Session) Step(f Frame) error {
 	}
 	s.animate()
 	if s.sluice != nil {
-		return s.updateSluice()
+		if err := s.updateSluice(); err != nil {
+			return err
+		}
 	}
-	return nil
+	return s.updateGallery()
 }
 
 func (s *Session) Header() core.ReplayHeader {
@@ -413,6 +431,9 @@ func (s *Session) Hash() uint64 {
 		h.Uint64(uint64(l.phase))
 		h.Uint64(l.requested)
 		h.UUID(s.hall.FuseRoom)
+	}
+	if g := s.gallery; g != nil && g.away {
+		h.String("waterworks.gallery.away")
 	}
 	for _, v := range s.audio {
 		h.Float32(v)

@@ -1,0 +1,16 @@
+//go:build !agentapi
+
+package main
+
+import (
+	"flag"
+	"log/slog"
+
+	"github.com/trogonengine/core"
+)
+
+// addAgentFlags registers nothing: the agent API is only in builds with
+// the agentapi tag (agent_host.go).
+func addAgentFlags(*flag.FlagSet) {}
+
+func (*editor) agentPlugins(*slog.Logger) ([]core.Plugin, error) { return nil, nil }

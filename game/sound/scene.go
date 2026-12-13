@@ -12,10 +12,11 @@ import (
 )
 
 type Scene struct {
-	edges       [5]uint8
+	edges       [6]uint8
 	out         a.Output
 	pump        [3]*a.Clip
 	water       water
+	depot       depot
 	hum         a.Sound
 	humming     bool
 	click, hiss *a.Clip
@@ -30,7 +31,7 @@ type Scene struct {
 
 // Generate mono loops with integral periods until authored assets arrive.
 func New(out a.Output) *Scene {
-	s := &Scene{out: out, water: newWater()}
+	s := &Scene{out: out, water: newWater(), depot: newDepot()}
 	if entry, err := rooms.EntryLighting(); err == nil {
 		// A tenth of a second holds twelve complete cycles at 120 Hz.
 		clip := &a.Clip{Format: a.Format{Rate: 48000, Channels: 1}, PCM: make([]float32, 4800), LoopEnd: 4800}
@@ -89,7 +90,9 @@ func Listener(sim *session.Session) a.Pose {
 	p[1] += 1.6
 	yaw, _ := sim.Angles()
 	var room uint8
-	if p[0] >= 16.1 {
+	if p[2] < -46.5 && p[0] > -4.2 {
+		room = DepotRoom
+	} else if p[0] >= 16.1 {
 		room = 5
 	} else if p[0] > 12.1 {
 		room = 4
@@ -114,6 +117,7 @@ func (s *Scene) Update(sim *session.Session, p settings.Preferences) {
 		closed   bool
 	}{
 		{0, 1, h.Door < 60}, {1, 2, false}, {2, 3, h.Gallery.Gate < 60}, {2, 4, h.Store.Doors[0] < 30}, {4, 5, h.Store.Doors[1] < 30},
+		{2, DepotRoom, h.Valves.Gate < 60},
 	} {
 		state := uint8(1)
 		if edge.closed {
@@ -135,6 +139,7 @@ func (s *Scene) Update(sim *session.Session, p settings.Preferences) {
 	listener := Listener(sim)
 	send(a.Command{Kind: a.Listener, Sound: a.Sound{Pose: listener}})
 	s.water.update(sim, listener, send)
+	s.depot.update(sim, send)
 	// Let the sound carry through the open door until the actual cutoff.
 	var distance2 float32
 	for i, v := range listener.Position {

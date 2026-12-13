@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "mutation": {
+    "hook": "no-wake-transition",
+    "step": 8,
+    "expect": "tenders-awake"
+  },
+  "name": "refgame.r7.wake",
+  "seed": 7,
+  "world": "play",
+  "rooms": [
+    "waterworks",
+    "sluice",
+    "pumps",
+    "gallery",
+    "store",
+    "maps",
+    "depot"
+  ],
+  "steps": [
+    {
+      "start": "depot-door"
+    },
+    {
+      "walk": [
+        10,
+        -49.6
+      ]
+    },
+    {
+      "walk": [
+        10,
+        -62.5
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -62.5
+      ]
+    },
+    {
+      "walk": [
+        6,
+        -64.9
+      ]
+    },
+    {
+      "walk": [
+        9.2,
+        -64.9
+      ]
+    },
+    {
+      "face": 0
+    },
+    {
+      "assert": "switch"
+    },
+    {
+      "hold": 90
+    },
+    {
+      "assert": "thrown"
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 200
+    },
+    {
+      "checkpoint": true
+    },
+    {
+      "wait": 200
+    },
+    {
+      "assert": "tenders-awake"
+    },
+    {
+      "wait": 20
+    },
+    {
+      "assert": "tenders-idle"
+    }
+  ]
+}
