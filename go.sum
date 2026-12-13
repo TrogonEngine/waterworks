@@ -42,8 +42,6 @@ github.com/trogonengine/goffi v0.6.9-0.20261213003626-41d17de267ef h1:/DKKxtORFG
 github.com/trogonengine/goffi v0.6.9-0.20261213003626-41d17de267ef/go.mod h1:wfoxNsJkU+5RFbV1kNN1kunhc1lFHuJKK3zpgx08/uM=
 github.com/trogonengine/gogpu v0.56.1-0.20261213011205-7436d97910e5 h1:GHbu887p3TASQlWC14J48ZnitNF+URB/lzDVf1RPUu0=
 github.com/trogonengine/gogpu v0.56.1-0.20261213011205-7436d97910e5/go.mod h1:jB0aWq9HzJ58+bCJnx5qgoAMZEPwhYBfZKpKemLwNAA=
-github.com/trogonengine/naga v0.22.9-0.20261213003058-c7d3a4fd8451 h1:iKHj0Bp4FBc7DW6NMGeyoNTHZvoWVe3Mgud/u4bVh38=
-github.com/trogonengine/naga v0.22.9-0.20261213003058-c7d3a4fd8451/go.mod h1:15sQaHKkbqXcwTN+hHYGLsA0WBBnkmYzne/eF5p5WEg=
 github.com/trogonengine/navigation v0.0.0-20261213011710-baa024ec22e0 h1:QWn5fv9NtPk2ORf3c+lz9ukkKVeEcsj56F7jMuItvac=
 github.com/trogonengine/navigation v0.0.0-20261213011710-baa024ec22e0/go.mod h1:YPSC7TUIwr3YrVOK6We419/vatwK5nR3L0Zccd1KQfA=
 github.com/trogonengine/physics v0.0.0-20261213011710-1fd163b4c956 h1:GW1PBOm2bhPy/8G7Sccnho0NbUPHi3JjmP4K4Kvaf88=
@@ -52,6 +50,8 @@ github.com/trogonengine/playtest v0.0.0-20261213010916-4f7a5c2a59da h1:/C3xxpvPG
 github.com/trogonengine/playtest v0.0.0-20261213010916-4f7a5c2a59da/go.mod h1:VS870eZsi2Yc8Szjls2XVKfP+edGVxL0Rq3S9iNa6HQ=
 github.com/trogonengine/render v0.0.0-20261213015112-2f7d738f8449 h1:gwJAQ1XPRcdji17b8sQQLsTJc2pivEBjCtNxH5iRRRA=
 github.com/trogonengine/render v0.0.0-20261213015112-2f7d738f8449/go.mod h1:jXHyJ/X9GoUEEF1GkY8LugXT9USjqU1eaM/cRk+4WdU=
+github.com/trogonengine/shader v0.22.9-0.20261213003058-c7d3a4fd8451 h1:4weu41UXqFlIWxO5uXqRECHHo/WJ4DC481LxF1INsoM=
+github.com/trogonengine/shader v0.22.9-0.20261213003058-c7d3a4fd8451/go.mod h1:15sQaHKkbqXcwTN+hHYGLsA0WBBnkmYzne/eF5p5WEg=
 github.com/trogonengine/trogon v0.0.0-20261213024203-e788de2ce264 h1:ul8ieZjw5mCjGT8aFkvEsk9QJPHDKM75Zoyu5T5jkg0=
 github.com/trogonengine/trogon v0.0.0-20261213024203-e788de2ce264/go.mod h1:tficEMSaEZKTnWR1/5fGHO0jy9yvlrJi2M4XmufX0S4=
 github.com/trogonengine/ui v0.0.0-20261213023417-4880990b6629 h1:C3uoMoioFTRsgNbZZrEyUL4W5wg2BxRE4ZgbP27pmJU=
