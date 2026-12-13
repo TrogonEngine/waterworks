@@ -45,13 +45,14 @@ func buildHostBinaries(t *testing.T, dir string) (headless, bridge string) {
 }
 
 // startHost runs the headless binary as an agent API host on backend.
-func startHost(t *testing.T, bin, backend string) *hostProcs {
+func startHost(t *testing.T, bin, backend string, flags ...string) *hostProcs {
 	t.Helper()
 	dir := agenthost.SocketDir(t)
 	h := &hostProcs{dir: dir, socket: filepath.Join(dir, "agent.sock"), tokens: filepath.Join(dir, "tokens.json")}
 	agenthost.WriteTokens(t, h.tokens, agenthost.TokenEntry{AgentID: "builder", Token: hostToken, Scopes: agenthost.BuilderScopes})
 	h.headless = exec.Command(bin, "-backend", backend, "-agent-socket", h.socket, "-token-file", h.tokens,
 		"-agent-audit", filepath.Join(dir, "audit.log"))
+	h.headless.Args = append(h.headless.Args, flags...)
 	h.headless.Stdout, h.headless.Stderr = &h.out, &h.out
 	if err := h.headless.Start(); err != nil {
 		t.Fatal(err)
@@ -150,6 +151,26 @@ func TestAgentHostEndToEndSoftware(t *testing.T) {
 	// The camera looks at (0, 1, 0), inside the ball: the centre is red.
 	if p := after.NRGBAAt(80, 45); p.R < 40 || int(p.R)*10 < int(p.G)*13 || int(p.R)*10 < int(p.B)*13 {
 		t.Errorf("the centre pixel is %v, not the red ball", p)
+	}
+
+	// Repeat the same camera and room through the agent API with FXAA.
+	// This bypasses the command's standalone PNG output path.
+	filtered := startHost(t, headless, "software", "-aa=fxaa")
+	m2 := agenthost.StartBridge(t, bridge, filtered.socket, "builder", filtered.tokens)
+	_, aa := agenthost.Session(t, m2)
+	diff := agenthost.Changed(after, aa)
+	// Even the centre has a lighting gradient. Allow up to three levels
+	// of subpixel colour variation there.
+	center := after.PixOffset(80, 45)
+	for i := center; i < center+3; i++ {
+		delta := int(after.Pix[i]) - int(aa.Pix[i])
+		if delta < -3 || delta > 3 {
+			t.Fatalf("ball centre changed from %v to %v", after.NRGBAAt(80, 45), aa.NRGBAAt(80, 45))
+		}
+	}
+	t.Logf("FXAA changed %d of %d pixels by more than 30 RGB levels", diff, len(aa.Pix)/4)
+	if diff == 0 || diff >= len(aa.Pix)/4/10 {
+		t.Error("expected localized edge filtering")
 	}
 }
 

@@ -20,16 +20,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"image"
 	"os"
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
 	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
-	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 )
 
 func main() {
@@ -54,7 +51,6 @@ func projectScenes() map[string]headless.Scene {
 }
 
 func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
-	aa := windowcfg.AntiAliasing(fs, "off")
 	route := fs.String("route", "", "render the final game camera of a Waterworks scenario")
 	replay := addReplayFlags(fs)
 	scenarios := addScenarioFlags(fs)
@@ -69,17 +65,6 @@ func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 		o.LocalBounds = roomview.LocalBounds
 		if handled, err := replay(); handled {
 			return true, err
-		}
-		if *aa != "" {
-			o.Render = func(r *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {
-				if err := r.SetAntiAliasing(*aa); err != nil {
-					return err
-				}
-				if err := r.PrewarmBuiltins(); err != nil {
-					return err
-				}
-				return headless.RenderSettled(r, p, img.Pix)
-			}
 		}
 		return false, configureRoute(o, *route, nil)
 	}
