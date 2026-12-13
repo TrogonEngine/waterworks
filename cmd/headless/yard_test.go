@@ -166,6 +166,7 @@ func TestGoldenYardDrawsAndRockLODs(t *testing.T) {
 // the yard's ground must hold still (cascade shimmer).
 func TestGoldenYardCascades(t *testing.T) {
 	requireVulkanGoldens(t)
+	checkYardShadowReach(t)
 	const w, h = 320, 180
 	y := newYardApp(t, "../../testdata/captures/yard.json", w, h, shimmerShadowSize)
 	eye, at := mgl32.Vec3{-3, 5.5, 42}, mgl32.Vec3{-9, 0, 14}
@@ -175,7 +176,7 @@ func TestGoldenYardCascades(t *testing.T) {
 	blocks := yardBlocks(t)
 	var frames []shimmerFrame
 	var images []*image.NRGBA
-	var unshadowed, nearOnly shimmerFrame
+	var unshadowed shimmerFrame
 	for k := range shimmerFrames {
 		off := right.Mul(shimmerStepRight * float32(k)).Add(up.Mul(shimmerStepUp * float32(k)))
 		p := y.frame(eye.Add(off), at.Add(off), 55)
@@ -191,32 +192,8 @@ func TestGoldenYardCascades(t *testing.T) {
 			p.Sun.Shadows = false
 			img, _ := y.draw(p)
 			unshadowed = shimmerFrame{luma: lumaOf(img), vp: f.vp, eye: f.eye}
-			p.Sun.Shadows, p.Sun.ShadowDistance = true, 28
-			img, _ = y.draw(p)
-			nearOnly = shimmerFrame{luma: lumaOf(img), vp: f.vp, eye: f.eye}
+			p.Sun.Shadows = true
 		}
-	}
-	// Shadowed ground 30 to 60 m away, with 60 m and with 28 m cascades.
-	farShadow := func(f shimmerFrame) int {
-		n := 0
-		for py := range h {
-			for px := range w {
-				g, ok := yardGroundHit(frames[0], px, py, w, h, blocks)
-				if !ok || g.Sub(frames[0].eye).Len() < 30 {
-					continue
-				}
-				i := py*w + px
-				if unshadowed.luma[i]-f.luma[i] >= shimmerDropLuma {
-					n++
-				}
-			}
-		}
-		return n
-	}
-	far60, far28 := farShadow(frames[0]), farShadow(nearOnly)
-	t.Logf("ground pixels shadowed beyond 30 m: %d with 60 m cascades, %d with 28 m", far60, far28)
-	if far60 < 40 || far28*4 > far60 {
-		t.Fatalf("cascades do not reach the far yard: %d shadowed beyond 30 m, %d at 28 m", far60, far28)
 	}
 	for k := 1; k < len(frames); k++ {
 		s := compareYardShimmer(unshadowed, frames[k-1], frames[k], w, h, blocks)
@@ -263,7 +240,7 @@ func TestGoldenYardVisibleFromHall(t *testing.T) {
 					t.Fatalf("%s: yard point %v out of view", shot.name, g)
 				}
 				c := img.NRGBAAt(int(px), int(py))
-				if int(c.G) > int(c.B)+8 {
+				if int(c.G) > int(c.B)+6 {
 					ground++
 				} else {
 					sky++
@@ -402,4 +379,50 @@ func compareYardShimmer(u, a, b shimmerFrame, w, h int, blocks [][2]mgl32.Vec3) 
 		}
 	}
 	return s
+}
+
+// checkYardShadowReach looks south down the yard from the hall at 1280 x
+// 720: ground 30 to 60 m away is in shadow (the south fence's, the
+// gate's, the rocks') with the yard's 60 m cascades, and lit with 28 m.
+func checkYardShadowReach(t *testing.T) {
+	t.Helper()
+	const w, h = 1280, 720
+	y := newYardApp(t, "../../testdata/captures/yard.json", w, h, 0)
+	p := y.frame(mgl32.Vec3{-2, 6, 5.5}, mgl32.Vec3{-2, 0, 40}, 60)
+	if p.Sun.ShadowDistance != 60 {
+		t.Fatalf("yard shadow distance %v", p.Sun.ShadowDistance)
+	}
+	v := p.Views[0]
+	view := shimmerFrame{vp: v.Proj.Mul4(v.View), eye: v.View.Inv().Col(3).Vec3()}
+	lit, _ := y.draw(p)
+	p.Sun.Shadows = false
+	bare, _ := y.draw(p)
+	p.Sun.Shadows, p.Sun.ShadowDistance = true, 28
+	near, _ := y.draw(p)
+	litL, bareL, nearL := lumaOf(lit), lumaOf(bare), lumaOf(near)
+	blocks := yardBlocks(t)
+	var far60, far28 int
+	for py := range h {
+		for px := range w {
+			g, ok := yardGroundHit(view, px, py, w, h, blocks)
+			if d := g.Sub(view.eye).Len(); !ok || d < 30 || d > 60 {
+				continue
+			}
+			i := py*w + px
+			if bareL[i]-litL[i] >= shimmerDropLuma {
+				far60++
+			}
+			if bareL[i]-nearL[i] >= shimmerDropLuma {
+				far28++
+			}
+		}
+	}
+	if dir := os.Getenv("GOD3_ROOM_REVIEW"); dir != "" {
+		writePNG(t, filepath.Join(dir, "yard-south-60m.png"), lit)
+		writePNG(t, filepath.Join(dir, "yard-south-28m.png"), near)
+	}
+	t.Logf("ground pixels in shadow 30 to 60 m away: %d with 60 m cascades, %d with 28 m", far60, far28)
+	if far60 < 500 || far28*10 > far60 {
+		t.Fatalf("cascades do not reach the far yard: %d shadowed 30 to 60 m away, %d at 28 m", far60, far28)
+	}
 }

@@ -176,7 +176,7 @@ func (e *editor) createRoom(name string) error {
 func (e *editor) navigateScenes(redo bool) error {
 	var removed []string
 	var manifest bool
-	err := document.NavigateChecked(e.sceneDocuments(), redo, func(d *document.Document, component string, payload []byte) error {
+	err := document.UndoOwnChecked(e.sceneDocuments(), redo, func(d *document.Document, component string, payload []byte) error {
 		if d != e.opened[e.level] || component != "waterworks.level" {
 			return nil
 		}

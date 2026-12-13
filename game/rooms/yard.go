@@ -147,15 +147,15 @@ func YardRocks() [20]Rock {
 
 // rockRadius is the rock's radius in object units, inside a unit cube.
 func rockRadius(theta, phi float64) float64 {
-	return .42 + .045*math.Sin(2*theta+.7)*math.Cos(3*phi) + .03*math.Cos(3*theta)*math.Sin(2*phi+1.1) + .02*math.Sin(5*phi)
+	return .42 + .05*math.Sin(2*theta+.7)*math.Cos(3*phi) + .035*math.Cos(3*theta)*math.Sin(2*phi+1.1)
 }
 
-// YardRockMesh is a boulder of 32 rings and 64 segments with two coarser
+// YardRockMesh is a boulder of 48 rings and 96 segments with two coarser
 // levels that skip every other and every fourth ring and segment. Each
 // level's error is the most a skipped vertex strays from the surface
 // the level draws.
 func YardRockMesh() *gfx.MeshData {
-	const rings, segs = 32, 64
+	const rings, segs = 48, 96
 	m := &gfx.MeshData{Label: "rock"}
 	pos := func(i, j int) mgl32.Vec3 {
 		theta := math.Pi * float64(i) / rings

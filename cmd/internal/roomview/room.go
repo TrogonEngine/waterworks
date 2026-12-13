@@ -174,7 +174,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			if err != nil {
 				return err
 			}
-			*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardRockMesh, Color: mgl32.Vec4{.5, .48, .43, 1}}
+			*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardRockMesh, Color: mgl32.Vec4{.3, .28, .25, 1}}
 			st.Get(e, world.TransformComponentID).(*world.Transform).Rotation = b.Rotation
 			continue
 		}

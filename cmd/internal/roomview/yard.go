@@ -37,7 +37,7 @@ var (
 func (y *yardView) build(spawn func(point, point, core.ComponentID) (world.Entity, any), mesh func(testscene.Shape, point, point, point) world.Entity) {
 	ground, raw := spawn(point{}, point{1, 1, 1}, gfx.MeshInstanceComponentID)
 	if raw != nil {
-		*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardGroundMesh, Color: mgl32.Vec4{.36, .42, .28, 1}}
+		*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardGroundMesh, Color: mgl32.Vec4{.16, .24, .1, 1}}
 	}
 	y.ground = ground
 	// The water is a slab over the basin; pose sets its height.
