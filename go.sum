@@ -52,8 +52,8 @@ github.com/trogonengine/playtest v0.0.0-20261213005230-76e82de48ea0 h1:7EwzL35Ph
 github.com/trogonengine/playtest v0.0.0-20261213005230-76e82de48ea0/go.mod h1:VS870eZsi2Yc8Szjls2XVKfP+edGVxL0Rq3S9iNa6HQ=
 github.com/trogonengine/render v0.0.0-20261213005449-19cf94a1fa32 h1:TJSPjZuzAH8YBLtQueyFob9kMw/b/XuxNkJAx5aYsbU=
 github.com/trogonengine/render v0.0.0-20261213005449-19cf94a1fa32/go.mod h1:YOz/yA+EgAwwQvS10eZD9V9Svj6c6l8HbF8sCvnPCdM=
-github.com/trogonengine/trogon v0.0.0-20261213005450-f2baeeee76a0 h1:yiaO1ZAGlyrSSzKfaaFp+xcoNpCrfVwJnSpTXxyLllU=
-github.com/trogonengine/trogon v0.0.0-20261213005450-f2baeeee76a0/go.mod h1:Nv4rCYf4rL/DhIODEotaMv1sZqEV+aecLF0YhJ+yLBI=
+github.com/trogonengine/trogon v0.0.0-20261213005537-514dce6234ab h1:xkdu9LALbd4UEneIJvpvIrXxEV/vmJp2kDoeQtTpuJ0=
+github.com/trogonengine/trogon v0.0.0-20261213005537-514dce6234ab/go.mod h1:Nv4rCYf4rL/DhIODEotaMv1sZqEV+aecLF0YhJ+yLBI=
 github.com/trogonengine/ui v0.0.0-20261213005449-7deecbba88c2 h1:x9jSOrLKQ7c4Cy9sxPZBCVdeE8K/O0Z5dnJ5OROGVHk=
 github.com/trogonengine/ui v0.0.0-20261213005449-7deecbba88c2/go.mod h1:8cdE/ap/MuXtVj10MxfQRYM1dAEvgcEViAvJJ7zngUs=
 github.com/trogonengine/wgpu v0.0.0-20261213005231-85730d3f155b h1:QvfxFRC2BKyX35VUHDgeTR7NK7AJ79B6tnbiauFCLyY=

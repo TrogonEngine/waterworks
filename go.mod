@@ -38,7 +38,7 @@ require (
 	github.com/trogonengine/physics v0.0.0-20261213005449-8d9c616eacc1
 	github.com/trogonengine/playtest v0.0.0-20261213005230-76e82de48ea0
 	github.com/trogonengine/render v0.0.0-20261213005449-19cf94a1fa32
-	github.com/trogonengine/trogon v0.0.0-20261213005450-f2baeeee76a0
+	github.com/trogonengine/trogon v0.0.0-20261213005537-514dce6234ab
 )
 
 // Use the TrogonEngine forks at these versions so workspace checkouts still take precedence.
