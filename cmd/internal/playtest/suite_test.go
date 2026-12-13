@@ -15,6 +15,8 @@ import (
 
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"
+	"github.com/trogonengine/waterworks/game/session"
+	"github.com/trogonengine/waterworks/game/settings"
 )
 
 func testLevel(t *testing.T) *rooms.Bundle {
@@ -77,6 +79,20 @@ func TestSliceWithAndWithoutLastInteraction(t *testing.T) {
 	}
 	if bad.Failure == "" || bad.Predicate != "pumps" || bad.Action != good.Action || bad.Step != good.Step || bad.Tick != good.Tick || bad.Hash == good.Hash || bad.ScenarioHash == good.ScenarioHash {
 		t.Fatalf("fault %+v", bad)
+	}
+	// The headless route uses Pilot.Run directly. It must identify the
+	// same failing instruction as the editor and CLI, including its tick.
+	s, err := session.New(sc.Seed, settings.Defaults("en"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	pilot := autopilot.Offline(s, s.Step)
+	err = pilot.Run(altered, false)
+	want := fmt.Sprintf("%s step %d at tick %d: ", sc.Name, bad.Step, bad.Tick)
+	var failure *autopilot.PredicateFailure
+	if !errors.As(err, &failure) || failure.Name != bad.Predicate || !strings.HasPrefix(err.Error(), want) {
+		t.Fatalf("route error %v, want %q for %s", err, want, bad.Predicate)
 	}
 	var decoded Case
 	evidence := bad.Evidence()

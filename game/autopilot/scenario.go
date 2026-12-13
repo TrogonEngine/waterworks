@@ -164,7 +164,7 @@ func (f *PredicateFailure) Error() string { return f.Detail }
 func (p Pilot) Run(sc Scenario, restore bool) error {
 	for i, step := range sc.Steps {
 		if err := p.RunStep(step, restore); err != nil {
-			return fmt.Errorf("%s step %d at tick %d: %w", sc.Name, i, p.Session.Tick(), err)
+			return fmt.Errorf("%s step %d at tick %d: %w", sc.Name, i+1, p.Session.Tick(), err)
 		}
 	}
 	return nil
