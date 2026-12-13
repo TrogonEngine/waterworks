@@ -29,16 +29,16 @@ require (
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/agents v0.0.0-20261213011710-3d654ad24804
+	github.com/trogonengine/agents v0.0.0-20261213015113-401c2239642d
 	github.com/trogonengine/animation v0.0.0-20261213011710-31412a19754f
 	github.com/trogonengine/assets v0.0.0-20261213011710-7b216578c1b8
 	github.com/trogonengine/core v0.0.0-20261213010916-26ec47ad9a0d
-	github.com/trogonengine/editor v0.0.0-20261213011710-1700fba6d51a
+	github.com/trogonengine/editor v0.0.0-20261213015113-bf35478b70d3
 	github.com/trogonengine/navigation v0.0.0-20261213011710-baa024ec22e0
 	github.com/trogonengine/physics v0.0.0-20261213011710-1fd163b4c956
 	github.com/trogonengine/playtest v0.0.0-20261213010916-4f7a5c2a59da
-	github.com/trogonengine/render v0.0.0-20261213011710-965525061f0d
-	github.com/trogonengine/trogon v0.0.0-20261213011710-3f8419ec1d4a
+	github.com/trogonengine/render v0.0.0-20261213015112-2f7d738f8449
+	github.com/trogonengine/trogon v0.0.0-20261213015113-0e31e09242fa
 )
 
 // Use the TrogonEngine forks at these versions so workspace checkouts still take precedence.
