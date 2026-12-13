@@ -172,12 +172,15 @@ func measureRoomDraws(t *testing.T, backend gfx.Backend) {
 	t.Logf("%s %s Default %dx%d", r.Caps().Backend, r.Caps().Adapter, w, h)
 	for _, cp := range checkpoints {
 		check(host.sim.Restore(cp))
-		// Rewind changes the visibility set. Settle deferred rooms before measuring.
-		for i := 0; i < 4 && host.view.Streaming(host.sim); i++ {
+		// The route ends in the hub, where the yard's parts are deferred.
+		// Rewound to room 2, the yard is in view again: let the view bring
+		// it back, then rewind once more so the measured frame is cp's.
+		for i := 0; host.view.Streaming(host.sim) && i < 10; i++ {
 			host.view.Stream(wd, host.sim, check)
 			check((core.ManualDriver{}).Step(app))
 			check(host.presentationErr)
 		}
+		check(host.sim.Restore(cp))
 		if !host.sim.SluiceActive() || host.view.Streaming(host.sim) {
 			t.Fatal("room or neighbours absent", host.sim.Position())
 		}
@@ -191,6 +194,7 @@ func measureRoomDraws(t *testing.T, backend gfx.Backend) {
 		if !r.Settled(p.Revision).Settled {
 			check(headless.RenderSettled(r, p, pixels))
 			check((core.ManualDriver{}).Step(app))
+			check(host.presentationErr)
 		}
 		before := r.Stats()
 		driver.device.record = true

@@ -84,12 +84,13 @@ func (p *Pool) get(key string) *worker {
 // put keeps an idle worker until its next run or its expiry.
 func (p *Pool) put(key string, w *worker) {
 	p.mu.Lock()
+	defer p.mu.Unlock()
 	if p.closed {
 		p.mu.Unlock()
-		w.close()
+		w.close() // not under p.mu: it waits for the process
+		p.mu.Lock()
 		return
 	}
-	defer p.mu.Unlock()
 	e := &pooled{w: w}
 	e.t = time.AfterFunc(cmp.Or(p.Idle, DefaultIdle), func() { p.expire(key, e) })
 	if p.idle == nil {

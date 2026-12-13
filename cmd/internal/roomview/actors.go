@@ -45,6 +45,7 @@ func (a *actors) load(r gfx.Renderer) error {
 func (v *View) Close() {
 	v.entry.close()
 	v.maps.art.close()
+	v.yard.close()
 	a := &v.actors
 	if a.renderer != nil {
 		a.keeper.Close(a.renderer)

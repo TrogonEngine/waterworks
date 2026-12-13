@@ -180,14 +180,7 @@ func TestLabFailureToCheckedEdit(t *testing.T) {
 		t.Fatal(e.position(), l.notice)
 	}
 	e.shortcut(key(platform.KeyEscape))
-	revision := e.doc.Revision()
 	e.shortcut(ctrl(platform.KeyZ))
-	if e.position()[1] != orig.Entity.Position[1]+.1 {
-		t.Fatal("Ctrl+Z reverted the agent proposal", e.position())
-	}
-	if err := e.doc.UndoBatch(revision, ""); err != nil {
-		t.Fatal(err)
-	}
 	if e.position() != orig.Entity.Position {
 		t.Fatal("undo", e.position())
 	}

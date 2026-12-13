@@ -125,28 +125,19 @@ func StartHeadless(t testing.TB, moduleRoot string) *Headless {
 		t.Fatal(err)
 	}
 	exited := make(chan error, 1)
-	tasks := core.NewTaskGroup(t.Context(), "agenthost", nil)
-	if err := tasks.Go("wait", func(context.Context) error {
-		defer close(exited)
-		exited <- cmd.Wait()
-		return nil
-	}); err != nil {
+	waiter := core.NewTaskGroup(context.Background(), "agenthost.headless", nil)
+	if err := waiter.Go("wait", func(context.Context) error { exited <- cmd.Wait(); return nil }); err != nil {
 		_ = cmd.Process.Kill()
 		_ = cmd.Wait()
-		_ = tasks.Shutdown(0)
+		_ = waiter.Shutdown(0)
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
 		_ = cmd.Process.Signal(syscall.SIGTERM)
-		select {
-		case <-exited:
-		case <-time.After(30 * time.Second):
+		if err := waiter.Shutdown(30 * time.Second); err != nil {
 			_ = cmd.Process.Kill()
-			<-exited
-			t.Errorf("headless did not exit on SIGTERM\n%s", h.out.String())
-		}
-		if err := tasks.Shutdown(0); err != nil {
-			t.Error(err)
+			_ = waiter.Shutdown(0)
+			t.Errorf("headless did not exit on SIGTERM: %v\n%s", err, h.out.String())
 		}
 	})
 	WaitSocket(t, h.Socket, exited, &h.out, time.Minute)

@@ -26,7 +26,6 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 			fail(err)
 			return
 		}
-		cullRoomLights(pk.Back(), sim.Position())
 		view.trim.insert(pk.Back())
 		view.stock.insertSigns(pk.Back())
 		view.irradiance(pk.Back(), r, sim.Position())
@@ -39,7 +38,17 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 			return
 		}
 		view.actors.append(pk.Back(), sim, ctx.Time().Alpha, true)
-		view.depot.append(pk.Back(), &view.actors, sim, true)
+		if view.depotParts.active {
+			view.depot.append(pk.Back(), &view.actors, sim, true)
+		} else {
+			view.depot.tenders = 0
+		}
+		if view.yard.enabled && view.yardParts.active {
+			if err := view.yard.withholdCasters(pk.Back(), r, sim.Position()); err != nil {
+				fail(err)
+				return
+			}
+		}
 		if session.InYard(sim.Position()) && pk.Back().Sun.ShadowDistance > 0 {
 			// Cascades reach 60 m in the yard and the scene's 28 m indoors.
 			pk.Back().Sun.ShadowDistance = yardShadowDistance
@@ -79,21 +88,4 @@ func appendParticles(p *gfx.FramePacket, s *session.Session) {
 		steam := particles.Emitter{ID: 8, Count: 300, Lifetime: 151, Origin: point{6.74, -1.02, -32.46}, Velocity: point{.29, 1.1, .15}, Jitter: point{.27, .35, .26}, Acceleration: point{-.2, .15, 0}, Start: [2]float32{.055, .06}, End: [2]float32{.45, .39}, Color: [4]float32{.78, .86, .94, .065}}
 		steam.Append(p, t, 0)
 	}
-}
-
-// From the entry and stair the pump hall walls hide the side rooms.
-// Lights whose entire range falls outside the hall cannot contribute
-// here, and would otherwise need their own shadow passes.
-func cullRoomLights(p *gfx.FramePacket, feet point) {
-	if feet[2] < -24.4 || feet[0] < -4.2 || feet[0] > 4.2 {
-		return
-	}
-	kept := p.Lights[:0]
-	for _, l := range p.Lights {
-		if l.Position[2]+l.Range < -44.5 || l.Position[2] < -24.4 && (l.Position[0]-l.Range > 12 || l.Position[0]+l.Range < -12) {
-			continue
-		}
-		kept = append(kept, l)
-	}
-	p.Lights = kept
 }

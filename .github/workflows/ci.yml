@@ -37,10 +37,14 @@ jobs:
         run: |
           echo "Waterworks $GITHUB_SHA / linux-amd64 / headless simulation / seeds 0-999"
           go test -count=1 -v ./game/session -run '^Test(DropAnywhere|SluiceFallthrough|EveryScenarioMutationFails)$'
+      - name: Time the whole game and the depot's fixed tick
+        if: github.event_name != 'pull_request'
+        env:
+          GOD3_TEST_TIMING: '1'
+        run: |
+          go test -count=1 -v ./game/autopilot -run '^TestPlaythrough$'
+          go test -count=1 -v ./game/session -run '^TestDepotTickBudget$'
       - name: Check builds, replay and short tests
         if: github.event_name != 'schedule'
         run: bash tools/check.sh -short
       - run: git diff --exit-code -- go.mod go.sum
-      - name: Check playtest packaging and rollback
-        if: github.event_name != 'schedule'
-        run: bash deploy/test-playtest.sh

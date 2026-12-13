@@ -2,8 +2,7 @@ package main
 
 import "runtime/debug"
 
-// buildReport identifies the code linked into the client. The final file
-// digest is computed separately, after linking, by deploy/playtest.
+// buildReport identifies the code used to reproduce an example run.
 type buildReport struct {
 	Revision string            `json:"revision"`
 	Modified bool              `json:"modified"`

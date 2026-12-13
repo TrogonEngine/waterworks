@@ -221,7 +221,7 @@ func (e *editor) applyProposal(t proposalTarget, a proposal.Alternative) error {
 	}
 	result, err := e.doc.ApplyBatch(document.Batch{
 		AgentID: "editor.proposal", IdempotencyKey: uuid.NewV4().String(),
-		Label: "Agent proposal", Commands: commands,
+		Label: "Agent proposal", Commands: commands, Approved: true, // the human's Ctrl+Z undoes it
 		Preconditions: []core.Precondition{{Entity: t.id, Revision: t.entityRevision}},
 	})
 	if err != nil && result.Revision != 0 {

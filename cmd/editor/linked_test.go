@@ -28,16 +28,17 @@ func TestLinkedRoomLifecycle(t *testing.T) {
 	if e.file != "east.scene" || len(e.rows) != 1 || e.rows[0].name != "east" || !e.opened[e.level].Dirty() {
 		t.Fatal(e.file, e.status)
 	}
-	if got := names(); len(got) != len(original)+1 || got[len(original)] != e.file {
+	last := len(original) // east.scene's index once linked
+	if got := names(); len(got) != last+1 || got[last] != e.file {
 		t.Fatal(got)
 	}
 	id := e.rows[0].id
 	e.shortcut(ctrl(platform.KeyPageUp))
-	if names()[len(original)-1] != "east.scene" {
+	if names()[last-1] != "east.scene" {
 		t.Fatal("reorder", e.status)
 	}
 	e.shortcut(ctrl(platform.KeyZ))
-	if names()[len(original)] != "east.scene" {
+	if names()[last] != "east.scene" {
 		t.Fatal("undo reorder", e.status)
 	}
 	e.shortcut(ctrl(platform.KeyZ))
@@ -49,7 +50,7 @@ func TestLinkedRoomLifecycle(t *testing.T) {
 	}
 	e.shortcut(ctrl(platform.KeyY))
 	e.shortcut(ctrl(platform.KeyY))
-	if names()[len(original)-1] != "east.scene" {
+	if names()[last-1] != "east.scene" {
 		t.Fatal("redo", e.status)
 	}
 	b, err := e.levelSources()
@@ -65,7 +66,7 @@ func TestLinkedRoomLifecycle(t *testing.T) {
 		check(d.Close())
 	}
 	e = launchWorkspace(t, e.root, true)
-	if e.file != "east.scene" || names()[len(original)-1] != e.file || e.rows[0].id != id || e.position()[0] != .1 {
+	if e.file != "east.scene" || names()[last-1] != e.file || e.rows[0].id != id || e.position()[0] != .1 {
 		t.Fatal("relaunch", e.file, names())
 	}
 	check(e.saveAll())
@@ -76,7 +77,7 @@ func TestLinkedRoomLifecycle(t *testing.T) {
 	if _, ok := e.doc.World().App().World("edit:east.scene"); ok {
 		t.Fatal("edit world retained")
 	}
-	for range original {
+	for range last { // the level, then the rooms up to east.scene
 		check(e.nextRoom())
 	}
 	if e.file != "east.scene" || e.rows[0].id != id || e.position()[0] != .1 {

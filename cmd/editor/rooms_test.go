@@ -31,9 +31,22 @@ func TestEditorRoomRoundTrip(t *testing.T) {
 			t.Fatalf("want %s, opened %s: %s", want, e.file, e.status)
 		}
 	}
-	next("sluice.scene")
-	next("pumps.scene")
-	next("gallery.scene")
+	// Ctrl+Tab walks the level, then its rooms in level order.
+	b, err := e.levelSources()
+	check(err)
+	rooms := b.RoomFiles
+	upTo := func(from int, last string) int {
+		t.Helper()
+		for i := from; i < len(rooms); i++ {
+			next(rooms[i])
+			if rooms[i] == last {
+				return i
+			}
+		}
+		t.Fatalf("%s is not in the level after %d: %v", last, from, rooms)
+		return -1
+	}
+	gallery := upTo(0, "gallery.scene")
 	original := read()
 	selectLamp := func() {
 		for i, r := range e.rows {
@@ -51,7 +64,7 @@ func TestEditorRoomRoundTrip(t *testing.T) {
 	if before == after || !e.doc.Dirty() {
 		t.Fatal("edit", e.status)
 	}
-	next("store.scene")
+	store := upTo(gallery+1, "store.scene")
 	stock, err := e.doc.Snapshot()
 	check(err)
 	if !bytes.Equal(stock, read()) {
@@ -68,13 +81,11 @@ func TestEditorRoomRoundTrip(t *testing.T) {
 	if !found {
 		t.Fatal("PIE lost an unsaved change in another room")
 	}
-	next("maps.scene")
-	next("depot.scene")
-	next("yard.scene")
+	for _, room := range rooms[store+1:] {
+		next(room)
+	}
 	next("waterworks.scene")
-	next("sluice.scene")
-	next("pumps.scene")
-	next("gallery.scene")
+	upTo(0, "gallery.scene")
 	selectLamp()
 	if e.position() != after || !bytes.Equal(read(), original) {
 		t.Fatal("navigation lost or saved edits")

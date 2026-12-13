@@ -24,6 +24,57 @@ type yardView struct {
 	water   world.Entity
 	spokes  [4]world.Entity
 	marker  world.Entity
+	// casters are the ground's and the rocks' entities. Beyond room 1
+	// they draw with noCast, the default material out of shadow maps:
+	// under room 2's roof the yard shades nothing, and its wide ground
+	// would otherwise fill the sun's cascades there.
+	casters  map[uuid.UUID]bool
+	noCast   gfx.MaterialID
+	renderer gfx.Renderer
+}
+
+func (y *yardView) addCaster(id uuid.UUID) {
+	if y.casters == nil {
+		y.casters = map[uuid.UUID]bool{}
+	}
+	y.casters[id] = true
+}
+
+// yardCasts reports whether the yard's ground and rocks can shade what is
+// seen from feet: from the yard and the entry hall, open to it on the
+// south.
+func yardCasts(feet point) bool {
+	return session.InYard(feet) || feet[2] > -4.2
+}
+
+// withholdCasters keeps the ground and rocks out of the packet's shadow
+// maps. The material is made the first time the yard is drawn, so its
+// pipelines are built before the Keeper leaves the entry hall.
+func (y *yardView) withholdCasters(p *gfx.FramePacket, r gfx.Renderer, feet point) error {
+	if y.noCast == 0 {
+		id, err := r.CreateMaterial(&gfx.MaterialDesc{Label: "yard.nocast", NoCastShadows: true,
+			Params: gfx.MaterialParams{BaseColor: mgl32.Vec4{1, 1, 1, 1}, Roughness: .6}})
+		if err != nil {
+			return err
+		}
+		y.noCast, y.renderer = id, r
+	}
+	if yardCasts(feet) {
+		return nil
+	}
+	for i := range p.Instances {
+		if in := &p.Instances[i]; in.Material == 0 && y.casters[in.Entity] {
+			in.Material = y.noCast
+		}
+	}
+	return nil
+}
+
+func (y *yardView) close() {
+	if y.noCast != 0 && y.renderer != nil {
+		_ = y.renderer.DestroyMaterial(y.noCast)
+	}
+	y.noCast, y.renderer = 0, nil
 }
 
 // yardShadowDistance is the sun's cascade reach in the yard.
