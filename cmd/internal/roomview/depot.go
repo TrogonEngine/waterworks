@@ -154,3 +154,30 @@ func appendVents(p *gfx.FramePacket, t uint64) {
 		e.Append(p, t, 0)
 	}
 }
+
+func (c *View) depotHandles() []*world.Entity {
+	d := &c.depot
+	h := make([]*world.Entity, 0, 2*len(d.lamps)+2)
+	for i := range d.lamps {
+		h = append(h, &d.lamps[i], &d.flag[i])
+	}
+	return append(h, &d.lever, &d.crank)
+}
+
+// The depot is presented only where it can be seen (session.DepotVisible):
+// from the depot and the pump hall. Elsewhere its lights and casters would
+// fill the shadow maps of neighbouring rooms through their walls.
+func (c *View) depotNeeded(sim *session.Session) bool {
+	return len(c.depotParts.parts) == 0 || session.DepotVisible(sim.Position())
+}
+
+func (c *View) depotChanged(sim *session.Session) bool {
+	return c.depot.enabled && c.depotNeeded(sim) != c.depotParts.active
+}
+
+func (c *View) syncDepot(st world.Store, sim *session.Session) error {
+	if !c.depot.enabled {
+		return nil
+	}
+	return sync(st, &c.depotParts, c.depotHandles(), c.depotNeeded(sim))
+}

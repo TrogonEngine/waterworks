@@ -3,7 +3,9 @@ package session
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
+	"runtime"
 	"time"
 
 	"github.com/go-gl/mathgl/mgl32"
@@ -30,7 +32,7 @@ const (
 )
 
 // yardGroundID is the ground's collider entity.
-var yardGroundID = uuid.MustParse("3f1c9a5e-7d24-5b8e-9c61-2e4a8b0d6f17")
+const yardGroundID = "3f1c9a5e-7d24-5b8e-9c61-2e4a8b0d6f17"
 
 // Yard is room 8's saved state. Finale counts ticks from the wheel
 // turning, from 1.
@@ -47,7 +49,7 @@ func (y Yard) Water() float32 {
 		return RiseFrom
 	}
 	t := min(float32(y.Finale-1)/RiseTicks, 1)
-	return RiseFrom + (RiseTop-RiseFrom)*t
+	return RiseFrom + float32((RiseTop-RiseFrom)*t)
 }
 
 // Full reports whether the water has finished rising.
@@ -102,27 +104,34 @@ func (s *Session) initYard(blocks []Block) error {
 	if err != nil {
 		return err
 	}
-	h, err := reg.Request(scope, contract.GUID(uuid.MustParse(rooms.YardGroundGUID)), contract.KindMesh)
+	g := contract.GUID(uuid.MustParse(rooms.YardGroundGUID))
+	h, err := reg.Request(scope, g, contract.KindMesh)
 	if err != nil {
 		return err
 	}
 	s.yard.scope, s.yard.ground = scope, h
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-	defer cancel()
-	for reg.Status(h).State == contract.StatePending {
+	// The source decodes on a loader task. Join that load, then apply its
+	// completion to the slot on this goroutine.
+	if l, ok := reg.(interface {
+		Load(context.Context, contract.GUID) (contract.Asset, error)
+	}); ok {
+		if _, err := l.Load(context.Background(), g); err != nil {
+			return fmt.Errorf("yard: ground mesh: %w", err)
+		}
+	}
+	for wait := 0; reg.Status(h).State == contract.StatePending; wait++ {
+		if wait == 1<<20 {
+			return errors.New("yard: ground mesh did not load")
+		}
 		if r, ok := reg.(interface{ Apply(time.Duration) int }); ok {
 			r.Apply(0)
 		}
-		select {
-		case <-ctx.Done():
-			return errors.New("yard: ground mesh did not load")
-		case <-time.After(time.Millisecond):
-		}
+		runtime.Gosched()
 	}
 	if reg.Status(h).State != contract.StateReady {
 		return errors.New("yard: ground mesh failed to load")
 	}
-	e, err := s.spawn(yardGroundID, mgl32.Vec3{})
+	e, err := s.spawn(uuid.MustParse(yardGroundID), mgl32.Vec3{})
 	if err != nil {
 		return err
 	}
@@ -159,13 +168,13 @@ func (s *Session) atWheel(feet mgl32.Vec3) bool {
 	if !s.yard.loaded || s.yard.seized || !s.hall.Depot.Crank || s.hall.Yard.Turned() {
 		return false
 	}
-	d := rooms.WheelPosition.Sub(feet)
+	d := rooms.WheelPosition().Sub(feet)
 	d[1] = 0
 	if d.Len() > 1.4 {
 		return false
 	}
 	sn, cs := math.Sincos(float64(s.yaw))
-	return float64(d[0])*sn-float64(d[2])*cs > .7*float64(d.Len())
+	return float64(float64(d[0])*sn)-float64(float64(d[2])*cs) > .7*float64(d.Len())
 }
 
 // yardTick runs in the mechanisms system.

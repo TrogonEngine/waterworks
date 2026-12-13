@@ -86,7 +86,9 @@ func (p *Pool) put(key string, w *worker) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closed {
-		go w.close()
+		p.mu.Unlock()
+		w.close() // not under p.mu: it waits for the process
+		p.mu.Lock()
 		return
 	}
 	e := &pooled{w: w}

@@ -148,9 +148,9 @@ func (d *Depot) hash(h *core.StateHasher) {
 }
 
 // The depot's floor, its control desk and the bays.
-var (
-	depotMin = mgl32.Vec2{-4, -66.6}
-	depotMax = mgl32.Vec2{24, -46.6}
+const (
+	depotMinX, depotMinZ float32 = -4, -66.6
+	depotMaxX, depotMaxZ float32 = 24, -46.6
 )
 
 const depotFloor = -4.5
@@ -170,11 +170,11 @@ func TenderOrder(i int) int { return i }
 func BayPosition(i int) mgl32.Vec3 {
 	row := 2 - i/20
 	k := i % 20
-	x := -4 + .6 + 1.2*float32(k)
+	x := -4 + .6 + float32(1.2*float32(k))
 	if k >= 10 {
-		x = 12 + .6 + 1.2*float32(k-10)
+		x = 12 + .6 + float32(1.2*float32(k-10))
 	}
-	front := float32(-50 - 5*float32(row))
+	front := -50 - float32(5*float32(row))
 	return mgl32.Vec3{x, depotFloor, front - .6}
 }
 
@@ -218,15 +218,15 @@ func (s *Session) replanForeman() {
 }
 
 func inDepot(p mgl32.Vec3) bool {
-	return p[0] > depotMin[0] && p[0] < depotMax[0] && p[2] > depotMin[1] && p[2] < depotMax[1] && p[1] < 0
+	return p[0] > depotMinX && p[0] < depotMaxX && p[2] > depotMinZ && p[2] < depotMaxZ && p[1] < 0
 }
 
 // DepotCell maps a position to the foreman's 0.5 m grid.
 func DepotCell(p mgl32.Vec3) nav.Cell {
-	return nav.Cell{X: int(math.Floor(float64(p[0]-depotMin[0]) * 2)), Z: int(math.Floor(float64(p[2]-depotMin[1]) * 2))}
+	return nav.Cell{X: int(math.Floor(float64(p[0]-depotMinX) * 2)), Z: int(math.Floor(float64(p[2]-depotMinZ) * 2))}
 }
 func DepotCellPosition(c nav.Cell) mgl32.Vec3 {
-	return mgl32.Vec3{depotMin[0] + .25 + .5*float32(c.X), depotFloor, depotMin[1] + .25 + .5*float32(c.Z)}
+	return mgl32.Vec3{depotMinX + .25 + float32(.5*float32(c.X)), depotFloor, depotMinZ + .25 + float32(.5*float32(c.Z))}
 }
 
 const depotW, depotH = 56, 40
@@ -454,10 +454,10 @@ func StartPosition(name string) *Start {
 	case "depot-door":
 		return &Start{mgl32.Vec3{6, depotFloor, -47.4}, 0}
 	case "gate":
-		return &Start{rooms.GateStart, 0}
+		return &Start{rooms.GateStart(), 0}
 	case "yard-crank":
 		// The finale's set-up: at the wheel with the depot's crank.
-		return &Start{rooms.WheelStand, math.Pi / 2}
+		return &Start{rooms.WheelStand(), math.Pi / 2}
 	}
 	return nil
 }
@@ -476,4 +476,17 @@ func (s *Session) PlaceKeeper(name string) error {
 	}
 	s.objects().Propagate()
 	return nil
+}
+
+// InDepot reports whether the block belongs to room 7.
+func (b Block) InDepot() bool { return b.Room == uuid.MustParse(depotGUID) }
+
+// DepotVisible reports whether room 7 can be seen from feet: from the depot
+// and from the pump hall, whose north corridor leads to the depot's door.
+// The map room and the stair share walls with neither opening, and the
+// stair looks into the pump hall from far above the corridor.
+func DepotVisible(feet mgl32.Vec3) bool {
+	inDepot := feet[0] > depotMinX-.2 && feet[0] < depotMaxX+.2 && feet[2] > depotMinZ-.2 && feet[2] < depotMaxZ+.2
+	inHall := feet[0] > -12.2 && feet[0] < 16.2 && feet[2] > -45.7 && feet[2] < -24.3
+	return inDepot || inHall
 }

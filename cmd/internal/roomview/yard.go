@@ -24,6 +24,57 @@ type yardView struct {
 	water   world.Entity
 	spokes  [4]world.Entity
 	marker  world.Entity
+	// casters are the ground's and the rocks' entities. Beyond room 1
+	// they draw with noCast, the default material out of shadow maps:
+	// under room 2's roof the yard shades nothing, and its wide ground
+	// would otherwise fill the sun's cascades there.
+	casters  map[uuid.UUID]bool
+	noCast   gfx.MaterialID
+	renderer gfx.Renderer
+}
+
+func (y *yardView) addCaster(id uuid.UUID) {
+	if y.casters == nil {
+		y.casters = map[uuid.UUID]bool{}
+	}
+	y.casters[id] = true
+}
+
+// yardCasts reports whether the yard's ground and rocks can shade what is
+// seen from feet: from the yard and the entry hall, open to it on the
+// south.
+func yardCasts(feet point) bool {
+	return session.InYard(feet) || feet[2] > -4.2
+}
+
+// withholdCasters keeps the ground and rocks out of the packet's shadow
+// maps. The material is made the first time the yard is drawn, so its
+// pipelines are built before the Keeper leaves the entry hall.
+func (y *yardView) withholdCasters(p *gfx.FramePacket, r gfx.Renderer, feet point) error {
+	if y.noCast == 0 {
+		id, err := r.CreateMaterial(&gfx.MaterialDesc{Label: "yard.nocast", NoCastShadows: true,
+			Params: gfx.MaterialParams{BaseColor: mgl32.Vec4{1, 1, 1, 1}, Roughness: .6}})
+		if err != nil {
+			return err
+		}
+		y.noCast, y.renderer = id, r
+	}
+	if yardCasts(feet) {
+		return nil
+	}
+	for i := range p.Instances {
+		if in := &p.Instances[i]; in.Material == 0 && y.casters[in.Entity] {
+			in.Material = y.noCast
+		}
+	}
+	return nil
+}
+
+func (y *yardView) close() {
+	if y.noCast != 0 && y.renderer != nil {
+		_ = y.renderer.DestroyMaterial(y.noCast)
+	}
+	y.noCast, y.renderer = 0, nil
 }
 
 // yardShadowDistance is the sun's cascade reach in the yard.
@@ -43,14 +94,14 @@ func (y *yardView) build(spawn func(point, point, core.ComponentID) (world.Entit
 	// The water is a slab over the basin; pose sets its height.
 	cx, cz := float32(rooms.BasinMinX+rooms.BasinMaxX)/2, float32(rooms.BasinMinZ+rooms.BasinMaxZ)/2
 	y.water = mesh(testscene.ShapeCube, point{cx, session.RiseFrom, cz}, point{(rooms.BasinMaxX - rooms.BasinMinX) / 2, .02, (rooms.BasinMaxZ - rooms.BasinMinZ) / 2}, point{.08, .3, .42})
-	hub := rooms.WheelPosition
+	hub := rooms.WheelPosition()
 	for i := range y.spokes {
 		y.spokes[i] = mesh(testscene.ShapeCube, hub.Add(point{-.18, 0, 0}), point{.03, .62, .04}, point{.86, .43, .09})
 	}
 	// A white bar on one spoke shows the wheel turning without colour.
 	y.marker = mesh(testscene.ShapeCube, hub.Add(point{-.2, .5, 0}), point{.035, .09, .05}, point{.9, .9, .86})
 	one := point{1, 1, 1}
-	for _, l := range rooms.YardLamps {
+	for _, l := range rooms.YardLamps() {
 		e, v := spawn(point{l[0], rooms.YardHeight(l[0], l[1]) + 3.1, l[1]}, one, gfx.SceneLightComponentID)
 		if v != nil {
 			*v.(*gfx.SceneLight) = gfx.SceneLight{Color: point{1, .78, .5}, Range: 9, Intensity: 6}
@@ -74,7 +125,7 @@ func (y *yardView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessio
 	h := sim.Hall().Yard
 	tr := world.Write[world.Transform](ctx, st)
 	tr.Get(y.water).Position[1] = h.Water()
-	hub := rooms.WheelPosition
+	hub := rooms.WheelPosition()
 	turn := wheelTurn(h)
 	for i, e := range y.spokes {
 		q := mgl32.QuatRotate(turn+float32(i)*math.Pi/4, point{1, 0, 0})

@@ -17,8 +17,12 @@ func TestLevelHierarchy(t *testing.T) {
 	e := playEditor(t)
 	start := time.Now()
 	e.shortcut(ctrl(platform.KeyH))
-	if len(e.hierarchy) != 6 {
-		t.Fatal(e.status, len(e.hierarchy))
+	b, err := e.levelSources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(e.hierarchy) != len(b.RoomFiles)+1 { // the level, then its rooms
+		t.Fatal(e.status, len(e.hierarchy), b.RoomFiles)
 	}
 	frames := 0
 	for e.buildingHierarchy() {

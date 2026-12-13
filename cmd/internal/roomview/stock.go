@@ -35,7 +35,7 @@ func (c *View) Streaming(sim *session.Session) bool {
 	if c.maps.near(sim.Position()) && !c.maps.art.ready {
 		return true
 	}
-	if c.sluiceQueued || c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
+	if c.sluiceQueued || c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || c.depotChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
 		return true
 	}
 	v := &c.stock
@@ -50,7 +50,7 @@ func (c *View) Stream(w *core.World, sim *session.Session, fail func(error)) {
 	if c.sluiceQueued {
 		return
 	}
-	if c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
+	if c.hub.needed(sim) != c.hub.active || c.yardChanged(sim) || c.depotChanged(sim) || len(sim.Blocks()) != c.baseBlocks+len(c.sluice) {
 		c.sluiceQueued = true
 		if err := w.Post(func() {
 			c.sluiceQueued = false
@@ -59,6 +59,10 @@ func (c *View) Stream(w *core.World, sim *session.Session, fail func(error)) {
 				return
 			}
 			if err := c.syncPumps(st, c.hub.needed(sim)); err != nil {
+				fail(err)
+				return
+			}
+			if err := c.syncDepot(st, sim); err != nil {
 				fail(err)
 				return
 			}

@@ -38,7 +38,17 @@ func InstallPresentation(a *core.App, active func() (*View, *session.Session), f
 			return
 		}
 		view.actors.append(pk.Back(), sim, ctx.Time().Alpha, true)
-		view.depot.append(pk.Back(), &view.actors, sim, true)
+		if view.depotParts.active {
+			view.depot.append(pk.Back(), &view.actors, sim, true)
+		} else {
+			view.depot.tenders = 0
+		}
+		if view.yard.enabled && view.yardParts.active {
+			if err := view.yard.withholdCasters(pk.Back(), r, sim.Position()); err != nil {
+				fail(err)
+				return
+			}
+		}
 		if session.InYard(sim.Position()) && pk.Back().Sun.ShadowDistance > 0 {
 			// Cascades reach 60 m in the yard and the scene's 28 m indoors.
 			pk.Back().Sun.ShadowDistance = yardShadowDistance

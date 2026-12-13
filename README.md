@@ -1,6 +1,6 @@
 # The Waterworks
 
-A six-room 3D puzzle game and reference project for [Trogon](https://github.com/TrogonEngine/trogon). This repository contains the game, authored scenes, characters, localization, graphical editor, scenarios and visual regression tests. The engine is pinned in [go.mod](go.mod).
+Waterworks is a playable 3D puzzle example for [Trogon](https://github.com/TrogonEngine/trogon). Use it to explore the engine, edit scenes and reproduce playtest failures from source. This repository contains the game, authored scenes, characters, localization, graphical editor, scenarios and visual regression tests. The engine is pinned in [go.mod](go.mod).
 
 ## Run a playtest and investigate a failure
 
@@ -30,7 +30,7 @@ Run `CGO_ENABLED=0 go run ./cmd/playtest --check-faults` to replay the eleven ro
 
 ## Identify a playtest build
 
-Use the short commit on the main menu when reporting a problem. Run `./waterworks -version` for the full game revision and linked modules. See [Linux playtest builds](deploy/README.md) to stage, verify or roll back a build.
+Use the short commit on the main menu when reporting a problem. Run `CGO_ENABLED=0 go run ./cmd/game -version` to see the revision and linked modules. CI checks builds, scenarios and replays. It publishes no game packages.
 
 ## Play and edit
 
@@ -62,7 +62,7 @@ go run -tags dev ./cmd/editor -replay="$out/slice.replay"
 go run -tags 'dev nullbackend' ./cmd/headless -replay="$out/slice.replay"
 ```
 
-The slice ends after 729 ticks with hash `8b5898914496adee`. See [all scenarios](testdata/scenarios/refgame). Stable scene IDs and recording signatures retain the original God3 data format.
+The slice ends after 729 ticks with hash `2a396cc72345892e`. See [all scenarios](testdata/scenarios/refgame). Stable scene IDs and recording signatures retain the original God3 data format.
 
 ## Checks and engine development
 
@@ -70,7 +70,7 @@ The slice ends after 729 ticks with hash `8b5898914496adee`. See [all scenarios]
 
 Before upgrading, run `bash tools/compare-engine.sh ../trogon`. It builds both versions of the game, records each scenario twice and replays each recording through the other version of the game, editor and headless host. The command compares ticks and simulation hashes and leaves your workspace unchanged.
 
-To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent if you have no workspace yet. Use `go work use ./editor ./agents ./playtest` to include local copies of those modules when editing them. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the GoGPU audio fork replacement in this module as well as the engine.
+To test simultaneous changes, run `go work init ./trogon ./waterworks` from their common parent if you have no workspace yet. Use `go work use ./editor ./agents ./playtest` to include local copies of those modules when editing them. Use `GOWORK=off` to verify the published dependency again before submitting a change. Keep the six TrogonEngine fork replacements in sync with the SDK. Go ignores replacements declared only by dependencies.
 
 On Linux, the game and editor use swapchain VSync without an additional Wayland frame callback by default. Set `GOGPU_WAYLAND_FRAME_CALLBACK=1` to request the callback explicitly. See the [M3 and M4 validation notes](docs/m3-m4-validation.md) for the display tests and current limits.
 

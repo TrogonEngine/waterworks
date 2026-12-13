@@ -5,3 +5,5 @@
 # Local Go binaries
 /gen
 /headless
+
+/editor

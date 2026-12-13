@@ -25,7 +25,7 @@ func playEditorPlugins(t *testing.T, extra ...core.Plugin) *editor {
 	t.Helper()
 	e, root := testEditorPlugins(t, extra...)
 	e.root = root
-	for _, name := range []string{"maps.scene", "maps.scene.meta", "store.scene", "store.scene.meta", "bottle.prefab", "bottle.prefab.meta", "shelf.prefab", "shelf.prefab.meta", "rack.prefab", "rack.prefab.meta", "gallery.scene", "gallery.scene.meta", "sluice.scene", "pumps.scene", "sluice.scene.meta", "pumps.scene.meta"} {
+	for _, name := range roomFiles(t) {
 		b, err := os.ReadFile(filepath.Join("../../game/rooms", name))
 		if err != nil {
 			t.Fatal(err)
@@ -40,6 +40,26 @@ func playEditorPlugins(t *testing.T, extra ...core.Plugin) *editor {
 		}
 	})
 	return e
+}
+
+// roomFiles lists the level's room scenes and prefabs with their .meta
+// files, as they are in game/rooms. The level itself, waterworks.scene, is
+// written by testEditorPlugins.
+func roomFiles(t *testing.T) []string {
+	t.Helper()
+	var names []string
+	for _, pattern := range []string{"*.scene", "*.scene.meta", "*.prefab", "*.prefab.meta"} {
+		m, err := filepath.Glob(filepath.Join("../../game/rooms", pattern))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range m {
+			if name := filepath.Base(path); name != "waterworks.scene" {
+				names = append(names, name)
+			}
+		}
+	}
+	return names
 }
 
 func TestEditThenPlayCollides(t *testing.T) {

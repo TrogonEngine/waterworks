@@ -32,7 +32,7 @@ func TestYardGroundMesh(t *testing.T) {
 		p.step(Frame{})
 	}
 	worst := float32(0)
-	for _, w := range rooms.PerimeterWalk {
+	for _, w := range rooms.PerimeterWalk() {
 		for range 2000 {
 			pos := s.Position()
 			dx, dz := float64(w[0]-pos[0]), float64(w[1]-pos[2])

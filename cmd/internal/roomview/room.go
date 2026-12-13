@@ -33,6 +33,7 @@ type View struct {
 	depot             depotView
 	yard              yardView
 	yardParts         pumpView
+	depotParts        pumpView
 	cam               world.Entity
 	door, lever, fuse world.Entity
 	mapGate           world.Entity
@@ -63,13 +64,16 @@ func (c *View) BuildSession(st world.Store, sim *session.Session) error {
 	if err := c.syncYard(st, sim); err != nil {
 		return err
 	}
+	if err := c.syncDepot(st, sim); err != nil {
+		return err
+	}
 	return c.syncPumps(st, c.hub.needed(sim))
 }
 
 func (c *View) build(st world.Store, blocks []session.Block, deferred bool) error {
 	c.baseBlocks = len(blocks)
 	n := 0
-	inHub, inYard := false, false
+	inHub, inYard, inDepot := false, false, false
 	var err error
 	spawn := func(pos, scale point, id core.ComponentID) (world.Entity, any) {
 		var e world.Entity
@@ -95,6 +99,9 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 		if inYard {
 			// Every view can drop the yard where it cannot be seen.
 			c.yardParts.live = append(c.yardParts.live, e)
+		}
+		if inDepot {
+			c.depotParts.live = append(c.depotParts.live, e)
 		}
 		comp, err = st.Add(e, id)
 		return e, comp
@@ -175,6 +182,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 				return err
 			}
 			*raw.(*gfx.MeshInstance) = gfx.MeshInstance{Mesh: yardRockMesh, Color: mgl32.Vec4{.3, .28, .25, 1}}
+			c.yard.addCaster(st.ID(e))
 			st.Get(e, world.TransformComponentID).(*world.Transform).Rotation = b.Rotation
 			continue
 		}
@@ -191,12 +199,12 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 			windows = append(windows, b)
 			b = layout.LowerWall(b)
 		}
-		inHub, inYard = deferred && b.InPumpHall(), b.InYard()
+		inHub, inYard, inDepot = deferred && b.InPumpHall(), b.InYard(), b.InDepot()
 		e := mesh(testscene.ShapeCube, b.Center, b.Size.Mul(.5), color)
 		if err != nil {
 			return err
 		}
-		inHub, inYard = false, false
+		inHub, inYard, inDepot = false, false, false
 		if b.IsMapGate() {
 			c.mapGate = e
 		}
@@ -340,9 +348,13 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 	}
 	if hasDepot {
 		// Last, so every earlier presentation entity keeps its ID.
-		inHub = false
+		inHub, inDepot = false, true
 		c.depot.build(spawn, mesh, st)
+		inDepot = false
 		if err != nil {
+			return err
+		}
+		if err := remember(st, &c.depotParts, c.depotHandles()); err != nil {
 			return err
 		}
 	}
@@ -353,6 +365,7 @@ func (c *View) build(st world.Store, blocks []session.Block, deferred bool) erro
 		if err != nil {
 			return err
 		}
+		c.yard.addCaster(st.ID(c.yard.ground))
 		if err := remember(st, &c.yardParts, c.yardHandles()); err != nil {
 			return err
 		}
@@ -404,7 +417,7 @@ func (c *View) Pose(ctx *core.SystemCtx, st world.Store, sim *session.Session, f
 	if c.stock.enabled {
 		c.stock.pose(ctx, st, sim, hand)
 	}
-	if c.depot.enabled {
+	if c.depot.enabled && c.depotParts.active {
 		c.depot.pose(ctx, st, sim, hand, face)
 	}
 	if c.yard.enabled && c.yardParts.active {
