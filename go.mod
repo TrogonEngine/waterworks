@@ -29,24 +29,24 @@ require (
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/agents v0.0.0-20261213005233-e712c02a03cc
-	github.com/trogonengine/animation v0.0.0-20261213005233-232421cbd11e
-	github.com/trogonengine/assets v0.0.0-20261213005233-dcb7ed51157d
-	github.com/trogonengine/core v0.0.0-20261213005230-8d47e990870f
-	github.com/trogonengine/editor v0.0.0-20261213005233-7857bc2d1940
-	github.com/trogonengine/navigation v0.0.0-20261213005233-5b113163c6ab
-	github.com/trogonengine/physics v0.0.0-20261213005233-f67821cdfb35
+	github.com/trogonengine/agents v0.0.0-20261213005450-af9ebc40e018
+	github.com/trogonengine/animation v0.0.0-20261213005449-01c1f4d12f9f
+	github.com/trogonengine/assets v0.0.0-20261213005449-c34c8edb3d0c
+	github.com/trogonengine/core v0.0.0-20261213005416-e61b0515e921
+	github.com/trogonengine/editor v0.0.0-20261213005449-f5eacdbf5cc3
+	github.com/trogonengine/navigation v0.0.0-20261213005449-c9830a1c4db0
+	github.com/trogonengine/physics v0.0.0-20261213005449-8d9c616eacc1
 	github.com/trogonengine/playtest v0.0.0-20261213005230-76e82de48ea0
-	github.com/trogonengine/render v0.0.0-20261213005233-587ec84c8d53
-	github.com/trogonengine/trogon v0.0.0-20261213005235-20b0ca41cc01
+	github.com/trogonengine/render v0.0.0-20261213005449-19cf94a1fa32
+	github.com/trogonengine/trogon v0.0.0-20261213005450-f2baeeee76a0
 )
 
 // Use the TrogonEngine forks at these versions so workspace checkouts still take precedence.
 replace (
 	github.com/go-webgpu/goffi v0.6.8 => github.com/trogonengine/goffi v0.6.9-0-20261213003626-41d17de267ef
 	github.com/gogpu/audio v0.1.0 => github.com/trogonengine/audio v0.1.1-0-20261213005230-d1aa813fb009
-	github.com/gogpu/gogpu v0.56.0 => github.com/trogonengine/gogpu v0.56.1-0-20261213005232-0c382fb19b4a
+	github.com/gogpu/gogpu v0.56.0 => github.com/trogonengine/gogpu v0.56.1-0-20261213005416-8d9199972efd
 	github.com/gogpu/naga v0.22.8 => github.com/trogonengine/naga v0.22.9-0-20261213003058-c7d3a4fd8451
-	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7 => github.com/trogonengine/ui v0.0.0-20261213005232-44a83180d715
+	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7 => github.com/trogonengine/ui v0.0.0-20261213005449-7deecbba88c2
 	github.com/gogpu/wgpu v0.35.6 => github.com/trogonengine/wgpu v0.0.0-20261213005231-85730d3f155b
 )
