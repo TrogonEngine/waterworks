@@ -29,6 +29,7 @@ import (
 // to 16 bits they would wrap to the bottom rows and the top of the grid
 // would not be drawn.
 func TestDrawMeshPast16BitIndices(t *testing.T) {
+	requirePixels(t)
 	skipUnderRace(t)
 	const n = 130 // 4 * 130² vertices
 	guid := assets.MustParseGUID("5f0c1a52-3b7e-4d0a-9c61-2e8f4b7d9a10")
