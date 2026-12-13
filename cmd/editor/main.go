@@ -101,7 +101,7 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 	if err := windowcfg.Prepare(); err != nil {
 		return nil, err
 	}
-	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "Trogon   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
+	e.win = window.New(window.Config{TextInput: true, NoVSync: e.noVSync, Title: "Trogon Studio   /   Waterworks   /   " + filepath.Base(e.file), Width: 1440, Height: 900, Logger: log, NeedsDraw: e.needsDraw})
 	e.textInput = e.win
 	src := assets.NewMemSource()
 	e.meshes = &meshLibrary{root: e.root, source: src}
