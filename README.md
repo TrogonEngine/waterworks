@@ -62,7 +62,7 @@ go run -tags dev ./cmd/editor -replay="$out/slice.replay"
 go run -tags 'dev nullbackend' ./cmd/headless -replay="$out/slice.replay"
 ```
 
-The slice ends after 729 ticks with hash `8b5898914496adee`. See [all scenarios](testdata/scenarios/refgame). Stable scene IDs and recording signatures retain the original God3 data format.
+The slice ends after 729 ticks with hash `2a396cc72345892e`. See [all scenarios](testdata/scenarios/refgame). Stable scene IDs and recording signatures retain the original God3 data format.
 
 ## Checks and engine development
 
