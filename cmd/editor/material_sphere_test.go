@@ -300,3 +300,48 @@ func TestMaterialReloadSupersededByEdit(t *testing.T) {
 	}
 	e.shortcut(ctrl(platform.KeyBackspace))
 }
+
+// An external importer may be interrupted between moving the old sidecar
+// and installing its replacement. Never repair that gap with a fresh GUID.
+func TestMaterialReloadInterruptedMetadata(t *testing.T) {
+	e, root, tex, item := materialSphereFixture(t)
+	e.shortcut(key(platform.KeyEnter))
+	settleSphere(t, e)
+	e.shortcut(ctrl(platform.KeyS))
+	m := e.mat
+	before, rev := m.packet().Preview, m.doc.Session().Revision()
+	if before == nil || m.doc.Dirty() || m.doc.Values().Textures[assets.SlotBaseColor].Texture != tex.ID {
+		t.Fatal("material not bound to saved texture", e.status)
+	}
+	if err := root.WriteFile(tex.Path, spherePNG(t, color.RGBA{B: 255, A: 255}), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, asset := range []browser.Item{item, tex} {
+		side := asset.Path + ".meta"
+		if err := root.Rename(side, side+".pending"); err != nil {
+			t.Fatal(err)
+		}
+		e.shortcut(ctrl(platform.KeyR))
+		settleSphere(t, e)
+		p := m.packet()
+		if !p.PreviewFailed || p.Preview != before || p.Texture != tex.Path || m.id != item.ID || m.doc.Session().Revision() != rev {
+			t.Fatal("interrupted metadata replacement changed the active asset", side, e.status)
+		}
+		if _, err := root.Stat(side); !os.IsNotExist(err) {
+			t.Fatal("reload recreated source metadata", side, err)
+		}
+		if err := root.Rename(side+".pending", side); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e.shortcut(ctrl(platform.KeyR))
+	settleSphere(t, e)
+	p := m.packet()
+	items, err := browser.List(root)
+	if err != nil || len(items) != 2 || !slices.Contains(items, item) || !slices.Contains(items, tex) ||
+		p.PreviewFailed || p.Preview == nil || p.Preview.RGBAAt(24, 24).B < 180 || p.Texture != tex.Path ||
+		m.doc.Values().Textures[assets.SlotBaseColor].Texture != tex.ID || m.doc.Dirty() || m.doc.Session().Revision() != rev {
+		t.Fatal("retry failed to restore material and dependency", err, items, e.status)
+	}
+	e.shortcut(key(platform.KeyEscape))
+}
