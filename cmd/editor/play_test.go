@@ -157,7 +157,7 @@ func TestPlayIsolation(t *testing.T) {
 	e := playEditor(t)
 	v, _ := world.StoreOf(e.view)
 	count := v.Len()
-	baseline := runtime.NumGoroutine()
+	baseline := playGoroutineCount()
 	for i := range 100 {
 		if err := e.startPlay(); err != nil {
 			t.Fatal(err)
@@ -175,7 +175,7 @@ func TestPlayIsolation(t *testing.T) {
 		if err := e.stopPlay(); err != nil {
 			t.Fatal(err)
 		}
-		if n := runtime.NumGoroutine(); n > baseline+2 {
+		if n := playGoroutineCount(); n > baseline+2 {
 			t.Fatalf("cycle %d goroutines %d -> %d", i, baseline, n)
 		}
 		if e.doc.Dirty() || e.doc.Revision() != 0 || v.Len() != count {
@@ -183,7 +183,7 @@ func TestPlayIsolation(t *testing.T) {
 		}
 	}
 	runtime.GC()
-	if n := runtime.NumGoroutine(); n > baseline+2 {
+	if n := playGoroutineCount(); n > baseline+2 {
 		t.Fatalf("goroutines %d -> %d", baseline, n)
 	}
 }
