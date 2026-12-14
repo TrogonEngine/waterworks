@@ -30,6 +30,8 @@ github.com/trogonengine/animation v0.0.0-20261213011710-31412a19754f h1:e/7q7ntj
 github.com/trogonengine/animation v0.0.0-20261213011710-31412a19754f/go.mod h1:YrMy/4vMtJzmxKeqJKmQy0l6S4CM8zmtlMVbmLmYWVc=
 github.com/trogonengine/assets v0.0.0-20261213031254-d59ef9b8f239 h1:psT3CHkDGeUVwPkHN8JhQu8M7zHs13OoEPg9NipdYyk=
 github.com/trogonengine/assets v0.0.0-20261213031254-d59ef9b8f239/go.mod h1:v3nN+olUn0bxAqvXfqPi6aTyWOgc2Dzbzv/NqX5o6PE=
+github.com/trogonengine/assets v0.1.0-alpha.2.0.20261214153042-b69c24bd3633 h1:vVqXDh211ZOYy9GxbNZ0sZUiG/X4TrbIx4TvztPHozk=
+github.com/trogonengine/assets v0.1.0-alpha.2.0.20261214153042-b69c24bd3633/go.mod h1:v3nN+olUn0bxAqvXfqPi6aTyWOgc2Dzbzv/NqX5o6PE=
 github.com/trogonengine/audio v0.1.1-0.20261213010211-7a941c2696e0 h1:/Og+1lcEHsVn/4njKSZX39876p3UQaN/K/MXIKRNo0E=
 github.com/trogonengine/audio v0.1.1-0.20261213010211-7a941c2696e0/go.mod h1:VpwpeRxZloRYftcqW84sTQ2FKWR6VsuqCOoJCwExEVo=
 github.com/trogonengine/audio3d v0.0.0-20261212181327-a01e734bf0cc h1:/6MMSZrcanm6LrtNrFtSqLiX5ZtTtc3SJOCLqTl+SOc=
