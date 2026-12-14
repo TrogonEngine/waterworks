@@ -106,7 +106,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if err := selectPlatform(*platform, log); err != nil {
 		return err
 	}
-	wc := window.Config{Title: cat.Format("game.title", 0, nil), Width: 1280, Height: 720, NoVSync: !prefs.VSync, Logger: log}
+	wc := windowConfig(cat.Format("game.title", 0, nil), prefs.VSync, log)
 	dev.window(&wc, &prefs)
 	if *aa != "" {
 		prefs.AntiAliasing = string(*aa)
@@ -251,6 +251,14 @@ func selectPlatform(name string, log *slog.Logger) error {
 	}
 	log.Info("game window", "platform", name)
 	return nil
+}
+
+// windowConfig is the game window's configuration. Its application ID is
+// the one the XDG directories and the release archive's desktop entry
+// and icon use, so the desktop shows the game's name and icon for its
+// window (§13 M6.2, §15.16).
+func windowConfig(title string, vsync bool, log *slog.Logger) window.Config {
+	return window.Config{Title: title, AppID: settings.AppID, Width: 1280, Height: 720, NoVSync: !vsync, Logger: log}
 }
 
 func diagnostics(dir string, monitor *script.Monitor) *diag.Plugin {
