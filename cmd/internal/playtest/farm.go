@@ -397,7 +397,7 @@ func (h *Host) RunSeed(ctx context.Context, name string, data []byte, seed uint6
 	if err := h.loadLevel(); err != nil {
 		return Case{}, err
 	}
-	s := newSuite(h.b, false)
+	s := NewSuite(h.b, Options{})
 	parse := s.Parse
 	s.Parse = func(r io.Reader) (autopilot.Scenario, error) {
 		sc, err := parse(r)

@@ -38,5 +38,5 @@ func (h *Host) Run(ctx context.Context, name string, data []byte, fault bool) (C
 	if h.err != nil {
 		return Case{}, nil, h.err
 	}
-	return newSuite(h.b, fault).RunData(ctx, name, data)
+	return NewSuite(h.b, Options{CheckFaults: fault}).RunData(ctx, name, data)
 }

@@ -25,15 +25,15 @@ output directory. This comparison leaves visual approval to a human.
 
 ## Failed checks
 
-- M3-07. [Report and reproduce a failure](../cmd/playtest/README.md#report-and-reproduce-a-failure). The report names the game revision, the Trogon pins, the backend, scenario, seed, tick and replay command. The nightly run prints it when a route fails. A golden image is replaced only with `-update -reason "..." -reviewer "..."`, which records both hashes, the reason and the reviewer in [reviews.json](../testdata/golden/reviews.json). `TestGoldenReviews` fails on a reference whose bytes are not the approved ones.
+- M3-07. [Report and reproduce a failure](../cmd/playtest/README.md#report-and-reproduce-a-failure). The report is a regression bundle (LAB-05). It carries the scenario, the level sources, the fault and an optional baseline, and names the game revision, the Trogon pins, the first mismatch and the replay command. The nightly run keeps it when a route fails. A golden image is replaced only with `-update -reason "..." -reviewer "..."`, which records both hashes, the reason and the reviewer in [reviews.json](../testdata/golden/reviews.json). `TestGoldenReviews` fails on a reference whose bytes are not the approved ones.
 
 ```sh
 go run ./cmd/playtest -scenario slice -fault -report failure.json
 go run ./cmd/playtest -reproduce failure.json
-go test -count=1 -v ./cmd/playtest -run '^TestFailureReport'
+go test -count=1 -v ./cmd/playtest -run '^Test(Bundle|TamperedBundle)'
 ```
 
-On 13 December 2026 two separate worktrees of one commit ran these commands. The first failed on purpose at step 32, tick 729, hash `01dc8e69f2ff9035`, with `expected pumps`. The second reproduced every field from the copied report. Both ran on one Linux amd64 machine. A run by another developer remains open.
+The first command fails on purpose at step 32, tick 729, hash `01dc8e69f2ff9035`, with `expected pumps`. On 14 December 2026 `TestBundleReplaysInSecondCheckout` exported the edited slice route against its baseline and ran the bundle's `replay` command with `go run` in a copy of the repository at another path, without the route file and with an edited level. It reproduced step 32, tick 729, hash `b2567fa0fee6c4d6` and the first changed tick 529. Both checkouts were on one Linux amd64 machine. A run by another developer remains open.
 
 ## Editor recovery and input
 

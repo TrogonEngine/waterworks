@@ -22,18 +22,21 @@ Each line of stdout is a JSON record. Match `scenario_hash` to compare identical
 
 ## Report and reproduce a failure
 
-`-report` writes the first failed case to a file. `-fault` applies the scenario's authored fault to the run itself, which fails on purpose. Use it to rehearse the report.
+`-report` exports the first failed case as a regression bundle: one JSON file with the scenario and the level sources the run read, the first mismatch, the build and the command that replays it. `-fault` applies the scenario's authored fault to the run itself, which fails on purpose, and the bundle records it. `-scenario` also takes a `.json` file outside the corpus.
 
 ```sh
 go run ./cmd/playtest -scenario slice -fault -report failure.json
+go run ./cmd/playtest -scenario testdata/lab/slice-without-fuse.json -baseline slice -report failure.json
 go run ./cmd/playtest -reproduce failure.json
 ```
 
-The report holds the game revision, the Trogon module pins, the Go version, the backend, the case and the command to replay it. It holds no paths outside the repository. Check out `build.revision` in a second clone, copy the file there and run `command`.
+`-baseline` names a passing route. Its state hash after every tick goes into the bundle, and a failure names the first tick that left it. The second command reports `first changed tick 529, 200 ticks before the failure` at step 23, where the edited route waits instead of picking up the fuse. The pumps then fail at tick 729.
 
-`-reproduce` replays the same scenario, seed and fault. It prints `reproduced` and exits zero only if the input digest, step, tick, state hash, action, predicate and failure text all match. Each mismatch is listed in `differences`. A different revision or module pin is listed in `build_differences` and leaves the result to the comparison.
+Paths in the bundle are relative to the repository. Prompts and model replies from `-suggestion` are left out unless `-include-conversation` is set. Credentials and home directories are removed from free text. A scenario that contains one is not exported. Copy the bundle into a second checkout and run its `replay` command.
 
-The nightly run prints this report to its log when a route fails.
+`-reproduce` replays the bundle's own scenario, level, fault and baseline, so it needs no files from the checkout. It prints `reproduced` and exits zero only if the input digest, seed, step, action, tick, state hash, predicate, previous actions and failure text all match. Each mismatch is listed in `differences`. A different revision, Go version, Trogon module pin or level in the checkout is listed in `build_differences` and leaves the result to the comparison. A bundle edited after export, from another playtest version or with inputs that do not match their hashes is refused.
+
+When a route fails, the nightly run prints the mismatch to its log and keeps the bundle as the `playtest-failure` artifact.
 
 ## Trace the gallery gate
 

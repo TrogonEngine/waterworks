@@ -37,13 +37,23 @@ jobs:
         run: |
           echo "Waterworks $GITHUB_SHA / linux-amd64 / headless simulation / seeds 0-999"
           go test -count=1 -v ./game/session -run '^Test(DropAnywhere|SluiceFallthrough|EveryScenarioMutationFails)$'
-      - name: Replay every route and report the first failure
+      - name: Replay every route and export the first failure
         if: github.event_name != 'pull_request'
         run: |
           go run ./cmd/playtest -report playtest-failure.json > playtest.jsonl || {
-            cat playtest-failure.json
+            cat playtest.jsonl
+            if [ -f playtest-failure.json ]; then
+              jq '{mismatch, replay, build}' playtest-failure.json
+            fi
             exit 1
           }
+      - name: Keep the regression bundle
+        if: failure() && hashFiles('playtest-failure.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playtest-failure
+          path: playtest-failure.json
+          retention-days: 30
       - name: Time the whole game and the depot's fixed tick
         if: github.event_name != 'pull_request'
         env:
