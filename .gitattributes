@@ -43,3 +43,6 @@
 *.gz     binary
 
 *.ibl    binary
+
+# Baked packs are binary: never convert line endings.
+*.pak binary

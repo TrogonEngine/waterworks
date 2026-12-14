@@ -14,7 +14,7 @@ import (
 
 func TestBenchRoutes(t *testing.T) {
 	t.Chdir("../..")
-	for room := 1; room <= 6; room++ {
+	for room := 1; room <= 8; room++ {
 		d := development{}
 		d.bench.room = strconv.Itoa(room)
 		if err := d.prepareBench(); err != nil {
@@ -31,13 +31,13 @@ func TestBenchRoutes(t *testing.T) {
 		if err != nil {
 			t.Fatal(room, err)
 		}
-		want := [...][2]float64{{0, 3.2}, {-1.2, -13}, {0, -31.6}, {-13.6, -34.4}, {28.2, -32.74}, {-10.6, -55.8}}[room-1]
+		want := [...][2]float64{{0, 3.2}, {-1.2, -13}, {0, -31.6}, {-13.6, -34.4}, {28.2, -32.74}, {-10.6, -55.8}, {9.83, -54.18}, {6.45, 22}}[room-1]
 		if math.Hypot(float64(pos[0])-want[0], float64(pos[2])-want[1]) > .06 {
 			t.Fatalf("room %d: arrived at %v, want %v", room, pos, want)
 		}
 		t.Log(room, pos)
 	}
-	for _, v := range []string{"0", "7", "../bad"} {
+	for _, v := range []string{"0", "9", "../bad"} {
 		d := development{}
 		d.bench.room = v
 		if d.prepareBench() == nil {
