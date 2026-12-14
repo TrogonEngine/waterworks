@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -50,7 +52,11 @@ type labResult struct {
 	summary, diagnosis string
 	plan               proposal.Plan
 	comparison         []string
+	captures           map[string]*playtest.Trace
 }
+
+// maxCaptures bounds the routes whose passing runs the editor keeps.
+const maxCaptures = 256
 
 // A reply belongs to one job. Closing the panel or cancelling discards its
 // channel so an old process can never update a new request or scene.
@@ -149,6 +155,14 @@ func (e *editor) pollLab() {
 			e.compareLab()
 		}
 	default:
+		for name, t := range r.captures {
+			if e.labCaptures == nil {
+				e.labCaptures = make(map[string]*playtest.Trace)
+			}
+			if _, ok := e.labCaptures[name]; ok || len(e.labCaptures) < maxCaptures {
+				e.labCaptures[name] = t
+			}
+		}
 		l.summary, l.reports = r.summary, r.reports
 		l.index = 0
 		for i, v := range r.reports {
@@ -185,6 +199,7 @@ func (e *editor) runLab(sweep bool) {
 		l.summary = "Testing 36 step heights on three routes…"
 	}
 	update := l.track(l.summary)
+	base := maps.Clone(e.labCaptures)
 	e.startLabJob("Running locally on the open level", func(ctx context.Context) labResult {
 		if sweep {
 			r, err := measureHeights(ctx, level, "Level", update)
@@ -193,12 +208,63 @@ func (e *editor) runLab(sweep bool) {
 			}
 			return sweepReport(r)
 		}
-		cases, err := suite(ctx, root, level, names, "Level", update)
+		cases, traces, err := suite(ctx, root, level, names, "Level", update)
 		if err != nil {
 			return labResult{err: err}
 		}
-		return suiteReport(cases)
+		out := suiteReport(cases)
+		out.captures = make(map[string]*playtest.Trace)
+		for i, c := range cases {
+			if c.Failure == "" {
+				out.captures[c.Name] = traces[i]
+				continue
+			}
+			// Place the first change right after the failure, where the
+			// view opens on the selected failed route.
+			r := &out.reports[i]
+			r.detail = slices.Insert(r.detail, 2, firstChange(c, base[c.Name], traces[i])...)
+		}
+		return out
 	})
+}
+
+// firstChange locates the tick at which a failed run left the route's
+// last passing capture. Without a capture, or past its end, it points at
+// the last evidence of the failed run that still held.
+func firstChange(c playtest.Case, base, run *playtest.Trace) []string {
+	if run.Ticks() == 0 {
+		return nil
+	}
+	ch := playtest.FirstChange(base, run)
+	if ch.Tick != 0 {
+		step, action := run.Step(ch.Tick)
+		was, before := base.Step(ch.Tick)
+		head := fmt.Sprintf("First changed tick %d   ·   %d ticks before the failure at tick %d", ch.Tick, c.Tick-ch.Tick, c.Tick)
+		if ch.Tick >= c.Tick {
+			head = fmt.Sprintf("First changed tick %d   ·   the failing tick", ch.Tick)
+		}
+		return []string{head,
+			fmt.Sprintf("Last pass   ·   step %d   ·   %s", was, before),
+			fmt.Sprintf("This run    ·   step %d   ·   %s", step, action)}
+	}
+	var lines []string
+	switch {
+	case base == nil:
+		lines = append(lines, "No passing run of this route to compare yet. Run the tests while it passes to find the first changed tick.")
+	case base.Cut && ch.Matched == base.Ticks(), run.Cut && ch.Matched == run.Ticks():
+		lines = append(lines, fmt.Sprintf("Matched the last pass through tick %d, where its capture ends.", ch.Matched))
+	default:
+		lines = append(lines, fmt.Sprintf("State matched the last pass through tick %d.", ch.Matched))
+	}
+	if step, tick := run.Last(run.Checks, c.Step); step > 0 {
+		lines = append(lines, fmt.Sprintf("Last check that held   ·   step %d   ·   %s at tick %d", step, run.Actions[step-1], tick))
+	}
+	if step, tick := run.Last(run.Checkpoints, c.Step); step > 0 {
+		lines = append(lines, fmt.Sprintf("Nearest checkpoint   ·   step %d at tick %d", step, tick))
+	} else {
+		lines = append(lines, "No checkpoint before the failure. Replay from tick 0.")
+	}
+	return lines
 }
 
 type reportProgress func(string, ui.LabRow)
@@ -209,15 +275,17 @@ func measureHeights(ctx context.Context, level *rooms.Bundle, label string, upda
 	})
 }
 
-func suite(ctx context.Context, root string, level *rooms.Bundle, names []string, label string, update reportProgress) ([]playtest.Case, error) {
+func suite(ctx context.Context, root string, level *rooms.Bundle, names []string, label string, update reportProgress) ([]playtest.Case, []*playtest.Trace, error) {
 	var cases []playtest.Case
-	err := playtest.Run(ctx, root, level, names, func(c playtest.Case) {
+	var traces []*playtest.Trace
+	err := playtest.RunTraced(ctx, root, level, names, func(c playtest.Case, t *playtest.Trace) {
 		cases = append(cases, c)
+		traces = append(traces, t)
 		row := suiteReport([]playtest.Case{c}).reports[0].row
 		row.Name = label + " · " + row.Name
 		update(fmt.Sprintf("%s    /    %d of %d scenarios", label, len(cases), len(names)), row)
 	})
-	return cases, err
+	return cases, traces, err
 }
 
 func suiteReport(cases []playtest.Case) labResult {
@@ -304,11 +372,11 @@ func (e *editor) compareLab() {
 		if err != nil {
 			return labResult{err: err}
 		}
-		a, err := suite(ctx, root, before, names, "Original", update)
+		a, _, err := suite(ctx, root, before, names, "Original", update)
 		if err != nil {
 			return labResult{err: err}
 		}
-		b, err := suite(ctx, root, after, names, "Proposed", update)
+		b, _, err := suite(ctx, root, after, names, "Proposed", update)
 		if err != nil {
 			return labResult{err: err}
 		}

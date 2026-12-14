@@ -33,6 +33,7 @@ import (
 	"github.com/trogonengine/render/scenerender"
 	"github.com/trogonengine/render/wgpu"
 	"github.com/trogonengine/render/window"
+	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 	gamecomponents "github.com/trogonengine/waterworks/game/components"
@@ -146,6 +147,10 @@ type editor struct {
 	missionNow, useClaude bool
 	lab                   *playtestLab
 	labJobs               *core.TaskGroup
+	// labCaptures keeps each route's last passing run on the open level
+	// while the editor runs, so a later failure can find its first
+	// changed tick after the lab is closed and reopened.
+	labCaptures           map[string]*playtest.Trace
 	labNow                bool
 	rowDrag               *hierarchyDrag
 	filter                string

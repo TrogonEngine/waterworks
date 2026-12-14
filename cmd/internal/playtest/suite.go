@@ -82,7 +82,12 @@ func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c
 
 // simulateFault plays sc in a fresh session. A non-nil fault is applied
 // to the session just before its zero-based step, as the session tests do.
-func simulateFault(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, fault *autopilot.Mutation, c *Case) (err error) {
+func simulateFault(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, fault *autopilot.Mutation, c *Case) error {
+	return play(ctx, level, sc, fault, c, nil)
+}
+
+// play is [simulateFault] that also fills a non-nil trace.
+func play(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, fault *autopilot.Mutation, c *Case, trace *Trace) (err error) {
 	c.Seed = sc.Seed
 	s, err := session.NewLevel(sc.Seed, settings.Defaults("en"), level)
 	if err != nil {
@@ -99,7 +104,13 @@ func simulateFault(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenar
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		return s.Step(frame)
+		if err := s.Step(frame); err != nil {
+			return err
+		}
+		if trace != nil {
+			trace.record(s.Tick(), s.Hash())
+		}
+		return nil
 	}}
 	var history [3]string
 	for i, step := range sc.Steps {
@@ -118,7 +129,19 @@ func simulateFault(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenar
 			return errors.New("invalid predicate name")
 		}
 		c.Action = describe(step)
-		if err := pilot.RunStep(step, true); err != nil {
+		err := pilot.RunStep(step, true)
+		if trace != nil {
+			trace.Ends = append(trace.Ends, s.Tick())
+			trace.Actions = append(trace.Actions, c.Action)
+			switch {
+			case err != nil:
+			case step.Checkpoint:
+				trace.Checkpoints = append(trace.Checkpoints, c.Step)
+			case step.Assert != "":
+				trace.Checks = append(trace.Checks, c.Step)
+			}
+		}
+		if err != nil {
 			c.Previous = strings.TrimSpace(strings.Join(history[:], " "))
 			var f *autopilot.PredicateFailure
 			if errors.As(err, &f) {
