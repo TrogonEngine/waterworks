@@ -17,6 +17,10 @@ var files embed.FS
 // stale reference or repeated room is an error, never an invisible floor.
 func Sources() (*Bundle, error) { return Resolve(Level(), files) }
 
+// SourceFiles is the directory Sources reads besides [Level]: the scene
+// and prefab files of game/rooms and their sidecars.
+func SourceFiles() fs.FS { return files }
+
 // Resolve combines the open document with its neighbouring scene files.
 // Only fixed directory entries are read. GUIDs never become paths.
 func Resolve(data []byte, source fs.FS) (*Bundle, error) {

@@ -2,8 +2,11 @@ package playtest
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
 )
 
@@ -53,6 +56,40 @@ func TestFirstChangeOnFuseExample(t *testing.T) {
 	}
 	if step, tick := run.Last(run.Checkpoints, fail.Step); step != 30 || tick != 728 {
 		t.Fatal("nearest checkpoint", step, tick)
+	}
+
+	// A failure against the baseline names the change; a run that never
+	// left it names how far it matched.
+	if got := departure(base, run, fail.Tick); got != "first changed tick 529, 200 ticks before the failure: step 23 ran Wait 1 tick where the baseline ran Interact" {
+		t.Fatal(got)
+	}
+	if got := departure(run, run, fail.Tick); got != "matched the baseline through tick 729" {
+		t.Fatal(got)
+	}
+	later := *base
+	later.Hashes = slices.Clone(base.Hashes)
+	later.Hashes[599]++
+	if got := departure(&later, run, fail.Tick); !strings.HasPrefix(got, "first changed tick 529") {
+		t.Fatal(got)
+	}
+	walk := *run
+	walk.Hashes = slices.Clone(run.Hashes)
+	walk.Hashes[99]++
+	if step, _ := run.Step(100); departure(run, &walk, fail.Tick) != fmt.Sprintf("first changed tick 100, 629 ticks before the failure, during step %d: %s", step, run.Actions[step-1]) {
+		t.Fatal(departure(run, &walk, fail.Tick))
+	}
+
+	// The same route as bytes traces the same capture.
+	data, err := os.ReadFile("../../../testdata/lab/slice-without-fuse.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	again, trace, err := TraceData(t.Context(), testLevel(t), "slice", data)
+	if err != nil || again != fail || !slices.Equal(trace.Hashes, run.Hashes) || !slices.Equal(trace.Actions, run.Actions) {
+		t.Fatal("TraceData differs from RunTraced", err)
+	}
+	if _, _, err := TraceData(t.Context(), nil, "slice", data); err == nil {
+		t.Fatal("missing level accepted")
 	}
 
 	// Without a passing capture nothing matches, and a capture cut short
