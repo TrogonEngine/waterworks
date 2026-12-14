@@ -71,6 +71,7 @@ type client struct {
 	hud          viewui.HUD
 	prompts      input.Prompts
 	prevTender   mgl32.Vec3
+	saves        *saver
 }
 
 func (*client) ID() string { return "waterworks.client" }
@@ -285,6 +286,15 @@ func (c *client) tick(ctx *core.SystemCtx) {
 		c.fail(err)
 		return
 	}
+	if c.saves != nil {
+		if err := c.saves.recorded(f); err != nil {
+			c.fail(err)
+			return
+		}
+		if f.Command == session.ActivateSluice {
+			c.saves.save() // the autosave at a room checkpoint
+		}
+	}
 	if before == menu.Dialogue && f.Command == session.Resume {
 		c.continueSpeech(line)
 	}
@@ -388,6 +398,7 @@ func (c *client) prepareUI() {
 }
 
 func (c *client) Shutdown(*core.App) error {
+	c.finishSaves()
 	c.room.Close()
 	if c.loading != nil {
 		return c.loading.close()
@@ -396,6 +407,21 @@ func (c *client) Shutdown(*core.App) error {
 		return c.prefs.Save(c.dir)
 	}
 	return nil
+}
+
+// finishSaves saves a game in progress when the game quits, its window
+// closes or it receives SIGTERM, and waits up to shutdownSaveWait for the
+// pending writes (§15.6).
+func (c *client) finishSaves() {
+	if c.saves == nil {
+		return
+	}
+	if c.menu.Screen() != menu.Main {
+		c.saves.save()
+	}
+	if !c.saves.wait(shutdownSaveWait) {
+		c.saves.log.Warn("quit before a save finished; the previous save is kept")
+	}
 }
 
 func (c *client) pose(ctx *core.SystemCtx, w *core.World, st world.Store) {
