@@ -37,10 +37,16 @@ On 13 December 2026 two separate worktrees of one commit ran these commands. The
 ## Editor recovery and input
 
 ```sh
+go install ./cmd/scenefmt
+git config merge.trogon-scene.name "Trogon structural scene merge"
+git config merge.trogon-scene.driver "$(go env GOPATH)/bin/scenefmt -merge %O %A %B -path %P"
+go test -count=1 -v ./cmd/scenefmt -run '^TestMergeRoomEdits$'
+go test -count=1 -v ./cmd/editor -run '^Test(GitConflictView|ConflictViewRetry)$'
 go test -count=1 -v ./cmd/editor -run '^Test(InterruptedRoomSession|WorkspaceCheckpointRetry|MaterialReload.*|SnappedPlayIsolation|CompositionShortcutIsolation)$'
 go test -count=1 -v -tags dev ./cmd/editor -run '^TestKeyboardRoomRoutes$'
 ```
 
+- M4-01. Scenes and prefabs merge by entity and field with the [scene merge driver](https://github.com/TrogonEngine/trogon/blob/main/docs/scene-merge.md). Define it once in each clone with the two commands below. The [room test](../cmd/scenefmt/main_test.go) renames two gallery entities on separate sides and gets the same bytes from either direction. Two names for one entity leave ours in the scene and theirs in `gallery.scene.conflict.json`, which the editor opens as a choice.
 - M4-02. Use `go run ./cmd/editor -restore-session` after interruption. During ordinary dirty editing, the editor samples navigation every 250 ms and writes changed state separately from the edit journals. Multi-room saves also checkpoint before writing scenes. The [restart tests](../cmd/editor/workspace_test.go) terminate a subprocess with a bottle override and a map edit, including a partial save and a conflict requiring a choice. Changes after the last durable write can still be lost.
 - M4-03. In the material inspector, press Ctrl+R to reload maps, Esc to cancel or Ctrl+R to retry. The old preview and texture list stay together until a successful result arrives. [Tests](../cmd/editor/material_sphere_test.go) include a missing sidecar during replacement. Reload reads project metadata and never creates a replacement GUID. Cancellation discards late results even if a decoder finishes after Esc.
 - M4-04. The [isolation test](../cmd/editor/snapped_play_test.go) moves a picked crate by half a metre, substitutes a material in the Play world and stops normally or after a script panic. Both exits preserve the scene digest. One Ctrl+Z restores the original scene bytes.

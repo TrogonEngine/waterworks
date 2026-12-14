@@ -3,6 +3,11 @@
 # .meta files, shaders and goldens hash and diff the same everywhere.
 * text=auto eol=lf
 
+# Structural merge of scenes and prefabs. Each clone defines the driver
+# once (docs/route-and-recovery.md). Without it git uses its line merge.
+*.scene  merge=trogon-scene
+*.prefab merge=trogon-scene
+
 # Binary files: never converted, never diffed as text. Asset sources and
 # baked outputs first, then images, audio, fonts and build resources.
 *.glb    binary
