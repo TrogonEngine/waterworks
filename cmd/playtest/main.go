@@ -32,6 +32,9 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	name := flags.String("scenario", "", "one scenario stem, or the entire corpus when omitted")
 	check := flags.Bool("check-faults", false, "verify authored skip-interaction faults after successful replays")
 	door := flags.Bool("patrol-door", false, "trace a closing gallery gate and replay from the open approach")
+	fault := flags.Bool("fault", false, "with -scenario: apply the authored fault to the run, which then fails on purpose")
+	report := flags.String("report", "", "write the first failed case, the build and the replay command to this file")
+	again := flags.String("reproduce", "", "replay the case in a -report file and compare every measured field")
 	farm := addFarmFlags(flags)
 	if err := flags.Parse(args); err != nil {
 		return err
@@ -49,11 +52,20 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 		}
 		return err
 	}
-	if handled, err := farm(ctx, root, *name, *check, out); handled {
+	if *again != "" {
+		if flags.NFlag() != 1 || flags.NArg() != 0 {
+			return errors.New("-reproduce must be used on its own")
+		}
+		return reproduce(ctx, root, *again, out)
+	}
+	if handled, err := farm(ctx, root, *name, *check || *fault || *report != "", out); handled {
 		return err
 	}
 	if flags.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
+	}
+	if *fault && (*name == "" || *check) {
+		return errors.New("-fault needs one -scenario and runs without -check-faults")
 	}
 	names, err := playtest.Files(root)
 	if err != nil {
@@ -71,12 +83,16 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	enc := json.NewEncoder(out)
 	failed, detected := 0, 0
 	var writeErr error
-	err = playtest.RunSuite(ctx, root, level, names, *check, func(c playtest.Case, fault *playtest.Fault) {
+	var first *playtest.Case
+	visit := func(c playtest.Case, fault *playtest.Fault) {
 		if fault != nil && fault.Status == playtest.Detected {
 			detected++
 		}
 		if c.Failure != "" || (fault != nil && fault.Status == playtest.Failed) {
 			failed++
+		}
+		if c.Failure != "" && first == nil {
+			first = &c
 		}
 		record := struct {
 			playtest.Case
@@ -85,12 +101,26 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 		if writeErr = enc.Encode(record); writeErr != nil {
 			cancel()
 		}
-	})
+	}
+	if *fault {
+		var c playtest.Case
+		if c, err = playtest.Replay(ctx, root, level, *name, nil, true); err == nil {
+			visit(c, nil)
+		}
+	} else {
+		err = playtest.RunSuite(ctx, root, level, names, *check, visit)
+	}
 	if writeErr != nil {
 		return writeErr
 	}
 	if err != nil {
 		return err
+	}
+	if *report != "" && first != nil {
+		if err := writeReport(root, *report, *first, *fault); err != nil {
+			return err
+		}
+		fmt.Fprintf(diagnostics, "first failure written to %s\n", *report)
 	}
 	if failed > 0 {
 		return fmt.Errorf("failed scenarios: %d of %d", failed, len(names))

@@ -20,6 +20,21 @@ Each line of stdout is a JSON record. Match `scenario_hash` to compare identical
 - Run `-check-faults` separately. After a passing baseline it replaces one interaction with a tick of waiting in memory. A `fault.status` of `detected` means the expected predicate failed first. Check `fault.predicate` against `fault.expected` for unexpected failures.
 - A failed run or a fault check with no applicable cases exits nonzero. To include controller and patrol faults, run `CGO_ENABLED=0 go test -count=1 ./game/session -run '^TestEveryScenarioMutationFails$'`.
 
+## Report and reproduce a failure
+
+`-report` writes the first failed case to a file. `-fault` applies the scenario's authored fault to the run itself, which fails on purpose. Use it to rehearse the report.
+
+```sh
+go run ./cmd/playtest -scenario slice -fault -report failure.json
+go run ./cmd/playtest -reproduce failure.json
+```
+
+The report holds the game revision, the Trogon module pins, the Go version, the backend, the case and the command to replay it. It holds no paths outside the repository. Check out `build.revision` in a second clone, copy the file there and run `command`.
+
+`-reproduce` replays the same scenario, seed and fault. It prints `reproduced` and exits zero only if the input digest, step, tick, state hash, action, predicate and failure text all match. Each mismatch is listed in `differences`. A different revision or module pin is listed in `build_differences` and leaves the result to the comparison.
+
+The nightly run prints this report to its log when a route fails.
+
 ## Trace the gallery gate
 
 Run `CGO_ENABLED=0 go run ./cmd/playtest -patrol-door` on its own. This scripted

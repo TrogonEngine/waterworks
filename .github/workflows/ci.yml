@@ -37,6 +37,13 @@ jobs:
         run: |
           echo "Waterworks $GITHUB_SHA / linux-amd64 / headless simulation / seeds 0-999"
           go test -count=1 -v ./game/session -run '^Test(DropAnywhere|SluiceFallthrough|EveryScenarioMutationFails)$'
+      - name: Replay every route and report the first failure
+        if: github.event_name != 'pull_request'
+        run: |
+          go run ./cmd/playtest -report playtest-failure.json > playtest.jsonl || {
+            cat playtest-failure.json
+            exit 1
+          }
       - name: Time the whole game and the depot's fixed tick
         if: github.event_name != 'pull_request'
         env:

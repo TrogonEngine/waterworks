@@ -1,0 +1,17 @@
+{
+  "images": {
+    "headless-cubes.png": "b52827011fa10016d7e8e4ab21b834868fe7d86ea67a352df792c6cda3ee39a7",
+    "m2-error-fixed.png": "70d417a21254ba941b7aa361f2a0681dd0bcec65ef0a83b9cfb6fea6fb3384d0",
+    "m2-error.png": "97d420d6511f53b124b3c01645ef3eee1bb5bb56e7d5ffe3e32ae5fd07636d39",
+    "m2-pbr.png": "42a9d63fee6d2a254806de21c7c019ee0a466e6d9203beca261c148d59adf50b",
+    "m2-room-noprobe.png": "31f7ae490f560067d954ad1847d3ea01cb353e9f754af1f5b45fab9f409e98c0",
+    "m2-room-probe.png": "5e3134ba5f3cc063090b5dabaae9e70833187e0e90a067e93c136ab73d3c1939",
+    "m2-shadows.png": "8674cee33402c9cca27183122b1628f85fca082e38340524120d50cb493ab1bf",
+    "m2-textures.png": "4ec9862e9ed22fc31268c0407cc9161ec96100a1d314ca4caebc5168c139be9d",
+    "m3-clusters.png": "e59322c9179a95d7f2067bec5af361d3e92e250019f567b02cc8809526a15edb",
+    "m3-gi.png": "53eb5934d7287939333b9d719d12ae368d565349f49cc0a077a55b9777065df6",
+    "m3-lighting.png": "d5ab0bbe530ae4580c329da87628fc35ee6c1b636b2a1589196aa084684ec30b",
+    "m3-raytrace.png": "ccf67c927e00da271cf7f568bb600b2eafb0802c86759a19101e6b5410f52c81"
+  },
+  "changes": []
+}

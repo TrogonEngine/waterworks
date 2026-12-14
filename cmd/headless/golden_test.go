@@ -39,6 +39,7 @@ import (
 // logs then fails the test.
 //
 // Regenerate the reference with: go test ./cmd/headless -run Golden -update
+// -reason "..." -reviewer "..." (see golden_review_test.go).
 var update = flag.Bool("update", false, "rewrite the golden image from the software backend")
 
 const (
@@ -298,8 +299,13 @@ func renderGolden(t *testing.T, backend gfx.Backend, c goldenCase) *headless.Res
 func checkGolden(t *testing.T, backend gfx.Backend, name string, img *image.NRGBA) {
 	t.Helper()
 	if *update && backend == gfx.BackendSoftware {
-		writePNG(t, filepath.Join(goldenDir, name+".png"), img)
-		t.Logf("updated %s", name)
+		changed, err := replaceGolden(goldenDir, name+".png", img, *updateReason, *updateReviewer)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if changed {
+			t.Logf("updated %s", name)
+		}
 	}
 
 	ref := readGolden(t, backend, name)
