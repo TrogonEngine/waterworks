@@ -17,6 +17,7 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
 	widgets "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 
@@ -265,4 +266,91 @@ func TestLabSweepAndCompareUnsavedProposal(t *testing.T) {
 		t.Fatal(lines, e.lab.target.Entity)
 	}
 	labShot(t, e, "compare")
+}
+
+// The fuse example: slice passes, then an edit leaves the fuse behind and
+// the pumps fail at tick 729. The failed route opens on the first changed
+// tick, 529, even after the lab is closed and reopened. Without a passing
+// run it points at the last check that held and the nearest checkpoint.
+func TestLabFirstChangedTick(t *testing.T) {
+	e := playEditor(t)
+	dir := filepath.Join(e.root, "testdata", "scenarios", "refgame")
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	route := func(src string) {
+		t.Helper()
+		data, err := os.ReadFile(src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "slice.json"), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func() []string {
+		t.Helper()
+		startTestLab(t, e)
+		clickLab(e, ui.LabBounds(e.width, e.height, false).Primary)
+		awaitLab(t, e)
+		l := e.lab
+		if l.reports[l.index].row.Name != "slice" {
+			t.Fatal("selected", l.reports[l.index].row)
+		}
+		details := l.reports[l.index].detail
+		e.shortcut(key(platform.KeyEscape))
+		return details
+	}
+	has := func(details []string, want ...string) {
+		t.Helper()
+		text := strings.Join(details, "\n")
+		for _, w := range want {
+			if !strings.Contains(text, w) {
+				t.Fatalf("missing %q in\n%s", w, text)
+			}
+		}
+	}
+	without := "../../testdata/lab/slice-without-fuse.json"
+
+	route(without)
+	has(run(), "No passing run of this route",
+		"Last check that held   ·   step 22   ·   Check fuse at tick 528",
+		"Nearest checkpoint   ·   step 30 at tick 728")
+	if len(e.labCaptures) != 0 {
+		t.Fatal("captured a failed run")
+	}
+
+	route("../../testdata/scenarios/refgame/slice.json")
+	has(run(), "All steps completed.")
+	route(without)
+	details := run()
+	has(details, "First changed tick 529   ·   200 ticks before the failure at tick 729",
+		"Last pass   ·   step 23   ·   Interact",
+		"This run    ·   step 23   ·   Wait 1 tick")
+	if !strings.Contains(details[1], "expected pumps") || !strings.HasPrefix(details[2], "First changed tick 529") {
+		t.Fatal("first change is not beside the failure", details)
+	}
+	if e.labCaptures["slice"].Ticks() != 729 {
+		t.Fatal("failed run replaced the passing capture")
+	}
+}
+
+func TestLabFirstChangeFallbacks(t *testing.T) {
+	c := playtest.Case{Step: 3, Tick: 6}
+	run := &playtest.Trace{Hashes: []uint64{1, 2, 3, 4, 5, 6}, Ends: []uint64{2, 4, 6}, Actions: []string{"Walk", "Check door", "Check pumps"}, Checks: []int{2}}
+	if firstChange(c, run, &playtest.Trace{}) != nil {
+		t.Fatal("lines for a run that never started")
+	}
+	same := firstChange(c, run, run)
+	if same[0] != "State matched the last pass through tick 6." || same[1] != "Last check that held   ·   step 2   ·   Check door at tick 4" || same[2] != "No checkpoint before the failure. Replay from tick 0." {
+		t.Fatal(same)
+	}
+	cut := &playtest.Trace{Hashes: run.Hashes[:3], Ends: run.Ends[:2], Actions: run.Actions[:2], Cut: true}
+	if got := firstChange(c, cut, run); got[0] != "Matched the last pass through tick 3, where its capture ends." {
+		t.Fatal(got)
+	}
+	late := &playtest.Trace{Hashes: []uint64{1, 2, 3, 4, 5, 7}, Ends: run.Ends, Actions: run.Actions}
+	if got := firstChange(c, late, run); got[0] != "First changed tick 6   ·   the failing tick" {
+		t.Fatal(got)
+	}
 }

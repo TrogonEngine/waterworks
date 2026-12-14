@@ -37,7 +37,7 @@ done
 
 ## Test a scene
 
-In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. **Sweep step height** checks whether movement changes open shortcuts.
+In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. A route that passed earlier in the session opens on its first changed tick: leaving the fuse behind in [this copy of the slice route](testdata/lab/slice-without-fuse.json) changes tick 529, and the pumps fail at 729. Without an earlier pass the view names the last check that held and the nearest checkpoint. **Sweep step height** checks whether movement changes open shortcuts.
 
 Simulations run locally without an account. **Ask Codex** or **Ask Claude Code** sends the selected record to the signed-in CLI. **Propose** sends the prompt, entity name, transform and any attached result. Requests can use account quota. Inspect **Copy brief** before sending, compare the preview, then choose **Apply edit** or **Discard**.
 

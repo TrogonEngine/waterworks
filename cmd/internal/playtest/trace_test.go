@@ -1,0 +1,106 @@
+package playtest
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+// traceRoute runs one scenario file as the corpus scenario slice.
+func traceRoute(t *testing.T, path string) (Case, *Trace) {
+	t.Helper()
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	writeScenario(t, root, "slice", data)
+	var c Case
+	var trace *Trace
+	if err := RunTraced(context.Background(), root, testLevel(t), []string{"slice"}, func(got Case, tr *Trace) { c, trace = got, tr }); err != nil {
+		t.Fatal(err)
+	}
+	return c, trace
+}
+
+// The fuse example: the slice route edited to leave the fuse behind still
+// reaches the socket, and the pumps fail at tick 729. The first changed
+// tick is the skipped pickup at 529.
+func TestFirstChangeOnFuseExample(t *testing.T) {
+	pass, base := traceRoute(t, filepath.Join(directory("../../.."), "slice.json"))
+	fail, run := traceRoute(t, "../../../testdata/lab/slice-without-fuse.json")
+	if pass.Failure != "" || fail.Failure == "" || fail.Predicate != "pumps" || fail.Step != 32 || fail.Tick != 729 {
+		t.Fatalf("baseline %+v, failure %+v", pass, fail)
+	}
+	if base.Cut || run.Cut || base.Ticks() != pass.Tick || run.Ticks() != fail.Tick {
+		t.Fatal("capture does not cover the run", base.Ticks(), run.Ticks())
+	}
+	got := FirstChange(base, run)
+	if got != (Change{Tick: 529, Matched: 528}) {
+		t.Fatalf("first change %+v", got)
+	}
+	if step, action := base.Step(got.Tick); step != 23 || action != "Interact" {
+		t.Fatal("baseline step", step, action)
+	}
+	if step, action := run.Step(got.Tick); step != 23 || action != "Wait 1 tick" {
+		t.Fatal("failing step", step, action)
+	}
+	// The fallback without a baseline: the last check that held and the
+	// nearest checkpoint before the failure.
+	if step, tick := run.Last(run.Checks, fail.Step); step != 22 || tick != 528 {
+		t.Fatal("last check", step, tick)
+	}
+	if step, tick := run.Last(run.Checkpoints, fail.Step); step != 30 || tick != 728 {
+		t.Fatal("nearest checkpoint", step, tick)
+	}
+
+	// Without a passing capture nothing matches, and a capture cut short
+	// reports how far it agreed instead of a changed tick.
+	if got := FirstChange(nil, run); got != (Change{}) {
+		t.Fatal("missing baseline", got)
+	}
+	short := *base
+	short.Hashes, short.Cut = base.Hashes[:400], true
+	if got := FirstChange(&short, run); got != (Change{Matched: 400}) {
+		t.Fatal("cut baseline", got)
+	}
+}
+
+func TestTraceBounds(t *testing.T) {
+	var tr Trace
+	tr.record(1, 7)
+	tr.record(3, 9) // a gap: ticks ran outside the recorder
+	tr.record(4, 9)
+	if tr.Ticks() != 1 || !tr.Cut {
+		t.Fatal(tr)
+	}
+	tr = Trace{Hashes: make([]uint64, maxTraceTicks)}
+	tr.record(maxTraceTicks+1, 1)
+	if tr.Ticks() != maxTraceTicks || !tr.Cut {
+		t.Fatal("unbounded capture")
+	}
+	var none *Trace
+	if s, a := none.Step(1); s != 0 || a != "" || none.Ticks() != 0 {
+		t.Fatal("nil trace")
+	}
+	if s, tick := none.Last([]int{1}, 5); s != 0 || tick != 0 {
+		t.Fatal("nil checkpoint")
+	}
+	tr = Trace{Ends: []uint64{3}, Actions: []string{"Walk"}}
+	if s, _ := tr.Step(4); s != 0 {
+		t.Fatal("tick past the last step")
+	}
+	if s, _ := tr.Last(nil, 1); s != 0 {
+		t.Fatal("no checkpoint")
+	}
+	if s, tick := tr.Last([]int{1, 2}, 1); s != 1 || tick != 3 {
+		t.Fatal("later step chosen", s, tick)
+	}
+	if err := RunTraced(context.Background(), t.TempDir(), testLevel(t), []string{"x"}, nil); err == nil {
+		t.Fatal("nil reporter accepted")
+	}
+	if err := RunTraced(context.Background(), t.TempDir(), nil, []string{"x"}, func(Case, *Trace) {}); err == nil {
+		t.Fatal("missing level accepted")
+	}
+}
