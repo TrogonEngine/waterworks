@@ -17,3 +17,5 @@ func addAgentFlags(*flag.FlagSet) {}
 const agentPhysics = false
 
 func (*editor) agentPlugins(*slog.Logger) ([]core.Plugin, error) { return nil, nil }
+
+func (*editor) openAgentRooms() error { return nil }

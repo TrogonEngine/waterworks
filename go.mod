@@ -30,18 +30,18 @@ require (
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/gogpu/ui v0.1.56-0.20261211114805-680fdff770e7
-	github.com/trogonengine/agents v0.0.0-20261213023932-24c090ce2b99
+	github.com/trogonengine/agents v0.1.0-alpha.4.0.20261214154555-8be483034e4f
 	github.com/trogonengine/animation v0.0.0-20261213011710-31412a19754f
 	github.com/trogonengine/assets v0.0.0-20261213031254-d59ef9b8f239
 	github.com/trogonengine/core v0.0.0-20261213010916-26ec47ad9a0d
 	github.com/trogonengine/diagnostics v0.1.0-alpha.1
-	github.com/trogonengine/editor v0.0.0-20261213023808-dc21b0b2b128
+	github.com/trogonengine/editor v0.1.0-alpha.3.0.20261214161325-d53eb58a3562
 	github.com/trogonengine/effects v0.1.0-alpha.1
 	github.com/trogonengine/mixer v0.1.0-alpha.1
 	github.com/trogonengine/navigation v0.0.0-20261213011710-baa024ec22e0
 	github.com/trogonengine/physics v0.0.0-20261213011710-1fd163b4c956
 	github.com/trogonengine/playtest v0.1.0-alpha.2.0.20261214100555-165e14c422f0
-	github.com/trogonengine/render v0.0.0-20261213191026-14e1f9bb2a88
+	github.com/trogonengine/render v0.1.0-alpha.5
 	github.com/trogonengine/text v0.1.0-alpha.4
 	github.com/trogonengine/trogon v0.1.0-alpha.7
 )

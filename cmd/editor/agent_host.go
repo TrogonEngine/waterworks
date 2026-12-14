@@ -64,6 +64,7 @@ type agentHostConfig struct {
 	Root              string
 	Logger            *slog.Logger
 	PrefabRoot        func(*core.World, uuid.UUID) (uuid.UUID, bool) // agent_prefab.go
+	Scenarios         *agentapi.Scenarios                            // agent_scenarios.go
 }
 
 // newAgentAPI returns the editor's agent API plugin.
@@ -75,7 +76,7 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 	return agentapi.NewPlugin(agentapi.Config{
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
-		LocalBounds: local, PrefabRoot: cfg.PrefabRoot,
+		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios,
 	}), nil
 }
 
@@ -104,7 +105,8 @@ func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 		audit = l // closed when the process exits
 	}
 	api, err := newAgentAPI(agentHostConfig{Socket: *agentFlags.socket, TokenFile: *agentFlags.tokens,
-		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot})
+		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot,
+		Scenarios: e.agentScenarios()})
 	if err != nil {
 		return nil, err
 	}
