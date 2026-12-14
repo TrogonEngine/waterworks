@@ -3,6 +3,7 @@ package characters
 import (
 	"crypto/sha256"
 	"fmt"
+	"io/fs"
 	"slices"
 
 	"github.com/trogonengine/animation"
@@ -18,9 +19,17 @@ type keeperData struct {
 // Decode the model without a renderer so replay and play share a hierarchy.
 func keeper() (keeperData, error) {
 	var d keeperData
-	_, m, b, err := model("keeper")
+	b, err := files.ReadFile("baked/keeper-4c949a24-9da1-5350-8bc0-ad4fcf84e211.bin")
 	if err != nil {
 		return d, err
+	}
+	_, obj, err := assets.Decode(b, assets.DefaultLimits())
+	if err != nil {
+		return d, err
+	}
+	m, ok := obj.(*assets.Model)
+	if !ok {
+		return d, fmt.Errorf("expected keeper model")
 	}
 	d.rig, err = anim.FromModel(m, 0)
 	if err != nil {
@@ -46,13 +55,26 @@ func KeeperRig() (anim.Rig, int, [32]byte, error) {
 
 // TenderRig decodes the tender's hierarchy and clips without a renderer.
 func TenderRig() (anim.Rig, error) {
-	_, m, _, err := model("tender")
+	paths, err := fs.Glob(files, "baked/tender-*.bin")
 	if err != nil {
 		return anim.Rig{}, err
 	}
-	r, err := anim.FromModel(m, 0)
-	if err != nil {
-		return anim.Rig{}, err
+	for _, path := range paths {
+		b, err := files.ReadFile(path)
+		if err != nil {
+			return anim.Rig{}, err
+		}
+		_, obj, err := assets.Decode(b, assets.DefaultLimits())
+		if err != nil {
+			return anim.Rig{}, err
+		}
+		if m, ok := obj.(*assets.Model); ok {
+			r, err := anim.FromModel(m, 0)
+			if err != nil {
+				return anim.Rig{}, err
+			}
+			return *r, nil
+		}
 	}
-	return *r, nil
+	return anim.Rig{}, fmt.Errorf("missing tender model")
 }

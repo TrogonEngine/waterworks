@@ -14,6 +14,7 @@
 *.gltf   text eol=lf
 *.bin    binary
 *.pak    binary
+*.sav    binary
 *.g3b    binary
 *.png    binary
 *.jpg    binary
@@ -43,6 +44,3 @@
 *.gz     binary
 
 *.ibl    binary
-
-# Baked packs are binary: never convert line endings.
-*.pak binary
