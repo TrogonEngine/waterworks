@@ -117,3 +117,85 @@ func TestCheckFaultsRejectsNoEvidence(t *testing.T) {
 		}
 	}
 }
+
+func TestFailureReportReproduces(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "failure.json")
+	var out, diag bytes.Buffer
+	err := run(t.Context(), "../..", []string{"-scenario", "slice", "-fault", "-report", path}, &out, &diag)
+	if err == nil || !strings.Contains(err.Error(), "1 of 1") || !strings.Contains(diag.String(), "failure.json") {
+		t.Fatalf("expected a deliberate failure, got %v, stderr %s", err, diag.String())
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r failureReport
+	if json.Unmarshal(data, &r) != nil || !r.Fault || r.Backend != backend || r.Case.Name != "slice" || r.Case.Predicate != "pumps" ||
+		r.Case.Failure == "" || r.Case.Tick == 0 || len(r.Case.ScenarioHash) != 64 || r.Build.Go == "" ||
+		!strings.HasSuffix(r.Command, "-reproduce failure.json") || strings.Contains(string(data), dir) {
+		t.Fatalf("report %s", data)
+	}
+	var c playtest.Case
+	if json.Unmarshal(out.Bytes(), &c) != nil || c != r.Case {
+		t.Fatalf("stdout %s, report %s", out.String(), data)
+	}
+
+	// A second tree with only the scenario replays the same failure.
+	second := t.TempDir()
+	corpus := filepath.Join(second, "testdata", "scenarios", "refgame")
+	input, err := os.ReadFile("../../testdata/scenarios/refgame/slice.json")
+	if err != nil || os.MkdirAll(corpus, 0o700) != nil || os.WriteFile(filepath.Join(corpus, "slice.json"), input, 0o600) != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if err := run(t.Context(), second, []string{"-reproduce", path}, &out, io.Discard); err != nil {
+		t.Fatalf("%v: %s", err, out.String())
+	}
+	var same reproduction
+	if json.Unmarshal(out.Bytes(), &same) != nil || !same.Reproduced || same.Case != r.Case || len(same.Differences) != 0 {
+		t.Fatalf("reproduction %s", out.String())
+	}
+
+	// A changed input or measurement is named, never accepted.
+	if err := os.WriteFile(filepath.Join(corpus, "slice.json"), append(input, '\n'), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if err := run(t.Context(), second, []string{"-reproduce", path}, &out, io.Discard); err == nil || !strings.Contains(out.String(), "scenario_hash: report") {
+		t.Fatalf("changed input: %v %s", err, out.String())
+	}
+	r.Case.Tick++
+	r.Fault = false
+	data, _ = json.Marshal(r)
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if err := run(t.Context(), "../..", []string{"-reproduce", path}, &out, io.Discard); err == nil || !strings.Contains(out.String(), `"reproduced":false`) || !strings.Contains(out.String(), "tick: report") {
+		t.Fatalf("passing replay: %v %s", err, out.String())
+	}
+}
+
+func TestFailureReportUsage(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "none.json")
+	var out bytes.Buffer
+	if err := run(t.Context(), "../..", []string{"-scenario", "slice", "-report", path}, &out, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Fatal("a passing run wrote a report")
+	}
+	if err := os.WriteFile(path, []byte(`{"backend":"headless simulation","case":{"name":"slice"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"-fault"}, {"-fault", "-scenario", "slice", "-check-faults"}, {"-fault", "-scenario", "slice", "-seeds", "1-2"},
+		{"-reproduce", path}, {"-reproduce", path, "-scenario", "slice"}, {"-reproduce", filepath.Join(t.TempDir(), "missing.json")},
+	} {
+		out.Reset()
+		if err := run(t.Context(), "../..", args, &out, io.Discard); err == nil || out.Len() != 0 {
+			t.Fatalf("args %q: %v, output %s", args, err, out.String())
+		}
+	}
+}

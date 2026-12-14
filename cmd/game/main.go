@@ -27,6 +27,7 @@ import (
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
+	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 	"github.com/trogonengine/waterworks/game/input"
@@ -63,7 +64,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		return err
 	}
 	if *version {
-		return json.NewEncoder(os.Stdout).Encode(currentBuild())
+		return json.NewEncoder(os.Stdout).Encode(buildinfo.Current())
 	}
 	if _, err := audio.SpatialChannels(*soundMode); err != nil {
 		return err
@@ -148,7 +149,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		return err
 	}
 	client := &client{
-		buildLabel: currentBuild().label(),
+		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
 		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
 	}

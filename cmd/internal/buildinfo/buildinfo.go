@@ -1,9 +1,10 @@
-package main
+// Package buildinfo identifies the code of a running Waterworks binary.
+package buildinfo
 
 import "runtime/debug"
 
-// buildReport identifies the code used to reproduce an example run.
-type buildReport struct {
+// Report identifies the code used to reproduce an example run.
+type Report struct {
 	Revision string            `json:"revision"`
 	Modified bool              `json:"modified"`
 	Go       string            `json:"go"`
@@ -12,16 +13,19 @@ type buildReport struct {
 	Modules  map[string]string `json:"modules"`
 }
 
-func currentBuild() buildReport {
+// Current describes this binary. Binaries built by go run and go test
+// carry no revision.
+func Current() Report {
 	info, ok := debug.ReadBuildInfo()
 	if !ok {
-		return buildReport{}
+		return Report{}
 	}
-	return describeBuild(info)
+	return Describe(info)
 }
 
-func describeBuild(info *debug.BuildInfo) buildReport {
-	b := buildReport{Go: info.GoVersion, Modules: make(map[string]string)}
+// Describe reads the revision, platform and dependency pins from info.
+func Describe(info *debug.BuildInfo) Report {
+	b := Report{Go: info.GoVersion, Modules: make(map[string]string)}
 	for _, s := range info.Settings {
 		switch s.Key {
 		case "vcs.revision":
@@ -52,7 +56,8 @@ func describeBuild(info *debug.BuildInfo) buildReport {
 	return b
 }
 
-func (b buildReport) label() string {
+// Label is the short form shown in the menu.
+func (b Report) Label() string {
 	if b.Revision == "" {
 		return "dev"
 	}

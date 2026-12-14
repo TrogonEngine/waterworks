@@ -22,6 +22,18 @@ on each backend. Across backends, two pixels differed by more than eight
 channel levels at 384×384, with SSIM 0.99993. Inspect the two PNGs in the
 output directory. This comparison leaves visual approval to a human.
 
+## Failed checks
+
+- M3-07. [Report and reproduce a failure](../cmd/playtest/README.md#report-and-reproduce-a-failure). The report names the game revision, the Trogon pins, the backend, scenario, seed, tick and replay command. The nightly run prints it when a route fails. A golden image is replaced only with `-update -reason "..." -reviewer "..."`, which records both hashes, the reason and the reviewer in [reviews.json](../testdata/golden/reviews.json). `TestGoldenReviews` fails on a reference whose bytes are not the approved ones.
+
+```sh
+go run ./cmd/playtest -scenario slice -fault -report failure.json
+go run ./cmd/playtest -reproduce failure.json
+go test -count=1 -v ./cmd/playtest -run '^TestFailureReport'
+```
+
+On 13 December 2026 two separate worktrees of one commit ran these commands. The first failed on purpose at step 32, tick 729, hash `01dc8e69f2ff9035`, with `expected pumps`. The second reproduced every field from the copied report. Both ran on one Linux amd64 machine. A run by another developer remains open.
+
 ## Editor recovery and input
 
 ```sh

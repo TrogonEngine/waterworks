@@ -35,7 +35,7 @@ func addFarmFlags(flags *flag.FlagSet) func(ctx context.Context, root, name stri
 		case name == "":
 			return true, errors.New("-seeds needs one -scenario")
 		case check:
-			return true, errors.New("-seeds runs without -check-faults")
+			return true, errors.New("-seeds runs without -check-faults, -fault or -report")
 		}
 		seeds, err := parseSeeds(*seedList)
 		if err != nil {
