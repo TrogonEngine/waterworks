@@ -70,3 +70,23 @@ jobs:
         if: github.event_name != 'schedule'
         run: bash tools/check.sh -short
       - run: git diff --exit-code -- go.mod go.sum
+
+  # Agent commits may not change tools/, CI configuration, lint
+  # allowlists or the architecture tests (arch_game_imports_test.go, the
+  # game/ import allowlist, among them) without the owner's approval
+  # (trogon docs/agent-guards.md). The action builds guardcheck from
+  # trogon's main branch.
+  guard:
+    if: github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+          cache: false
+      - uses: TrogonEngine/trogon/.github/actions/guard@d2bb444847ccad37be1fd5c523e9fc0863f709cf
