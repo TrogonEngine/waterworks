@@ -234,7 +234,10 @@ export async function start(build) {
     host.code = -1;
     host.error ??= String(err);
   }
-  go._resume = () => {}; // the game's listeners are still on the page
+  // The game's listeners are still on the page, and its timers would try
+  // again for ever.
+  go._resume = () => {};
+  for (const timer of go._scheduledTimeouts.values()) clearTimeout(timer);
   if (document.pointerLockElement) document.exitPointerLock();
   show(host.code ? "failed" : "ended", host.error);
 }

@@ -205,10 +205,10 @@ async function damage(context, page, url, names) {
     await second.close();
     await page.bringToFront();
 
-    step("a hidden tab saves, pauses and is silent");
+    step("a hidden tab saves, stands still and is silent");
     const saves = s.saves;
     await hide(page, true);
-    s = await until(page, "save and pause", (s) => s.saves === saves + 1 && s.screen === paused, 20);
+    s = await until(page, "save", (s) => s.saves === saves + 1, 20);
     await page.waitForTimeout(500);
     const quiet = await until(page, "state", () => true);
     await page.waitForTimeout(1000);
@@ -217,7 +217,7 @@ async function damage(context, page, url, names) {
     assert.equal(s.tick, quiet.tick, "time passes in a hidden tab");
     const kept = s;
     await hide(page, false);
-    await until(page, "sound in a shown tab", (s) => s.audio > kept.audio, 20);
+    await until(page, "pause menu and sound in a shown tab", (s) => s.screen === paused && s.audio > kept.audio, 20);
 
     step("reload: the save and the pak come from the browser");
     pak.length = 0;
@@ -260,6 +260,7 @@ async function damage(context, page, url, names) {
 
     step("quitting ends the page's game");
     await page.keyboard.press("ArrowUp"); // from New game around to Quit
+    await page.waitForTimeout(500);
     await page.keyboard.press("Enter");
     assert.equal(await message(page), "ended");
     await context.close();
