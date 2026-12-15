@@ -52,7 +52,7 @@ func run(args []string) error {
 	return runClient(context.Background(), args, nil)
 }
 
-func runClient(ctx context.Context, args []string, observe func(*client)) error {
+func runClient(ctx context.Context, args []string, observe func(*client)) (err error) {
 	fs := flag.NewFlagSet("game", flag.ContinueOnError)
 	platform := fs.String("platform", os.Getenv("GOD3_PLATFORM"), "Linux window platform (x11 or wayland)")
 	soundMode := fs.String("audio-mode", "stereo", "spatial output (stereo, headphones, quad, 5.1, 7.1 or 7.1.4)")
@@ -88,7 +88,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		return err
 	}
 	if *pathsOnly {
-		return json.NewEncoder(os.Stdout).Encode(paths)
+		return json.NewEncoder(os.Stdout).Encode(writtenPaths(paths))
 	}
 	// One running copy per user, so saves never interleave (§15.19).
 	lock, err := lockInstance(paths.Lock)
@@ -98,6 +98,9 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if lock != nil {
 		defer lock.Close()
 	}
+	reports, log := openReports(paths, log)
+	defer func() { reports.close(err) }()
+	defer reports.onPanic()
 	locale := text.FirstRunLocale(os.Getenv, "en", "pt-BR")
 	defaults := settings.Defaults(locale)
 	// Leave the preset unset until the adapter has been selected. An
@@ -170,7 +173,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
 		saves: newSaver(journal, paths.Saves, buildinfo.Current().Label(), log),
 	}
-	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
+	dc := diagnosticConfig("", sim.ScriptMonitor())
 	dev.observe(&dc, win)
 	// The benchmark warmup must run on the loaded scene. Otherwise a
 	// slow shader build can consume the traversal's first menu action.
@@ -181,7 +184,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 			}
 		}
 	}
-	metrics := diag.New(dc)
+	metrics := reports.attach(dc, sim)
 	client.metrics = metrics
 	app := core.NewApp(metrics, win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, VRAMBudget: uint64(*budget) << 20, ResolutionScale: resolutionScale}), worldplugin.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), scenerender.New(scenerender.Config{Surface: true, World: "view", Log: log}), client)
 	if err := input.Install(app); err != nil {
@@ -200,7 +203,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		}
 	}
 	stopSignals := quitOnSignal(app, log)
-	err = win.Drive(ctx, app)
+	err = reports.drive(func() error { return win.Drive(ctx, app) })
 	stopSignals()
 	if saveErr := client.saves.Err(); saveErr != nil {
 		err = errors.Join(err, saveErr)
