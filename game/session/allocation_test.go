@@ -56,11 +56,13 @@ func TestGameTickAllocations(t *testing.T) {
 
 // The declared cap on what game code allocates (§1, M7.2). An ordinary tick
 // allocates nothing. The patrol, the foreman and the tenders plan a path now
-// and then, a room arrives, a script starts: over any second that comes to
-// no more than 1 KiB a tick.
+// and then, a room arrives, a script starts. The first search of a room's
+// grid also allocates navigation's pooled table, 88 KiB for the largest one.
+// The pool is per processor, so a second may hold two of them, 3 KiB a tick;
+// any other comes to no more than 1 KiB.
 const (
-	capTickBytes   = 1 << 10 // a tick, averaged over any second
-	capSpikeBytes  = 32 << 10
+	capTickBytes   = 4 << 10 // a tick, averaged over any second
+	capSpikeBytes  = 96 << 10
 	capBusyTicks   = 100 // of the playthrough's 10,363
 	allocSkipTicks = 60  // the first one builds the collision world
 )
