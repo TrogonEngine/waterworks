@@ -130,9 +130,8 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 	if err != nil {
 		return defaults, "", err
 	}
-	var fields map[string]json.RawMessage
-	var v int
-	if len(data) > maxBytes || json.Unmarshal(data, &fields) != nil || json.Unmarshal(fields["version"], &v) != nil || v < 1 {
+	p, err := Decode(data, defaults)
+	if errors.Is(err, ErrCorrupt) {
 		backup, err := os.CreateTemp(dir, "settings.json.corrupt-*")
 		if err != nil {
 			return defaults, "", err
@@ -146,8 +145,22 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 		}
 		return defaults, backup.Name(), nil
 	}
+	return p, "", err
+}
+
+// ErrCorrupt reports settings that hold no usable field at all.
+var ErrCorrupt = errors.New("settings: not a settings file")
+
+// Decode reads encoded settings over the defaults and keeps valid fields
+// independently. With an error it returns the defaults.
+func Decode(data []byte, defaults Preferences) (Preferences, error) {
+	var fields map[string]json.RawMessage
+	var v int
+	if len(data) > maxBytes || json.Unmarshal(data, &fields) != nil || json.Unmarshal(fields["version"], &v) != nil || v < 1 {
+		return defaults, ErrCorrupt
+	}
 	if v > version {
-		return defaults, "", fmt.Errorf("settings version %d is newer than %d", v, version)
+		return defaults, fmt.Errorf("settings version %d is newer than %d", v, version)
 	}
 	p := defaults
 	for key, dst := range map[string]*bool{
@@ -181,17 +194,23 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 	if raw := fields["bindings"]; raw != nil && json.Unmarshal(raw, &bindings) == nil {
 		p.Bindings = bindings
 	}
-	return p, "", nil
+	return p, nil
 }
 
-// Save writes settings.json in the directory returned by core.PreparePaths.
-func (p Preferences) Save(dir string) error {
+// Encode returns the settings as [Decode] reads them.
+func (p Preferences) Encode() ([]byte, error) {
 	data, err := json.MarshalIndent(struct {
 		Version int `json:"version"`
 		Preferences
 	}{version, p}, "", "  ")
+	return append(data, '\n'), err
+}
+
+// Save writes settings.json in the directory returned by core.PreparePaths.
+func (p Preferences) Save(dir string) error {
+	data, err := p.Encode()
 	if err != nil {
 		return err
 	}
-	return core.WriteFileAtomic(filepath.Join(dir, "settings.json"), append(data, '\n'))
+	return core.WriteFileAtomic(filepath.Join(dir, "settings.json"), data)
 }

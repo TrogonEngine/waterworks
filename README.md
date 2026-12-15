@@ -47,6 +47,12 @@ On a clean checkout, `CGO_ENABLED=0 go run ./cmd/release -out /tmp` writes the L
 
 The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
 
+## Run the browser demo
+
+`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. `-out DIR` writes the site for another server, which must use https and answer range requests.
+
+`GOD3_TEST_BROWSER=1 go test ./cmd/web` plays the demo in Playwright's Chromium, with `NODE_PATH` set to the directory Playwright is in.
+
 ## Run checks
 
 ```sh

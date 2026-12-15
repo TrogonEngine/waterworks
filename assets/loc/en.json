@@ -199,5 +199,7 @@
   "notice.slow": "The game is running slowly",
   "notice.slow.text": "A lower preset in Settings, Video may help.",
   "notice.pad": "The gamepad was disconnected",
-  "notice.pad.text": "Reconnect it, or go on with the keyboard."
+  "notice.pad.text": "Reconnect it, or go on with the keyboard.",
+  "notice.rooms": "This is the browser demo",
+  "notice.rooms.text": "It has the first three rooms. The rest is in the desktop game."
 }

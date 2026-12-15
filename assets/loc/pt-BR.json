@@ -199,5 +199,7 @@
   "notice.slow": "O jogo está lento",
   "notice.slow.text": "Um nível mais baixo em Configurações, Vídeo pode ajudar.",
   "notice.pad": "O controle foi desconectado",
-  "notice.pad.text": "Reconecte-o ou continue com o teclado."
+  "notice.pad.text": "Reconecte-o ou continue com o teclado.",
+  "notice.rooms": "Esta é a demonstração para navegador",
+  "notice.rooms.text": "Ela tem as três primeiras salas. O resto está no jogo para computador."
 }

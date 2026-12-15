@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	_ "embed"
 	"fmt"
 	"io"
 	"time"
@@ -16,11 +15,6 @@ import (
 	"github.com/trogonengine/waterworks/game/mapart"
 	"github.com/trogonengine/waterworks/game/session"
 )
-
-//go:generate go run ../../../game/internal/mapbake
-
-//go:embed maps.zip
-var mapArchive []byte
 
 type mapUpload struct {
 	layer mapart.Layer
@@ -245,7 +239,7 @@ func (m *mapTextures) step(r gfx.Renderer) error {
 
 func (m *mapView) near(pos point) bool {
 	d := pos.Sub(m.plan)
-	return m.enabled && d.LenSqr() < 25*25
+	return m.enabled && mapArchive != nil && d.LenSqr() < 25*25
 }
 
 func (m *mapView) draw(p *gfx.FramePacket, r gfx.Renderer, pos point) error {
