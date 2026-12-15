@@ -31,6 +31,8 @@ func (*development) window(*window.Config, *settings.Preferences) {}
 func (*development) observe(*diag.Config, *window.Plugin)         {}
 
 func (*development) benchmarking() bool { return false }
+func (*development) scripted() bool     { return false }
+func (*development) swapped() error     { return nil }
 
 func (*development) startMusic(*core.TaskGroup) error { return nil }
 func (*development) playMusic(*audio.Mixer)           {}

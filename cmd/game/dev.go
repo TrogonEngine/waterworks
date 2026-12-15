@@ -206,6 +206,21 @@ func (d *development) step(s *session.Session, f session.Frame) error {
 	return d.recorder.Step(f)
 }
 func (d *development) pseudo() bool { return d.stretch }
+
+// scripted runs drive the menus themselves from a fresh session.
+func (d *development) scripted() bool {
+	return d.demo || d.bench.room != "" || d.preview != "" || d.record != ""
+}
+
+// swapped ends a recording with the session it belongs to.
+func (d *development) swapped() error {
+	if d.recorder == nil {
+		return nil
+	}
+	err := errors.Join(d.recorder.Close(), d.file.Sync(), d.file.Close())
+	d.recorder = nil
+	return err
+}
 func (d *development) close() error {
 	var err error
 	if d.recorder != nil {

@@ -22,7 +22,6 @@ import (
 	"github.com/trogonengine/core/script"
 	worldplugin "github.com/trogonengine/core/world"
 	diag "github.com/trogonengine/diagnostics"
-	"github.com/trogonengine/editor/ui"
 	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/render"
 	"github.com/trogonengine/render/scenerender"
@@ -156,7 +155,8 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if err != nil {
 		return err
 	}
-	defer sim.Close()
+	live := func() *session.Session { return sim }
+	defer func() { live().Close() }()
 	if err := sim.UseWindowDriver(); err != nil {
 		return err
 	}
@@ -167,8 +167,18 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	client := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
-		saves: newSaver(journal, paths.Saves, buildinfo.Current().Label(), log),
+		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &gameHUD{},
+		monitor: sim.ScriptMonitor(), scaleFlag: resolutionScale,
+	}
+	live = func() *session.Session { return client.sim }
+	if client.menu.Licences, err = creditLines(); err != nil {
+		return err
+	}
+	// Scripted runs neither offer nor replace the player's save.
+	if !dev.scripted() {
+		client.saves = newSaver(journal, paths.Saves, buildinfo.Current().Label(), log)
+		client.refreshSaves()
+		client.menu.ShowMain()
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)
@@ -202,8 +212,8 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	stopSignals := quitOnSignal(app, log)
 	err = win.Drive(ctx, app)
 	stopSignals()
-	if saveErr := client.saves.Err(); saveErr != nil {
-		err = errors.Join(err, saveErr)
+	if client.saves != nil {
+		err = errors.Join(err, client.saves.Err())
 	}
 	s := metrics.Stats()
 	if s.Render.OutputWidth > 0 {

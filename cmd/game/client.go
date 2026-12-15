@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/core"
@@ -10,6 +11,7 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	viewui "github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/core/script"
 	diag "github.com/trogonengine/diagnostics"
 	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/render"
@@ -19,6 +21,7 @@ import (
 	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/save"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 	"github.com/trogonengine/waterworks/game/sound"
@@ -72,6 +75,25 @@ type client struct {
 	prompts      input.Prompts
 	prevTender   mgl32.Vec3
 	saves        *saver
+
+	saved    save.Loaded // what Continue loads
+	inGame   bool        // the session holds a game the player started
+	incoming *gameLoad
+	swaps    *core.TaskGroup
+	monitor  *script.Monitor
+	latch    session.Latch
+	slow     slowWatch
+	saveErr  error // already shown
+
+	shown          settings.Preferences // options the HUD and window title show
+	appliedVideo   settings.Video       // the renderer has
+	shownVideo     settings.Video       // the window has
+	videoApplied   bool
+	displayApplied bool
+	shownVSync     bool
+	shownCap       int
+	onBattery      bool
+	scaleFlag      float32 // -resolution-scale wins over the setting
 }
 
 func (*client) ID() string { return "waterworks.client" }
@@ -146,16 +168,6 @@ func (c *client) Build(app *core.App) error {
 	})
 }
 
-func (c *client) applyVideo(r *render.Renderer) error {
-	if c.appliedAA != c.prefs.AntiAliasing {
-		if err := r.SetAntiAliasing(render.AntiAliasing(c.prefs.AntiAliasing)); err != nil {
-			return err
-		}
-		c.appliedAA = c.prefs.AntiAliasing
-	}
-	return r.SetPreset(c.prefs.Preset)
-}
-
 func (c *client) Init(app *core.App) error {
 	dev, ok := app.MustResource[gfx.Device]().(gfx.SurfaceDevice)
 	if !ok {
@@ -168,10 +180,13 @@ func (c *client) Init(app *core.App) error {
 			c.prefs.AntiAliasing = "auto"
 		}
 		if c.choosePreset {
-			if caps.DeviceType == gfx.DeviceCPU || len(caps.BelowBaseline()) > 0 {
-				c.prefs.Preset = "Low"
-			}
+			c.prefs.Preset = firstPreset(caps)
+			c.changed = true
 		}
+		if caps.DeviceType == gfx.DeviceCPU && !c.dev.scripted() {
+			c.menu.Warn("software", caps.Adapter)
+		}
+		c.findControls(r)
 		if err := c.applyVideo(r); err != nil {
 			return err
 		}
@@ -186,7 +201,13 @@ func (c *client) Init(app *core.App) error {
 	}
 	st, _ := world.StoreOf(w)
 	win, _ := app.Resource[platform.Window]()
-	c.loadHUD(app.MustResource[*core.ActionMap](), win)
+	c.menu.Label = func(b input.Button) string { return input.ButtonLabel(win, b) }
+	actions := app.MustResource[*core.ActionMap]()
+	if err := input.Apply(actions, c.prefs.Bindings, nil); err != nil {
+		return err
+	}
+	c.shown, c.shownVSync = c.prefs, c.prefs.VSync
+	c.loadHUD(actions, win)
 	c.previous = c.sim.Position()
 	c.prevTender = c.sim.TenderPosition()
 	c.view = w
@@ -228,7 +249,7 @@ func (c *client) fail(err error) {
 }
 
 func (c *client) tick(ctx *core.SystemCtx) {
-	if c.loading != nil || c.err != nil || c.app.QuitRequested() {
+	if c.loading != nil || c.incoming != nil || c.err != nil || c.app.QuitRequested() {
 		return
 	}
 	a := *ctx.MustResource[*core.ActionSnapshot]()
@@ -249,7 +270,13 @@ func (c *client) tick(ctx *core.SystemCtx) {
 		_, dy := in.Scroll()
 		c.menu.ScrollBook(dy)
 	}
-	result := c.menu.Tick(a, m, &c.prefs, lost, c.click)
+	var result menu.Result
+	if before == menu.Rebind {
+		// The prompt takes any button, also those the menu would act on.
+		result = c.menu.Capture(in, &c.prefs)
+	} else {
+		result = c.menu.Tick(a, m, &c.prefs, lost, c.click)
+	}
 	if before == menu.Play && c.menu.Screen() == menu.Play && a.Pressed&m.Action("interact") != 0 && c.sim.AtBook() {
 		result = c.menu.ReadBook()
 	}
@@ -258,12 +285,40 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	}
 	c.updateMenuAudio(in.Focused(), before, result)
 	c.changed = c.changed || result.Changed
-	if result.Quit {
+	if result.Changed || result.Rebound {
+		if err := c.applyOptions(m, in, result.Rebound); err != nil {
+			c.fail(err)
+			return
+		}
+	}
+	switch {
+	case result.Quit:
+		if result.Discard {
+			c.inGame = false
+		}
 		c.app.RequestQuit()
 		return
+	case result.Start:
+		c.start()
+		return
+	case result.Continue:
+		c.resume()
+		return
+	case result.Save, result.ToMain:
+		if c.saves != nil {
+			c.saves.save()
+		}
+		if result.ToMain {
+			if c.saves != nil {
+				c.menu.Saved = menu.GoodSave
+			}
+			c.menu.ShowMain()
+		}
 	}
-
-	if before == menu.Main || result.Start || ((before == menu.Video || before == menu.Settings || before == menu.Audio) && !c.sim.Paused()) {
+	if before == menu.Play {
+		c.inGame = true
+	}
+	if c.atMain(before) {
 		return
 	}
 	f := session.Actions(m, a, c.prefs, lost)
@@ -278,8 +333,13 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	c.previous = c.sim.Position()
 	c.prevTender = c.sim.TenderPosition()
 	if before == menu.Play && c.menu.Screen() == menu.Play && f.Command == session.None {
-		f.Command = c.loader.take(c.sim)
+		if c.sim.Paused() && !c.sim.RoomFailed() {
+			f.Command = session.Resume // a save made in the pause menu
+		} else {
+			f.Command = c.loader.take(c.sim)
+		}
 	}
+	c.latch.Apply(&f, c.prefs.Access, c.sim.AtSwitch())
 	line := c.sim.ActiveDialogue()
 	prior := c.sim.Hall()
 	if err := c.dev.step(c.sim, f); err != nil {
@@ -303,6 +363,8 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	}
 	if f.Command == session.ResetLevel {
 		c.speech, c.caption, c.exit = hudCue{}, hudCue{}, hudExit{}
+		c.inGame = false // the reset session is a new game
+		c.refreshSaves()
 		c.previous = c.sim.Position()
 		c.prevTender = c.sim.TenderPosition()
 	} else if key := sound.Changes(prior, c.sim.Hall()).Caption(); key != "" {
@@ -331,11 +393,19 @@ func (c *client) update(*core.SystemCtx) {
 			c.loading = nil
 		}
 	}
-	c.loader.update(c.sim)
-	c.room.Stream(c.view, c.sim, c.fail)
+	c.pollLoad()
+	if c.incoming == nil {
+		c.loader.update(c.sim)
+		c.room.Stream(c.view, c.sim, c.fail)
+	}
+	c.applyDisplay()
+	c.warnSaveError()
+	if c.slow.observe(c.app.Time().Delta, c.app.Clock().Dropped(), c.menu.Screen() == menu.Play && c.loading == nil && c.incoming == nil) && !c.dev.scripted() {
+		c.menu.Warn("slow", "")
+	}
 	c.window.SetPointerLocked(c.menu.Screen() == menu.Play && c.window.Focused())
 	c.metrics.MeasureUI(c.prepareUI)
-	if c.changed && c.menu.Screen() != menu.Audio {
+	if c.changed && c.menu.Screen() != menu.Audio && !c.menu.Unconfirmed() {
 		if err := c.prefs.Save(c.dir); err != nil {
 			c.fail(err)
 		}
@@ -380,6 +450,12 @@ func (c *client) prepareUI() {
 		}
 		return
 	}
+	if l := c.incoming; l != nil {
+		if !c.screen.Pack(menu.Loading(c.locale, math.Float32frombits(l.progress.Load()))) {
+			c.fail(fmt.Errorf("loading UI text exceeds frame arena"))
+		}
+		return
+	}
 	p := c.menu.Panel(c.locale, c.prefs)
 	if c.menu.Screen() == menu.Main {
 		p.Subtitle = c.buildLabel
@@ -398,7 +474,11 @@ func (c *client) prepareUI() {
 }
 
 func (c *client) Shutdown(*core.App) error {
+	if c.swaps != nil {
+		_ = c.swaps.Shutdown(shutdownSaveWait)
+	}
 	c.finishSaves()
+	c.menu.Discard(&c.prefs)
 	c.room.Close()
 	if c.loading != nil {
 		return c.loading.close()
@@ -416,7 +496,7 @@ func (c *client) finishSaves() {
 	if c.saves == nil {
 		return
 	}
-	if c.menu.Screen() != menu.Main {
+	if c.inGame {
 		c.saves.save()
 	}
 	if !c.saves.wait(shutdownSaveWait) {
@@ -442,17 +522,39 @@ func (c *client) camera(alpha float32) (mgl32.Vec3, mgl32.Vec3, mgl32.Quat) {
 	if c.menu.Screen() == menu.Play {
 		dx, dy = c.app.Input().PendingMotion()
 	}
+	if c.menu.Screen() == menu.Play {
+		x, y := input.StickLook(c.app.Input().Snapshot())
+		dx += x * alpha
+		dy += y * alpha
+	}
 	dx *= .0025 * c.prefs.Sensitivity
 	dy *= .0025 * c.prefs.Sensitivity
 	if c.prefs.InvertY {
 		dy = -dy
 	}
 	eye, rot := c.sim.Camera(feet, dx, dy)
-	if c.menu.Screen() == menu.Main || (c.menu.Screen() == menu.Video || c.menu.Screen() == menu.Settings || c.menu.Screen() == menu.Audio) && !c.sim.Paused() {
+	if c.atMain(c.menu.Screen()) {
 		eye = mgl32.Vec3{2.7, 1.85, 4.8}
 		rot = mgl32.QuatRotate(.54, mgl32.Vec3{0, 1, 0}).Mul(mgl32.QuatRotate(-.1, mgl32.Vec3{1, 0, 0}))
 	}
 	return feet, eye, rot
+}
+
+// warnSaveError shows each failed save once.
+func (c *client) warnSaveError() {
+	if c.saves == nil {
+		return
+	}
+	if err := c.saves.Err(); err != nil && err != c.saveErr {
+		c.saveErr = err
+		c.menu.Warn("save", "")
+	}
+}
+
+// atMain reports the main menu or a page opened from it. The session does
+// not step there.
+func (c *client) atMain(screen menu.Screen) bool {
+	return screen == menu.Main || !c.inGame && screen != menu.Play && screen != menu.LoadError || c.incoming != nil
 }
 
 func (c *client) loadHUD(m *core.ActionMap, w platform.Window) {
@@ -462,4 +564,7 @@ func (c *client) loadHUD(m *core.ActionMap, w platform.Window) {
 		variants[device] = map[string]string{"key": p.Label(m, w, "interact"), "drop": p.Label(m, w, "drop")}
 	}
 	c.hud.Load(objectives, c.locale.Format, menu.CarryIcons(), variants[:]...)
+	if h, ok := c.hud.(*gameHUD); ok {
+		h.style(c.prefs.Access, c.locale.Format)
+	}
 }

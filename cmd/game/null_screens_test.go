@@ -153,32 +153,36 @@ func testNullMenus(t *testing.T, g *nullGame) {
 	}
 	g.loading = nil
 	g.step()
-	g.expect(menu.Main, "menu.new", 3)
+	g.expect(menu.Main, "menu.new", 5)
 	g.key(platform.KeyDown)
 	g.key(platform.KeyEnter)
-	g.expect(menu.Settings, "settings.audio", 3)
+	g.expect(menu.Settings, "settings.audio", 7)
 	g.pad(13)
 	g.pad(0)
-	g.expect(menu.Video, "video.Default", 6)
+	g.expect(menu.Video, "video.Default", 10)
 	for i, name := range []string{"Low", "Default", "High"} {
 		g.clickRow(i)
-		g.expect(menu.Video, "video."+name, 6)
+		g.expect(menu.Video, "video."+name, 10)
 		if g.prefs.Preset != name || g.host.Panel.Items[i].Value != 1 {
 			t.Fatal(name)
 		}
 	}
+	g.clickRow(3)
+	g.expect(menu.Video, "video.aa.off", 10)
+	g.clickRow(8)
+	g.clickRow(9)
+	g.expect(menu.Settings, "settings.video", 7)
+	g.clickRow(2)
 	for _, scale := range []float32{1.25, 1.5, 1} {
-		g.clickRow(3)
-		if g.prefs.UIScale != scale || g.host.Panel.Items[3].Value != scale {
+		g.clickRow(6)
+		if g.prefs.UIScale != scale || g.host.Panel.Items[6].Value != scale {
 			t.Fatal("scale", scale)
 		}
 	}
-	g.clickRow(4)
-	g.expect(menu.Video, "video.aa.off", 6)
-	g.clickRow(5)
-	g.expect(menu.Settings, "settings.video", 3)
+	g.clickRow(8) // the scale is back where it was, so nothing to keep
+	g.expect(menu.Settings, "settings.display", 7)
 	g.key(platform.KeyEscape)
-	g.expect(menu.Main, "menu.settings", 3)
+	g.expect(menu.Main, "menu.settings", 5)
 	g.clickRow(0)
 	g.expectHUD("hud.breaker", 0)
 	if g.sim.Tick() != 0 {
@@ -191,12 +195,12 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		t.Fatal("HUD captured movement")
 	}
 	g.key(platform.KeyEscape)
-	g.expect(menu.Paused, "pause.resume", 3)
+	g.expect(menu.Paused, "pause.resume", 5)
 	if !g.sim.Paused() {
 		t.Fatal("not paused")
 	}
 	frozen := g.sim.SimulationTick()
-	g.clickRow(1)
+	g.clickRow(2)
 	g.pad(0)
 	for i, key := range []string{"audio.master", "audio.music", "audio.sfx", "audio.ui", "audio.voice"} {
 		g.pad(14)
@@ -215,22 +219,27 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		t.Fatal("mute")
 	}
 	g.clickRow(6)
-	g.expect(menu.Settings, "settings.audio", 3)
-	g.clickRow(2)
-	g.expect(menu.Paused, "menu.settings", 3)
+	g.expect(menu.Settings, "settings.audio", 7)
+	g.clickRow(6)
+	g.expect(menu.Paused, "menu.settings", 5)
 	if !g.sim.Paused() || g.sim.SimulationTick() != frozen {
 		t.Fatal("simulation advanced in settings")
 	}
 	g.pad(1)
 	g.expectHUD("hud.breaker", 0)
 	g.step(core.InputEvent{Kind: core.InputFocus, X: 0})
-	g.expect(menu.Paused, "pause.resume", 3)
+	g.expect(menu.Paused, "pause.resume", 5)
 	g.step(core.InputEvent{Kind: core.InputFocus, X: 1})
 	g.key(platform.KeyEnter)
 	g.expectHUD("hud.breaker", 0)
 	g.key(platform.KeyEscape)
 	g.key(platform.KeyUp)
-	g.expect(menu.Paused, "menu.quit", 3)
+	g.expect(menu.Paused, "menu.quit", 5)
+	g.key(platform.KeyEnter)
+	g.expect(menu.Confirm, "confirm.quit.save", 3)
+	g.clickRow(2)
+	g.expect(menu.Paused, "menu.quit", 5)
+	g.key(platform.KeyEnter)
 	g.key(platform.KeyEnter)
 	if !g.app.QuitRequested() {
 		t.Fatal("pause quit")
@@ -292,13 +301,13 @@ func testNullRetry(t *testing.T, g *nullGame) {
 			}
 		} else {
 			g.clickRow(1)
-			g.expect(menu.Main, "menu.new", 3)
+			g.expect(menu.Main, "menu.new", 5)
 			if g.sim.RoomFailed() || g.sim.Paused() || g.sim.Hall().Powered {
 				t.Fatal("level reset")
 			}
 		}
 	}
-	g.clickRow(2)
+	g.clickRow(4)
 	if !g.app.QuitRequested() {
 		t.Fatal("main quit")
 	}

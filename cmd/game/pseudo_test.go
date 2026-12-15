@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -105,7 +106,9 @@ func TestPseudoScreens(t *testing.T) {
 					}
 					fg, bg := 0xfff5dd, 0x1f4949
 					hit := i
-					if item.Kind == viewui.Label {
+					if item.Disabled && item.Kind != viewui.Label {
+						hit, fg, bg = -1, 0x93aeaa, 0x193f41
+					} else if item.Kind == viewui.Label {
 						hit, bg = -1, 0x102f31
 					} else if i == p.Focus {
 						fg, bg = 0x102f31, 0xf3be68
@@ -151,7 +154,7 @@ func TestPseudoScreens(t *testing.T) {
 				}
 			}
 			show("main", menu.Main)
-			press("menu.click", 1)
+			press("menu.click", 2)
 			show("settings", menu.Settings)
 			press("menu.click", 0)
 			show("audio", menu.Audio)
@@ -159,6 +162,27 @@ func TestPseudoScreens(t *testing.T) {
 			press("menu.click", 1)
 			show("video", menu.Video)
 			press("resume", -1)
+			for row, page := range []menu.Screen{2: menu.Display, 3: menu.Controls, 4: menu.Language, 5: menu.Access} {
+				if page == 0 {
+					continue
+				}
+				press("menu.click", row)
+				show(fmt.Sprint("page", row), page)
+				if page == menu.Controls {
+					for i, column := range []menu.Screen{menu.Keys, menu.Pads} {
+						press("menu.click", i)
+						show(fmt.Sprint("bindings", i), column)
+						press("menu.click", 0)
+						if m.Screen() != menu.Rebind {
+							t.Fatal("rebind")
+						}
+						m = menu.Menu{}
+						press("menu.click", 2)
+						press("menu.click", row)
+					}
+				}
+				press("resume", -1)
+			}
 			press("resume", -1)
 			press("menu.click", 0)
 			press("pause", -1)
@@ -210,8 +234,12 @@ func TestPseudoScreens(t *testing.T) {
 			gameClient.loadHUD(bindings, nil)
 			var size image.Point
 			for device, label := range []string{"E", "M1", "A"} {
+				drop := "Q"
+				if label == "A" {
+					drop = "X"
+				}
 				for _, key := range objectives {
-					msg := c.Format(key, 0, map[string]string{"key": label, "drop": "Q"})
+					msg := c.Format(key, 0, map[string]string{"key": label, "drop": drop})
 					check(msg)
 					img := hud.Image(hud.Variant(key, device))
 					if img == nil {
