@@ -38,8 +38,9 @@ type development struct {
 
 func (d *development) flags(fs *flag.FlagSet) {
 	d.soak.flags(fs)
-	fs.StringVar(&d.bench.room, "bench", "", "traverse refgame.slice or refgame.r5.find, measure room 1 to 6 or refgame.stress.scripts (three 30s sweeps), or refgame.soak.pbr (30 min)")
+	fs.StringVar(&d.bench.room, "bench", "", "traverse refgame.slice or refgame.r5.find, measure room 1 to 8 or refgame.stress.scripts (three 30s sweeps), or refgame.soak.pbr (30 min)")
 	fs.DurationVar(&d.bench.hold, "bench-hold", 0, "keep playing at the end of a live traversal for this long (e.g. 10m)")
+	fs.BoolVar(&d.bench.uncapped, "bench-uncapped", false, "measure rooms without VSync, so the intervals show the cost of a frame")
 	fs.StringVar(&d.musicPath, "music", "", "preview a local Ogg Vorbis track with optional .ogg.meta loop points")
 	fs.StringVar(&d.preview, "preview-scenario", "", "open the game at the end of a JSON scenario")
 	fs.StringVar(&d.scenario, "scenario", "", "run a Waterworks JSON scenario without a window")
