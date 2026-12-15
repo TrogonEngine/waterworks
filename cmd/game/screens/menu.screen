@@ -1,0 +1,73 @@
+// Every menu of the game: the title, then one row for each thing to choose.
+// A row has one of button, toggle, slider and progress. The canvas is
+// 1200 × 676.
+Stack {
+    Column {
+        anchor: center
+        minWidth: 400
+        maxWidth: 1150
+        padding: 24
+        gap: 9
+        align: stretch
+        radius: 10
+        background: surface
+
+        Text { text: menu.title; size: 32; bold: true; maxLines: 1 }
+        Text { text: menu.subtitle; size: 16; color: primary; maxLines: 1; visible: menu.described }
+
+        List {
+            id: rows
+            items: menu.rows
+            gap: 9
+            align: stretch
+
+            Stack {
+                Button { text: item.text; width: fill; height: 45; visible: item.button }
+                Button {
+                    text: item.text
+                    width: fill
+                    height: 45
+                    variant: tonal
+                    visible: item.idleButton
+                }
+
+                // What is chosen has a brass edge.
+                Column {
+                    width: fill
+                    height: 45
+                    radius: 5
+                    background: "#1f4949"
+                    visible: item.field
+                }
+                Column {
+                    width: fill
+                    height: 45
+                    radius: 5
+                    border: 2
+                    borderColor: primary
+                    visible: item.chosenField
+                }
+                Row {
+                    width: fill
+                    height: 45
+                    padding: [16, 0]
+                    align: center
+                    visible: item.toggle
+                    Checkbox { text: item.text; checked: item.on }
+                }
+                Row {
+                    width: fill
+                    height: 45
+                    padding: [16, 0]
+                    gap: 16
+                    align: center
+                    visible: item.slider
+                    Text { text: item.text; size: 16; width: fill; maxLines: 1 }
+                    Slider { value: item.part; width: 200 }
+                    Text { text: item.percent; size: 16; width: 52; align: right }
+                }
+                ProgressBar { value: item.part; width: fill; height: 16; visible: item.progress }
+            }
+        }
+    }
+}

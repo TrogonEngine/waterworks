@@ -148,10 +148,16 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if err := sim.UseWindowDriver(); err != nil {
 		return err
 	}
+	files, every := dev.screens()
+	menus, err := newMenuHost(newPanelHost(), files, every)
+	if err != nil {
+		return err
+	}
+	defer menus.Close()
 	client := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
+		locale: cat, dir: paths.Settings, dev: &dev, panel: menus, hud: &ui.Prompt{},
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)
