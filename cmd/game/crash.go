@@ -221,7 +221,7 @@ func (r *crashReports) writeTrace(bundle string) {
 }
 
 // drive runs the window loop. A panic in it, or an error after the first
-// frame such as a lost device, leaves a crash folder.
+// frame such as a lost device or client.fail, leaves a crash folder.
 func (r *crashReports) drive(loop func() error) error {
 	defer r.onPanic()
 	err := loop()

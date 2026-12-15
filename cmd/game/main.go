@@ -203,7 +203,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 		}
 	}
 	stopSignals := quitOnSignal(app, log)
-	err = reports.drive(func() error { return win.Drive(ctx, app) })
+	err = reports.drive(func() error { return errors.Join(win.Drive(ctx, app), client.err) })
 	stopSignals()
 	if saveErr := client.saves.Err(); saveErr != nil {
 		err = errors.Join(err, saveErr)
@@ -220,7 +220,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 		log.Info("perf.stats", "input_present_samples", s.InputPresentSamples, "input_present_upper_p99_ns", s.InputPresentP99.Nanoseconds())
 	}
 	logAudioStats(log, client.audioMode, client.output)
-	return errors.Join(err, client.err, dev.close())
+	return errors.Join(err, dev.close())
 }
 
 // quitOnSignal makes SIGTERM (logout, shutdown) and Ctrl-C quit like the

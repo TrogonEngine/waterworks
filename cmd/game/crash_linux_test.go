@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -37,11 +38,13 @@ func TestCrashWindowChild(t *testing.T) {
 			c.panel = nil // drawUI uses it on the render thread
 		case "lost":
 			c.window.SimulateDeviceLoss()
+		case "fail":
+			c.fail(errors.New("no room behind the door"))
 		case "quit":
 			c.app.RequestQuit()
 		}
 	})
-	if (err != nil) != (mode == "lost") {
+	if (err != nil) != (mode == "lost" || mode == "fail") {
 		t.Fatal(err)
 	}
 }
@@ -67,6 +70,7 @@ func TestCrashWindow(t *testing.T) {
 		{"update", "crash", "panic: boom in ~", crashExit},
 		{"draw", "crash", "panic: runtime error: invalid memory address", crashExit},
 		{"lost", "error", "GPU device lost", 0},
+		{"fail", "error", "no room behind the door", 0},
 		{"quit", "", "", 0},
 	} {
 		t.Run(tc.mode, func(t *testing.T) {
