@@ -28,7 +28,8 @@ func TestCrashWindowChild(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	err := runClient(ctx, []string{"-platform=x11", "-preset=Low"}, func(c *client) {
-		if c.window.Stats().Images < 3 || c.menu.Screen() != menu.Main {
+		// The software driver's notice may already cover the main menu.
+		if screen := c.menu.Screen(); c.window.Stats().Images < 3 || c.loading != nil || screen != menu.Main && screen != menu.Notice {
 			return
 		}
 		switch mode {
