@@ -348,7 +348,13 @@ func (w *windowSoak) failures() []string {
 	for name, want := range first {
 		worst := want
 		for _, s := range w.samples[1:] {
-			if v := s.Flat[name]; abs(v-want) > abs(worst-want) {
+			v := s.Flat[name]
+			if name == "heap" {
+				// A busy machine can catch a buffer between two uses. Only
+				// a rise is a leak.
+				v = max(v, want)
+			}
+			if abs(v-want) > abs(worst-want) {
 				worst = v
 			}
 		}

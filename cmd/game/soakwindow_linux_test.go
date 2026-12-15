@@ -110,6 +110,7 @@ func TestSoakVerdict(t *testing.T) {
 	}{
 		{"healthy", "", func(*windowSoak) {}},
 		{"heap", "heap moved from 1000 to 1021", func(w *windowSoak) { w.samples[2].Flat["heap"] = 1021 }},
+		{"a dip of the heap", "", func(w *windowSoak) { w.samples[2].Flat["heap"] = 970 }},
 		{"lost memory", "vram_total moved from 5000 to 4000", func(w *windowSoak) { w.samples[3].Flat["vram_total"] = 4000 }},
 		{"a tag that began empty", "vram_other moved from 0 to 1", func(w *windowSoak) { w.samples[1].Flat["vram_other"] = 1 }},
 		{"one swing of the driver's memory", "", func(w *windowSoak) { w.samples[2].Own = 1300 }},
