@@ -8,8 +8,10 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"unicode/utf8"
 
 	"github.com/trogonengine/core"
+	"github.com/trogonengine/waterworks/game/input"
 )
 
 const (
@@ -19,26 +21,97 @@ const (
 )
 
 // Preferences is the version-one user profile. Gains range from 0 to 1.
+// It stays comparable, so a menu can keep a copy to return to.
 type Preferences struct {
-	AntiAliasing   string  `json:"anti_aliasing"`
-	UIScale        float32 `json:"ui_scale"`
-	Preset         string  `json:"preset"`
-	Language       string  `json:"language"`
-	Master         float32 `json:"master"`
-	Music          float32 `json:"music"`
-	SFX            float32 `json:"sfx"`
-	Voice          float32 `json:"voice"`
-	UI             float32 `json:"ui"`
-	MuteUnfocused  bool    `json:"mute_unfocused"`
-	PauseUnfocused bool    `json:"pause_unfocused"`
-	Sensitivity    float32 `json:"sensitivity"`
-	InvertY        bool    `json:"invert_y"`
-	VSync          bool    `json:"vsync"`
+	Video
+	Access
+	Bindings       input.Bindings `json:"bindings"`
+	StickDeadzone  float32        `json:"stick_deadzone"`
+	AntiAliasing   string         `json:"anti_aliasing"`
+	UIScale        float32        `json:"ui_scale"`
+	Preset         string         `json:"preset"`
+	Language       string         `json:"language"`
+	Master         float32        `json:"master"`
+	Music          float32        `json:"music"`
+	SFX            float32        `json:"sfx"`
+	Voice          float32        `json:"voice"`
+	UI             float32        `json:"ui"`
+	MuteUnfocused  bool           `json:"mute_unfocused"`
+	PauseUnfocused bool           `json:"pause_unfocused"`
+	Sensitivity    float32        `json:"sensitivity"`
+	InvertY        bool           `json:"invert_y"`
+	VSync          bool           `json:"vsync"`
 }
+
+// Video holds the display and picture settings the video pages apply at
+// once and revert unless the player keeps them.
+type Video struct {
+	Fullscreen bool `json:"fullscreen"`
+	// Monitor is the name of the monitor to fill. Empty means the one the
+	// window is on.
+	Monitor string `json:"monitor"`
+	// ResolutionScale is .5, .75 or 1. Zero leaves it to the preset.
+	ResolutionScale float32 `json:"resolution_scale"`
+	// FrameCap and BatteryCap are frames a second, zero for no cap.
+	FrameCap   int  `json:"frame_cap"`
+	BatteryCap int  `json:"battery_cap"`
+	Shadows    bool `json:"shadows"`
+	SSAO       bool `json:"ssao"`
+	Bloom      bool `json:"bloom"`
+	// Brightness offsets the exposure, from -1 to +1 EV.
+	Brightness float32 `json:"brightness"`
+}
+
+// Access holds the accessibility settings.
+type Access struct {
+	SubtitleSize       float32 `json:"subtitle_size"` // 1, 1.5 or 2
+	SubtitleBackground bool    `json:"subtitle_background"`
+	Captions           bool    `json:"captions"`
+	ReducedMotion      bool    `json:"reduced_motion"`
+	ToggleRun          bool    `json:"toggle_run"`
+	ToggleInteract     bool    `json:"toggle_interact"`
+}
+
+// FrameCaps lists the selectable frame caps. Zero means no cap.
+func FrameCaps() [5]int { return [...]int{0, 30, 60, 120, 144} }
+
+// ResolutionScales lists the selectable 3D scales. Zero follows the preset.
+func ResolutionScales() [4]float32 { return [...]float32{0, .5, .75, 1} }
+
+// SubtitleSizes lists the selectable subtitle sizes.
+func SubtitleSizes() [3]float32 { return [...]float32{1, 1.5, 2} }
+
+// Languages lists the shipped locales.
+func Languages() [2]string { return [...]string{"en", "pt-BR"} }
 
 // Defaults takes the language selected at first launch.
 func Defaults(language string) Preferences {
-	return Preferences{AntiAliasing: "auto", UIScale: 1, Preset: "Default", Language: language, Master: 1, Music: 1, SFX: 1, Voice: 1, UI: 1, MuteUnfocused: true, PauseUnfocused: true, Sensitivity: 1, VSync: true}
+	return Preferences{
+		Video:    Video{BatteryCap: 30, Shadows: true, SSAO: true, Bloom: true},
+		Access:   Access{SubtitleSize: 1, SubtitleBackground: true, Captions: true},
+		Bindings: input.DefaultBindings(), StickDeadzone: .15,
+		AntiAliasing: "auto", UIScale: 1, Preset: "Default", Language: language, Master: 1, Music: 1, SFX: 1, Voice: 1, UI: 1, MuteUnfocused: true, PauseUnfocused: true, Sensitivity: 1, VSync: true,
+	}
+}
+
+// choice keeps a listed value and ignores any other.
+func choice[T comparable](raw json.RawMessage, dst *T, allowed ...T) {
+	var v *T
+	if json.Unmarshal(raw, &v) != nil || v == nil {
+		return
+	}
+	for _, a := range allowed {
+		if *v == a {
+			*dst = a
+		}
+	}
+}
+
+func between(raw json.RawMessage, dst *float32, low, high float32) {
+	var v *float32
+	if json.Unmarshal(raw, &v) == nil && v != nil && *v >= low && *v <= high {
+		*dst = *v
+	}
 }
 
 // Load keeps valid fields independently. A corrupt file is moved to a
@@ -77,42 +150,36 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 		return defaults, "", fmt.Errorf("settings version %d is newer than %d", v, version)
 	}
 	p := defaults
-	for key, dst := range map[string]*bool{"mute_unfocused": &p.MuteUnfocused, "pause_unfocused": &p.PauseUnfocused, "invert_y": &p.InvertY, "vsync": &p.VSync} {
-		var b *bool
-		if json.Unmarshal(fields[key], &b) == nil && b != nil {
-			*dst = *b
-		}
+	for key, dst := range map[string]*bool{
+		"mute_unfocused": &p.MuteUnfocused, "pause_unfocused": &p.PauseUnfocused, "invert_y": &p.InvertY, "vsync": &p.VSync,
+		"fullscreen": &p.Fullscreen, "shadows": &p.Shadows, "ssao": &p.SSAO, "bloom": &p.Bloom,
+		"subtitle_background": &p.SubtitleBackground, "captions": &p.Captions, "reduced_motion": &p.ReducedMotion,
+		"toggle_run": &p.ToggleRun, "toggle_interact": &p.ToggleInteract,
+	} {
+		choice(fields[key], dst, false, true)
 	}
-	for key, dst := range map[string]*float32{"master": &p.Master, "music": &p.Music, "sfx": &p.SFX, "ui": &p.UI, "voice": &p.Voice, "sensitivity": &p.Sensitivity} {
-		var value *float32
-		if json.Unmarshal(fields[key], &value) != nil || value == nil {
-			continue
-		}
-		if key == "sensitivity" {
-			if *value > 0 && *value <= 10 {
-				*dst = *value
-			}
-		} else if *value >= 0 && *value <= 1 {
-			*dst = *value
-		}
+	for key, dst := range map[string]*float32{"master": &p.Master, "music": &p.Music, "sfx": &p.SFX, "ui": &p.UI, "voice": &p.Voice} {
+		between(fields[key], dst, 0, 1)
 	}
-	var scale float32
-	if json.Unmarshal(fields["ui_scale"], &scale) == nil && (scale == 1 || scale == 1.25 || scale == 1.5) {
-		p.UIScale = scale
+	between(fields["sensitivity"], &p.Sensitivity, .1, 10)
+	between(fields["stick_deadzone"], &p.StickDeadzone, .05, .5)
+	between(fields["brightness"], &p.Brightness, -1, 1)
+	choice(fields["ui_scale"], &p.UIScale, 1, 1.25, 1.5)
+	scales, sizes, caps, languages := ResolutionScales(), SubtitleSizes(), FrameCaps(), Languages()
+	choice(fields["resolution_scale"], &p.ResolutionScale, scales[:]...)
+	choice(fields["subtitle_size"], &p.SubtitleSize, sizes[:]...)
+	choice(fields["frame_cap"], &p.FrameCap, caps[:]...)
+	choice(fields["battery_cap"], &p.BatteryCap, caps[:]...)
+	choice(fields["anti_aliasing"], &p.AntiAliasing, "auto", "off", "fxaa", "msaa4x")
+	choice(fields["preset"], &p.Preset, "Low", "Default", "High")
+	choice(fields["language"], &p.Language, languages[:]...)
+	var monitor string
+	if json.Unmarshal(fields["monitor"], &monitor) == nil && len(monitor) <= 256 && utf8.ValidString(monitor) {
+		p.Monitor = monitor
 	}
-	var aa string
-	if json.Unmarshal(fields["anti_aliasing"], &aa) == nil {
-		switch aa {
-		case "auto", "off", "fxaa", "msaa4x":
-			p.AntiAliasing = aa
-		}
-	}
-	var preset, locale string
-	if json.Unmarshal(fields["preset"], &preset) == nil && (preset == "Low" || preset == "Default" || preset == "High") {
-		p.Preset = preset
-	}
-	if json.Unmarshal(fields["language"], &locale) == nil && (locale == "en" || locale == "pt-BR") {
-		p.Language = locale
+	bindings := p.Bindings
+	if raw := fields["bindings"]; raw != nil && json.Unmarshal(raw, &bindings) == nil {
+		p.Bindings = bindings
 	}
 	return p, "", nil
 }

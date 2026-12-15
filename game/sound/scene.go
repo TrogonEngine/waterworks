@@ -186,3 +186,18 @@ func (s *Scene) Update(sim *session.Session, p settings.Preferences) {
 	}
 	s.last = h
 }
+
+// Close stops every voice the scene can have started and lifts its pause,
+// so another session's scene starts from silence on the same output.
+func (s *Scene) Close(tick uint64) {
+	stop := func(id uint32) { s.out.Submit(a.Command{Tick: tick, Kind: a.Stop, ID: id}) }
+	for id := uint32(1); id <= 8; id++ {
+		stop(id)
+	}
+	stop(trickleID)
+	stop(dripID)
+	for i := range uint32(2 * session.DepotTenders) {
+		stop(TenderVoice(0) + i)
+	}
+	s.out.Submit(a.Command{Tick: tick, Kind: a.Pause})
+}
