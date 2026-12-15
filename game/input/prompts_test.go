@@ -68,6 +68,25 @@ func TestHUDPromptLabels(t *testing.T) {
 	}
 }
 
+// TestPadPromptLabels: the pad's own names win over the Xbox letters, and
+// change nothing for the other devices.
+func TestPadPromptLabels(t *testing.T) {
+	_, m := start(t)
+	p := input.Prompts{Device: core.DeviceGamepad, PadLabel: func(code uint16) string { return map[uint16]string{0: "×"}[code] }}
+	if got := p.Label(m, nil, "interact"); got != "×" {
+		t.Error(got)
+	}
+	p.PadLabel = func(uint16) string { return "" }
+	if got := p.Label(m, nil, "interact"); got != "A" {
+		t.Error("no fallback", got)
+	}
+	p.PadLabel = func(uint16) string { return "×" }
+	p.Device = core.DeviceKeyboard
+	if got := p.Label(m, nil, "interact"); got != "E" {
+		t.Error("keyboard prompt", got)
+	}
+}
+
 func TestPromptDeviceSwitch(t *testing.T) {
 	a, m := start(t)
 	var p input.Prompts

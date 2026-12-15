@@ -11,10 +11,13 @@ import (
 // Prompts tracks the most recently used input device for the HUD. Its zero
 // value selects keyboard. This is presentation state, never replay input.
 type Prompts struct {
-	Device  core.InputDevice
-	blurred bool
-	held    [core.DeviceGamepad + 1][core.InputCodes / 64]uint64
-	engaged [core.GamepadAxes]bool
+	Device core.InputDevice
+	// PadLabel names a gamepad button as it is printed on the player's
+	// pad. Without it, or where it has no name, buttons carry Xbox letters.
+	PadLabel func(code uint16) string
+	blurred  bool
+	held     [core.DeviceGamepad + 1][core.InputCodes / 64]uint64
+	engaged  [core.GamepadAxes]bool
 }
 
 // Observe reads one tick in event order. A held button or stick cannot
@@ -93,6 +96,11 @@ func (p Prompts) Label(m *core.ActionMap, window platform.Window, action string)
 			}
 			return fmt.Sprintf("M%d", int(code)+1)
 		case core.DeviceGamepad:
+			if p.PadLabel != nil {
+				if s := p.PadLabel(code); s != "" {
+					return s
+				}
+			}
 			if code < 4 {
 				return [...]string{"A", "B", "X", "Y"}[code]
 			}

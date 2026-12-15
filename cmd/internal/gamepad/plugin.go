@@ -12,7 +12,7 @@ import (
 )
 
 // SystemName is the PreUpdate system that feeds the pads into the App's
-// input queue.
+// input queue. A system that sets the app state must run before it.
 const SystemName = "gamepad.poll"
 
 // maxQueued bounds the events kept between two frames. A pad reports up to
@@ -35,9 +35,6 @@ type Config struct {
 	Mappings string
 	// Source replaces the system's pads, for tests.
 	Source Source
-	// After names PreUpdate systems that set the app state, so that the
-	// plugin sees this frame's.
-	After []string
 }
 
 // Plugin feeds the system's gamepads into [core.App.Input] as
@@ -86,8 +83,7 @@ func (*Plugin) ID() string { return "waterworks.gamepad" }
 func (p *Plugin) Build(app *core.App) error {
 	p.feed.push = func(e core.InputEvent, at time.Time) { app.Input().PushAt(e, at) }
 	return app.AddSystem(core.PreUpdate, core.System{
-		Name: SystemName, After: p.cfg.After,
-		Run: func(*core.SystemCtx) { p.poll(app) },
+		Name: SystemName, Run: func(*core.SystemCtx) { p.poll(app) },
 	})
 }
 
