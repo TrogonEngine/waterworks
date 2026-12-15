@@ -443,21 +443,51 @@ func (c *client) update(*core.SystemCtx) {
 	}
 }
 
+// uiScale returns the pixels of a point of the interface. A window has at least
+// 1280 × 720 points, whatever its size and that of the display, so that text is
+// as large on each. The player's choice makes it larger, which leaves fewer.
 func (c *client) uiScale() float32 {
 	w, h := c.window.FramebufferSize()
-	return viewui.CanvasScale(w, h, float32(c.window.ScaleFactor()), c.prefs.UIScale)
+	return viewui.CanvasScale(w, h, float32(math.Inf(1)), 1) * max(c.prefs.UIScale, .5)
+}
+
+// sized is an interface that draws for the pixels of the window. Others have
+// pictures of one size, which the canvas makes larger.
+type sized interface {
+	Resize(width, height int, scale float32)
+	PictureScale() float32
+}
+
+// resizeUI follows the window and the player's choice.
+func (c *client) resizeUI() {
+	w, h := c.window.FramebufferSize()
+	if w <= 0 || h <= 0 {
+		return // it is minimized
+	}
+	for _, host := range []any{c.panel, c.hud} {
+		if s, ok := host.(sized); ok {
+			s.Resize(w, h, c.uiScale())
+		}
+	}
+}
+
+func (c *client) pictureScale(host any) float32 {
+	if s, ok := host.(sized); ok {
+		return s.PictureScale()
+	}
+	return c.uiScale()
 }
 
 func (c *client) hitPanel(canvas viewui.PanelCanvas, x, y float32) int {
 	if c.screen.HasHUD() {
 		return -1 // The previous menu can still have a cached image.
 	}
-	return c.panel.Hit(canvas.PanelPointAtScale(c.panel.Image(), x, y, c.uiScale()))
+	return c.panel.Hit(canvas.PanelPointAtScale(c.panel.Image(), x, y, c.pictureScale(c.panel)))
 }
 
 func (c *client) drawHUD(canvas viewui.HUDCanvas) {
 	surface, fade := c.renderHUD()
-	if err := canvas.SetSurfaceHUDFade(surface, c.uiScale(), fade); err != nil {
+	if err := canvas.SetSurfaceHUDFade(surface, c.pictureScale(c.hud), fade); err != nil {
 		c.fail(err)
 	}
 }
@@ -467,13 +497,14 @@ func (c *client) drawUI(canvas viewui.PanelCanvas) {
 		return
 	}
 	c.panel.ShowPacket(&c.screen)
-	err := canvas.DrawPanelAtScale(c.panel.Image(), c.uiScale())
+	err := canvas.DrawPanelAtScale(c.panel.Image(), c.pictureScale(c.panel))
 	if err != nil {
 		c.fail(err)
 	}
 }
 
 func (c *client) prepareUI() {
+	c.resizeUI()
 	if c.loading != nil {
 		if !c.screen.Pack(menu.Loading(c.locale, c.loading.progress)) {
 			c.fail(fmt.Errorf("loading UI text exceeds frame arena"))

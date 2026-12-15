@@ -25,9 +25,15 @@ import (
 //go:embed screens
 var screenFiles embed.FS
 
-// screenWidth and screenHeight are the most that the window shows at
-// 1280 × 720 without making a panel smaller.
+// screenWidth and screenHeight are the points that a panel has in a window of
+// 1280 × 720, which is as much as the canvas shows without making it smaller.
 const screenWidth, screenHeight = 1200, 676
+
+// sharpest is the most pixels that are drawn for a point, as pictures are made
+// on the CPU while the game waits. At 3840 × 2160 a point has 3, and the canvas
+// makes up for the rest: a change of a menu takes 23 ms instead of 52, and one
+// of the HUD 4 ms instead of 9.
+const sharpest = 2
 
 // page is a screen file and the picture of it.
 type page struct {
@@ -71,7 +77,7 @@ func (p *page) draw() {
 		return
 	}
 	p.images[0], p.images[1] = p.images[1], p.images[0]
-	if p.images[0] == nil {
+	if p.images[0] == nil || p.images[0].Rect != img.Rect {
 		p.images[0] = image.NewRGBA(img.Rect)
 	}
 	copy(p.images[0].Pix, img.Pix)
@@ -111,6 +117,7 @@ type screenHost struct {
 	last   viewui.Panel
 	rows   []menuRow
 	at     geometry.Point
+	scale  float32 // pixels of a point in the window
 }
 
 // menuRow has what can change in a row without a new one.
@@ -125,7 +132,7 @@ type menuRow struct {
 // newScreenHost draws the files of a folder. With every, it looks for changes
 // of them that often.
 func newScreenHost(others viewui.PanelHost, files fs.FS, every time.Duration) (*screenHost, error) {
-	h := &screenHost{PanelHost: others}
+	h := &screenHost{PanelHost: others, scale: 1}
 	h.dialogue.buttons = []string{"continue"}
 	h.book.buttons = []string{"previous", "next", "close"}
 	for _, p := range []*page{&h.menu, &h.dialogue, &h.book} {
@@ -162,6 +169,22 @@ func (h *screenHost) Close() {
 			p.window.Close()
 		}
 	}
+}
+
+// Resize draws for a window of so many pixels, with scale pixels for a point.
+func (h *screenHost) Resize(width, height int, scale float32) {
+	h.scale = scale
+	for _, p := range []*page{&h.menu, &h.dialogue, &h.book} {
+		p.window.Resize(int(float32(width)*screenWidth/1280/scale), int(float32(height)*screenHeight/720/scale), float64(min(scale, sharpest)))
+	}
+}
+
+// PictureScale returns the pixels of the window for one of [screenHost.Image].
+func (h *screenHost) PictureScale() float32 {
+	if h.now != nil {
+		return h.scale / min(h.scale, sharpest)
+	}
+	return h.scale
 }
 
 func (h *screenHost) Image() *image.RGBA {
@@ -337,12 +360,13 @@ func (r *menuRow) set(item viewui.Item, chosen bool) {
 	r.enabled.Set(!item.Disabled)
 }
 
-// Hit returns the row at a point, which also lights up what is there.
+// Hit returns the row at a pixel of the picture, which also lights up what is there.
 func (h *screenHost) Hit(x, y float32) int {
 	if h.now == nil {
 		return h.PanelHost.Hit(x, y)
 	}
-	if at := geometry.Pt(x, y); at != h.at {
+	k := min(h.scale, sharpest)
+	if at := geometry.Pt(x/k, y/k); at != h.at {
 		h.at = at
 		h.now.window.HandleEvent(event.NewMouseEvent(event.MouseMove, event.ButtonNone, 0, at, at, event.ModNone))
 	}

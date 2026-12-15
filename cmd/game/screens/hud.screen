@@ -1,5 +1,6 @@
 // What to do, what is in reach, what somebody said and what makes a sound,
-// above the bottom of the window. The canvas is 1000 × 220. The game draws it
+// above the bottom of the window. There are 1000 × 220
+// points, or less in a narrow window. The game draws it
 // without partly transparent colors, so corners are square.
 Stack {
     Column {

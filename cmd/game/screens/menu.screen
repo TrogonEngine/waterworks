@@ -1,6 +1,6 @@
 // Every menu of the game: the title, then one row for each thing to choose.
-// A row has one of button, toggle, slider, progress and a line to read. The
-// canvas is 1200 × 676, which has room for ten rows.
+// A row has one of button, toggle, slider, progress and a line to read. There
+// are 1200 × 676 points or more, and 800 × 450 with the largest text.
 Stack {
     Column {
         anchor: center
@@ -11,30 +11,34 @@ Stack {
         align: stretch
         radius: 10
         background: surface
+        when height < 500 { padding: 10; gap: 3 }
 
         Text { text: menu.title; size: 32; bold: true; maxLines: 1 }
-        Text { text: menu.subtitle; size: 16; color: primary; maxLines: 1; visible: menu.described }
+        Text { text: menu.subtitle; size: 16; color: primary; maxLines: 1; visible: menu.described; when width < 900 { maxLines: 2 } }
 
         List {
             id: rows
             items: menu.rows
             gap: 9
             align: stretch
+            when height < 500 { gap: 3 }
 
             // Each is as wide as the widest one.
             Column {
                 align: stretch
 
-                Button { text: item.text; height: 45; visible: item.button }
+                Button { text: item.text; height: 45; visible: item.button; when height < 500 { height: 32 } }
                 Button {
                     text: item.text
                     height: 45
+                    when height < 500 { height: 32 }
                     variant: tonal
                     enabled: item.enabled
                     visible: item.idleButton
                 }
                 Row {
                     height: 45
+                    when height < 500 { height: 32 }
                     padding: [16, 0]
                     align: center
                     visible: item.label
@@ -44,6 +48,7 @@ Stack {
 
                 Stack {
                     height: 45
+                    when height < 500 { height: 32 }
                     visible: item.field
 
                     // What is chosen has a brass edge.
@@ -63,6 +68,7 @@ Stack {
                     }
                     Row {
                         height: 45
+                        when height < 500 { height: 32 }
                         padding: [16, 0]
                         align: center
                         visible: item.toggle
@@ -71,6 +77,7 @@ Stack {
                     Row {
                         width: fill
                         height: 45
+                        when height < 500 { height: 32 }
                         padding: [16, 0]
                         gap: 16
                         align: center

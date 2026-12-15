@@ -1,5 +1,5 @@
 // What somebody says, a code to remember if there is one, and the button that
-// goes on. The canvas is 1200 × 676.
+// goes on.
 Stack {
     Column {
         anchor: center

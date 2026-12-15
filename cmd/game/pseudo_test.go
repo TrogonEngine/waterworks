@@ -14,6 +14,13 @@ import (
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
+// windows have the pixels of a point that the game uses for them: the least
+// room there is, a handheld, a wide and a high one, and 4K.
+var windows = []struct {
+	width, height int
+	scale         float32
+}{{1280, 720, 1.5}, {1280, 800, 1}, {2560, 1080, 1.5}, {2560, 1080, 2.25}, {1080, 1920, 1080. / 1280 * 1.5}, {3840, 2160, 3}}
+
 // Every text of every screen is translated, and fits with the longer text of
 // the pseudo-locale and the largest UI scale.
 func TestPseudoScreens(t *testing.T) {
@@ -51,6 +58,22 @@ func TestPseudoScreens(t *testing.T) {
 					t.Errorf("%s: %v", name, problems)
 				}
 				shoot(t, h.Image(), "pseudo-"+lang+"-"+name)
+				for _, w := range windows {
+					h.Resize(w.width, w.height, w.scale)
+					h.ShowPacket(&packet)
+					if rows := h.menu.screen.Widget("rows").Children(); h.now == &h.menu && len(rows) != p.Count {
+						t.Errorf("%s in %v has %d rows, want %d", name, w, len(rows), p.Count)
+					}
+					if problems := widget.LayoutProblems(h.now.screen); len(problems) > 0 {
+						t.Errorf("%s in %v: %v", name, w, problems)
+					}
+					size, k := h.Image().Rect.Size(), h.PictureScale()
+					if float32(size.X)*k > .94*float32(w.width) || float32(size.Y)*k > .94*float32(w.height) {
+						t.Errorf("%s in %v: the canvas would make %v smaller", name, w, size)
+					}
+					shoot(t, h.Image(), fmt.Sprintf("%s-%s-%dx%d@%v", name, lang, w.width, w.height, w.scale))
+				}
+				h.Resize(1280, 720, 1)
 			}
 			var m menu.Menu
 			press := func(action string, row int) {
