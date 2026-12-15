@@ -10,7 +10,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/render"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
@@ -29,6 +31,9 @@ func TestVideoSettingsNeedNoCompile(t *testing.T) {
 	dir := t.TempDir()
 	for _, key := range []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME"} {
 		t.Setenv(key, filepath.Join(dir, key))
+	}
+	if backend == "x11" { // a Wayland client finds its display there
+		t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
 	}
 	// Mesa keeps a shader cache of its own below pipelines.
 	t.Setenv("MESA_SHADER_CACHE_DIR", filepath.Join(dir, "mesa"))
@@ -102,4 +107,73 @@ func TestVideoSettingsNeedNoCompile(t *testing.T) {
 		t.Fatal(err)
 	}
 	run("damaged")
+}
+
+// TestColdStartTimes measures the first run after an installation: no
+// settings, no save and no compiled pipelines, neither the game's nor the
+// driver's. §13 proposes 3 s to the main menu and 5 s from New Game to
+// control. The times depend on the machine, so they are logged and fail
+// the test only with GOD3_BENCH set.
+func TestColdStartTimes(t *testing.T) {
+	backend := os.Getenv("GOD3_TEST_PLATFORM")
+	if backend == "" {
+		t.Skip("set GOD3_TEST_PLATFORM to x11 or wayland in an isolated display")
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	dir := t.TempDir()
+	for _, key := range []string{"XDG_CONFIG_HOME", "XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_DATA_HOME", "MESA_SHADER_CACHE_DIR", "__GL_SHADER_DISK_CACHE_PATH"} {
+		t.Setenv(key, filepath.Join(dir, key))
+	}
+	if backend == "x11" { // a Wayland client finds its display there
+		t.Setenv("XDG_RUNTIME_DIR", t.TempDir())
+	}
+	for _, name := range []string{"cold", "warm"} {
+		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+		start := time.Now()
+		var asked time.Time
+		var main, play time.Duration
+		var after uint64
+		press := func(c *client) {
+			for _, kind := range []core.InputKind{core.InputPress, core.InputRelease} {
+				c.app.Input().Push(core.InputEvent{Kind: kind, Code: platform.KeyEnter})
+			}
+			after = c.window.Stats().Images + 3
+		}
+		err := runClient(ctx, []string{"-platform=" + backend}, func(c *client) {
+			if c.loading != nil || c.window.Stats().Images < max(after, 1) {
+				return
+			}
+			if main == 0 {
+				main, after = time.Since(start), c.window.Stats().Images+3
+				return
+			}
+			switch c.menu.Screen() {
+			case menu.Main: // New Game has the focus without a save
+				if asked.IsZero() {
+					asked = time.Now()
+				}
+				press(c)
+			case menu.Notice:
+				press(c)
+			case menu.Play:
+				if c.incoming == nil && !c.sim.Paused() && c.sim.Tick() > 0 && play == 0 {
+					play = time.Since(asked)
+					c.app.RequestQuit()
+				}
+			}
+		})
+		cancel()
+		if err != nil || play == 0 {
+			t.Fatal(name, err)
+		}
+		t.Logf("%s: main menu after %v, New Game to control %v", name, main.Round(time.Millisecond), play.Round(time.Millisecond))
+		if os.Getenv("GOD3_BENCH") != "" && (main > 3*time.Second || play > 5*time.Second) {
+			t.Error("over the 3 s and 5 s of §13")
+		}
+		// Quitting wrote a save, which would move the focus to Continue.
+		if err := os.RemoveAll(filepath.Join(dir, "XDG_DATA_HOME")); err != nil {
+			t.Fatal(err)
+		}
+	}
 }

@@ -235,6 +235,13 @@ func flashRun(t *testing.T, route string, board int) flashSeries {
 	}
 	_, err = host.capture(app, r, flashWidth, flashHeight)
 	check(errors.Join(err, drawErr, renderer.Err()))
+	// The game must never wait for a compile once it runs, not even while
+	// rooms stream in.
+	if n := r.Pipelines().Stats(); n.InFrame != 0 || n.Failed != 0 {
+		t.Errorf("%s built pipelines inside a frame: %+v", route, n)
+	} else if board < 0 {
+		t.Logf("%s: %+v", route, n)
+	}
 	if len(out.ticks) == 0 {
 		t.Fatal("no frames")
 	}
