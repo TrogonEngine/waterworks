@@ -87,15 +87,16 @@ type client struct {
 	slow     slowWatch
 	saveErr  error // already shown
 
-	shown          settings.Preferences // options the HUD and window title show
-	appliedVideo   settings.Video       // the renderer has
-	shownVideo     settings.Video       // the window has
-	videoApplied   bool
-	displayApplied bool
-	shownVSync     bool
-	shownCap       int
-	onBattery      bool
-	scaleFlag      float32 // -resolution-scale wins over the setting
+	shown            settings.Preferences // options the HUD and window title show
+	retitle, relabel bool                 // but do not show yet; see redrawTexts
+	appliedVideo     settings.Video       // the renderer has
+	shownVideo       settings.Video       // the window has
+	videoApplied     bool
+	displayApplied   bool
+	shownVSync       bool
+	shownCap         int
+	onBattery        bool
+	scaleFlag        float32 // -resolution-scale wins over the setting
 }
 
 func (*client) ID() string { return "waterworks.client" }
@@ -131,7 +132,7 @@ func (c *client) Build(app *core.App) error {
 	}); err != nil {
 		return err
 	}
-	if err := app.AddSystem(core.Update, core.System{Name: "client.menu", WritesRes: core.Types(core.T[assets.Registry]()), Run: c.update}); err != nil {
+	if err := app.AddSystem(core.Update, core.System{Name: "client.menu", ReadsRes: core.Types(core.T[*core.ActionMap]()), WritesRes: core.Types(core.T[assets.Registry]()), Run: c.update}); err != nil {
 		return err
 	}
 	systems := app.MustResource[world.Systems]()
@@ -402,6 +403,7 @@ func (c *client) update(*core.SystemCtx) {
 			c.loading = nil
 		}
 	}
+	c.redrawTexts()
 	c.pollLoad()
 	if c.incoming == nil {
 		c.loader.update(c.sim)

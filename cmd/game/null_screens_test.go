@@ -103,6 +103,7 @@ func (g *nullGame) step(events ...core.InputEvent) {
 	if err := (core.ManualDriver{}).Step(g.app); err != nil {
 		g.t.Fatal(err)
 	}
+	g.redrawTexts() // client.menu does this in a frame
 	g.prepareUI()
 	if g.err != nil {
 		g.t.Fatal(g.err)

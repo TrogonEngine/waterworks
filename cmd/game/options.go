@@ -164,12 +164,24 @@ func (c *client) applyOptions(m *core.ActionMap, in *core.InputSnapshot, rebound
 		if err != nil {
 			return fmt.Errorf("language %s: %w", language, err)
 		}
-		c.locale = cat
-		c.window.SetTitle(cat.Format("game.title", 0, nil))
+		c.locale, c.retitle = cat, true
 	}
 	if rebound || old.Language != c.prefs.Language || old.SubtitleSize != c.prefs.SubtitleSize || old.SubtitleBackground != c.prefs.SubtitleBackground {
-		win, _ := c.app.Resource[platform.Window]()
-		c.loadHUD(m, win)
+		c.relabel = true
 	}
 	return nil
+}
+
+// redrawTexts brings the window title and the HUD texts up to date. It
+// runs in Update: drawing text is no work for the fixed tick that found
+// the change.
+func (c *client) redrawTexts() {
+	if c.retitle {
+		c.window.SetTitle(c.locale.Format("game.title", 0, nil))
+	}
+	if c.relabel {
+		win, _ := c.app.Resource[platform.Window]()
+		c.loadHUD(c.app.MustResource[*core.ActionMap](), win)
+	}
+	c.retitle, c.relabel = false, false
 }

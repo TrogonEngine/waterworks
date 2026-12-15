@@ -21,8 +21,9 @@ import (
 // fresh rooms. The game in progress stays whole until the swap.
 type gameLoad struct {
 	progress atomic.Uint32 // float32 bits
-	done     chan loadedGame
-	previous bool // the newest save was damaged
+	prepare  func(*gameLoad) (*save.Journal, error)
+	done     chan loadedGame // nil until pollLoad starts it
+	previous bool            // the newest save was damaged
 	swapping bool
 }
 
@@ -104,14 +105,18 @@ func (c *client) resume() {
 	})
 }
 
+// load asks for a load. The fixed tick calls it and pollLoad starts it.
 func (c *client) load(l *gameLoad, prepare func(*gameLoad) (*save.Journal, error)) {
+	l.prepare, c.incoming = prepare, l
+}
+
+func (c *client) startLoad(l *gameLoad) {
 	if c.swaps == nil {
 		c.swaps = core.NewTaskGroup(context.Background(), "waterworks.load", nil)
 	}
 	l.done = make(chan loadedGame, 1)
-	c.incoming = l
 	if err := c.swaps.Go("load", func(context.Context) error {
-		j, err := prepare(l)
+		j, err := l.prepare(l)
 		l.done <- loadedGame{j, err}
 		return nil
 	}); err != nil {
@@ -119,12 +124,15 @@ func (c *client) load(l *gameLoad, prepare func(*gameLoad) (*save.Journal, error
 	}
 }
 
-// pollLoad runs in Update and hands a finished load to the frame's safe
+// pollLoad runs in Update. It starts a load and hands a finished load to the frame's safe
 // point, the only place a world can be replaced.
 func (c *client) pollLoad() {
 	l := c.incoming
 	if l == nil || l.swapping {
 		return
+	}
+	if l.done == nil {
+		c.startLoad(l)
 	}
 	select {
 	case g := <-l.done:
