@@ -44,7 +44,7 @@ func TestGoldenGalleryFlashes(t *testing.T) {
 	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
-	player := flashRun(t, -1)
+	player := flashRun(t, "gallery", -1)
 	still, worst, swing := 0, 0, 0.
 	for _, seg := range player.still() {
 		still += len(seg.ticks)
@@ -57,7 +57,7 @@ func TestGoldenGalleryFlashes(t *testing.T) {
 		t.Fatal("player view fails the audit")
 	}
 	for board := range 4 {
-		r := flashRun(t, board)
+		r := flashRun(t, "gallery", board)
 		n, area, d := r.audit()
 		t.Logf("board %d view: %d chase frames, at most %d flashes in a second (area %d), largest change between frames %.4f", board+1, len(r.ticks), n, area, d)
 		if len(r.ticks) < flashMinimum || n > flashPerSec {
@@ -113,10 +113,46 @@ func (f flashSeries) audit() (worst, worstArea int, swing float64) {
 	return worst, worstArea, swing
 }
 
-// flashRun plays the gallery route and draws each chase tick, through
-// the player's camera (board < 0) or facing that board from the middle
-// of the four boards.
-func flashRun(t *testing.T, board int) flashSeries {
+// TestGoldenPlaythroughFlashes draws every tick of the whole game through
+// the player's camera. The full view may not flash more than three times
+// in any second, walking and turning included, and no ninth of it may
+// while the camera is still.
+func TestGoldenPlaythroughFlashes(t *testing.T) {
+	if testing.Short() {
+		t.Skip("draws every tick of the playthrough")
+	}
+	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
+	}
+	all := flashRun(t, "playthrough", -1)
+	view := make([]float64, len(all.lum))
+	for i, l := range all.lum {
+		view[i] = l[0]
+	}
+	whole := flashesPerSecond(view, all.ticks)
+	still, worst := 0, 0
+	for _, seg := range all.still() {
+		still += len(seg.ticks)
+		n, area, _ := seg.audit()
+		if n > worst {
+			t.Logf("area %d flashes %d times in a second between ticks %d and %d", area, n, seg.ticks[0], seg.ticks[len(seg.ticks)-1])
+			worst = n
+		}
+	}
+	t.Logf("%d frames: the whole view at most %d flashes in a second; %d frames with the camera still, an area at most %d", len(all.ticks), whole, still, worst)
+	if len(all.ticks) < 5000 || still < 500 {
+		t.Fatal("the route drew too few frames")
+	}
+	if whole > flashPerSec || worst > flashPerSec {
+		t.Fatal("the playthrough flashes")
+	}
+}
+
+// flashRun plays a route through the player's camera (board < 0), or
+// facing that gallery board from the middle of the four. It draws every
+// tick of the playthrough, and those of the gallery in which a board
+// chases.
+func flashRun(t *testing.T, route string, board int) flashSeries {
 	t.Helper()
 	check := func(err error) {
 		t.Helper()
@@ -130,7 +166,7 @@ func flashRun(t *testing.T, board int) flashSeries {
 	o := headless.Options{Backend: gfx.BackendVulkan, Width: flashWidth, Height: flashHeight}
 	plugins, err := waterworksPlugins(o)
 	check(err)
-	host := &routeHost{file: "../../testdata/scenarios/refgame/gallery.json"}
+	host := &routeHost{file: "../../testdata/scenarios/refgame/" + route + ".json", streaming: route == "playthrough"}
 	renderer := render.NewPlugin(render.Config{VRAMBudget: 1 << 30})
 	app := core.NewApp(append(plugins, headless.DevicePlugin(o), renderer, host)...)
 	check(app.Start())
@@ -152,7 +188,7 @@ func flashRun(t *testing.T, board int) flashSeries {
 				boards++
 			}
 		}
-		if boards == 0 || drawErr != nil {
+		if boards == 0 && route == "gallery" || drawErr != nil {
 			return false
 		}
 		if board >= 0 && fixed == nil {
@@ -200,10 +236,10 @@ func flashRun(t *testing.T, board int) flashSeries {
 	_, err = host.capture(app, r, flashWidth, flashHeight)
 	check(errors.Join(err, drawErr, renderer.Err()))
 	if len(out.ticks) == 0 {
-		t.Fatal("no chase frames")
+		t.Fatal("no frames")
 	}
 	if dir := os.Getenv("GOD3_ROOM_REVIEW"); dir != "" {
-		name := "gallery-luminance-player.tsv"
+		name := route + "-luminance-player.tsv"
 		if board >= 0 {
 			name = fmt.Sprintf("gallery-luminance-board%d.tsv", board+1)
 		}
