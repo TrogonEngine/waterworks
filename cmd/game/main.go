@@ -10,7 +10,10 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"os/signal"
 	"runtime"
+	"syscall"
+	"time"
 
 	"github.com/trogonengine/assets"
 	"github.com/trogonengine/core"
@@ -31,6 +34,7 @@ import (
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
 	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/save"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )
@@ -85,6 +89,14 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	}
 	if *pathsOnly {
 		return json.NewEncoder(os.Stdout).Encode(paths)
+	}
+	// One running copy per user, so saves never interleave (§15.19).
+	lock, err := lockInstance(paths.Lock)
+	if err != nil {
+		return err
+	}
+	if lock != nil {
+		defer lock.Close()
 	}
 	locale := text.FirstRunLocale(os.Getenv, "en", "pt-BR")
 	defaults := settings.Defaults(locale)
@@ -148,10 +160,15 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	if err := sim.UseWindowDriver(); err != nil {
 		return err
 	}
+	journal, err := save.NewJournal(sim, true, prefs)
+	if err != nil {
+		return err
+	}
 	client := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
 		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
+		saves: newSaver(journal, paths.Saves, buildinfo.Current().Label(), log),
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)
@@ -182,7 +199,12 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 			return errors.Join(err, dev.close())
 		}
 	}
+	stopSignals := quitOnSignal(app, log)
 	err = win.Drive(ctx, app)
+	stopSignals()
+	if saveErr := client.saves.Err(); saveErr != nil {
+		err = errors.Join(err, saveErr)
+	}
 	s := metrics.Stats()
 	if s.Render.OutputWidth > 0 {
 		log.Info("perf.stats", "vram_bytes", s.Render.Memory.Total, "vram_budget", s.Render.Memory.Budget, "texture_bytes", s.Render.Memory.Live[gfx.MemTexture], "dropped_mips", s.Render.Memory.DroppedMips)
@@ -196,6 +218,28 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 	}
 	logAudioStats(log, client.audioMode, client.output)
 	return errors.Join(err, client.err, dev.close())
+}
+
+// quitOnSignal makes SIGTERM (logout, shutdown) and Ctrl-C quit like the
+// menu's Quit, so the client saves and waits for a pending save (§15.6).
+// The returned function stops listening.
+func quitOnSignal(app *core.App, log *slog.Logger) (stop func()) {
+	signals := make(chan os.Signal, 1)
+	signal.Notify(signals, syscall.SIGTERM, os.Interrupt)
+	g := core.NewTaskGroup(context.Background(), "waterworks.signals", nil)
+	_ = g.Go("signals", func(ctx context.Context) error {
+		select {
+		case sig := <-signals:
+			log.Info("quitting on signal", "signal", sig.String())
+			app.RequestQuit()
+		case <-ctx.Done():
+		}
+		return nil
+	})
+	return func() {
+		signal.Stop(signals)
+		_ = g.Shutdown(time.Second)
+	}
 }
 
 // Call after the device has closed so final callbacks are included.
