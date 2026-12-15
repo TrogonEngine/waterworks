@@ -88,7 +88,8 @@ func openReports(paths core.UserPaths, stderr *slog.Logger) (*crashReports, *slo
 	}
 	// The module's own recorder stops when the app shuts down, and the
 	// window shuts the app down while a panic unwinds. This one outlives
-	// the window.
+	// the window. Always on: in paired soaks it added 50 allocations and
+	// 18 KiB a frame, and nothing to frame times or collector pauses.
 	flight := trace.NewFlightRecorder(trace.FlightRecorderConfig{MinAge: diag.DefaultFlightTraceAge})
 	if err := flight.Start(); err != nil {
 		r.log.Warn("no flight trace", "error", err)
