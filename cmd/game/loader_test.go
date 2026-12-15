@@ -15,7 +15,6 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/autopilot"
@@ -150,12 +149,12 @@ func TestSlowRoomLoadShowsIndicator(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		hud := &ui.Prompt{}
+		hud := newHUD(t)
 		c := client{locale: cat, sim: s, prefs: settings.Defaults(lang), hud: hud}
 		c.loadHUD(m, nil)
 		c.menu.Tick(core.ActionSnapshot{Pressed: m.Action("activate")}, m, &c.prefs, false, -1)
 		c.prepareUI()
-		if c.screen.Objective != c.hud.ID("hud.loading") || hud.Image(c.screen.Objective) == nil {
+		if c.screen.Objective != c.hud.ID("hud.loading") || hud.Composite(&c.screen) == nil {
 			t.Fatal(lang, "missing indicator")
 		}
 	}

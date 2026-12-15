@@ -35,6 +35,16 @@ for mode in off fxaa msaa4x; do
 done
 ```
 
+### Change the menus
+
+The menus, the dialogue, the keeper’s log and the HUD are [screen files](cmd/game/screens). Run the game on the folder, and a saved change shows at once.
+
+```sh
+go run -tags dev ./cmd/game -screens cmd/game/screens
+```
+
+`uiscreen edit` of the UI module opens any of them in a visual editor.
+
 ## Test a scene
 
 In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. A route that passed earlier in the session opens on its first changed tick: leaving the fuse behind in [this copy of the slice route](testdata/lab/slice-without-fuse.json) changes tick 529, and the pumps fail at 729. Without an earlier pass the view names the last check that held and the nearest checkpoint. To share a failure, [export it as a regression bundle](cmd/playtest/README.md#report-and-reproduce-a-failure) that another checkout replays. **Sweep step height** checks whether movement changes open shortcuts.

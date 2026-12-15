@@ -1,0 +1,10 @@
+// One line of the HUD.
+Row {
+    property text: "[E] Open the door"
+    height: 52
+    padding: [20, 0]
+    align: center
+    background: surface
+
+    Text { text: text; size: 17; maxLines: 1 }
+}

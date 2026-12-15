@@ -7,7 +7,6 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
-	toolkit "github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/editor/ui/null"
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
@@ -67,7 +66,7 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 		}
 	})
 	g := &nullGame{client: c, t: t}
-	c.panel, c.hud = &g.host, &toolkit.Prompt{}
+	c.panel, c.hud = &g.host, newHUD(t)
 	c.loadHUD(a.MustResource[*core.ActionMap](), nil)
 	return g
 }
