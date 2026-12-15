@@ -234,6 +234,7 @@ export async function start(build) {
     host.code = -1;
     host.error ??= String(err);
   }
+  go._resume = () => {}; // the game's listeners are still on the page
   if (document.pointerLockElement) document.exitPointerLock();
   show(host.code ? "failed" : "ended", host.error);
 }

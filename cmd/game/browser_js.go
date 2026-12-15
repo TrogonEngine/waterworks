@@ -126,7 +126,7 @@ var told = map[*session.Session]bool{}
 // followPage connects the tab's events to the client. They arrive
 // between frames: a hidden tab draws none.
 func (c *client) followPage(app *core.App) error {
-	released := false
+	away := false // pause at the next tick
 	page.Set("onchange", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		switch args[0].String() {
 		case "silent":
@@ -142,22 +142,23 @@ func (c *client) followPage(app *core.App) error {
 			if c.inGame && c.saves != nil {
 				c.saves.save()
 			}
+			away = true
 		case "unlocked":
-			released = true
+			away = true
 		}
 		return nil
 	}))
 	// Escape releases the pointer, and the browser keeps that key press to
-	// itself. Pause as the key would have.
+	// itself. Pause as the key would have, and for a tab that was hidden.
 	return app.AddSystem(core.FixedUpdate, core.System{
-		Name: "client.pointer_pause", After: []string{"input.actions"}, Before: []string{"client.controls"},
+		Name: "client.page_pause", After: []string{"input.actions"}, Before: []string{"client.controls"},
 		ReadsRes:  core.Types(core.T[*core.ActionMap]()),
 		WritesRes: core.Types(core.T[*core.ActionSnapshot]()),
 		Run: func(ctx *core.SystemCtx) {
-			if released && c.menu.Screen() == menu.Play {
+			if away && c.menu.Screen() == menu.Play {
 				ctx.MustResource[*core.ActionSnapshot]().Pressed |= ctx.MustResource[*core.ActionMap]().Action("pause")
 			}
-			released = false
+			away = false
 		},
 	})
 }

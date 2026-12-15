@@ -230,6 +230,13 @@ async function damage(context, page, url, names) {
     assert(s.pumps, "the pumps are off again");
     assert(Math.hypot(s.x - kept.x, s.z - kept.z) < 0.05, `at ${s.x},${s.z}, saved at ${kept.x},${kept.z}`);
     measured.continueMemory = s.memory;
+    step("the pointer is held in play, and letting it go pauses");
+    assert(await run(page, async () => {
+      for (let i = 0; i < 50 && !document.pointerLockElement; i++) await new Promise((r) => setTimeout(r, 100));
+      return document.pointerLockElement === document.querySelector("canvas");
+    }), "no pointer lock");
+    await run(page, () => document.exitPointerLock());
+    await until(page, "pause", (s) => s.screen === paused, 20);
     const cache = await run(page, () => [waterworks.pak.fetched, waterworks.pak.cached]);
     assert.equal(pak.length, 0, "the pak was fetched again");
     assert.equal(cache[0], 0);
@@ -250,6 +257,11 @@ async function damage(context, page, url, names) {
     s = await ready(page);
     assert.equal(s.saved, damagedSave);
     assert.equal(s.screen, main);
+
+    step("quitting ends the page's game");
+    await page.keyboard.press("ArrowUp"); // from New game around to Quit
+    await page.keyboard.press("Enter");
+    assert.equal(await message(page), "ended");
     await context.close();
 
     step("a canvas wider than a texture may be");
