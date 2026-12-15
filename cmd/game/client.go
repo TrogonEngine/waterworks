@@ -237,7 +237,7 @@ func (c *client) Init(app *core.App) error {
 
 func (c *client) updateAudioState() {
 	if c.output != nil {
-		c.output.SetSuspended(c.app.AppState() == core.AppSuspended)
+		c.output.SetSuspended(c.app.AppState() == core.AppSuspended || hostSilent())
 	}
 }
 
@@ -325,6 +325,7 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	if before != menu.Play || result.Command == session.BeginDialogue {
 		f = session.Frame{}
 	}
+	f = c.confine(f)
 	f.Tick = c.sim.Tick() + 1
 	if result.Command != session.None {
 		f.Command = result.Command
@@ -406,7 +407,7 @@ func (c *client) update(*core.SystemCtx) {
 	c.window.SetPointerLocked(c.menu.Screen() == menu.Play && c.window.Focused())
 	c.metrics.MeasureUI(c.prepareUI)
 	if c.changed && c.menu.Screen() != menu.Audio && !c.menu.Unconfirmed() {
-		if err := c.prefs.Save(c.dir); err != nil {
+		if err := c.savePrefs(); err != nil {
 			c.fail(err)
 		}
 		c.changed = false
@@ -484,7 +485,7 @@ func (c *client) Shutdown(*core.App) error {
 		return c.loading.close()
 	}
 	if c.changed {
-		return c.prefs.Save(c.dir)
+		return c.savePrefs()
 	}
 	return nil
 }

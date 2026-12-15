@@ -1,3 +1,5 @@
+//go:build !js
+
 // Command game runs The Waterworks. Build with -tags dev to record or
 // verify input. The release binary has no recording or profiling flags.
 package main
