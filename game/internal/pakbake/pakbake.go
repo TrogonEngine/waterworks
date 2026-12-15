@@ -11,6 +11,7 @@ import (
 	"os"
 
 	"github.com/trogonengine/assets/bake"
+	"github.com/trogonengine/assets/pak"
 )
 
 // Write bakes every source under root (the repository's assets/) with a
@@ -32,11 +33,16 @@ func Write(ctx context.Context, root string, w io.Writer) error {
 	if p := b.Problems(); len(p) > 0 {
 		return fmt.Errorf("asset tree problems: %v", p)
 	}
-	if err := b.WritePak(ctx, w); err != nil {
+	objects, err := b.Objects(ctx)
+	if err != nil {
 		return err
 	}
 	if warnings.Len() > 0 {
 		return errors.New("bake warnings:\n" + warnings.String())
 	}
-	return nil
+	entries := make([]pak.Entry, len(objects))
+	for i, o := range objects {
+		entries[i] = pak.Entry{GUID: o.GUID, Data: o.Data}
+	}
+	return pak.Write(w, entries)
 }
