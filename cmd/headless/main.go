@@ -55,6 +55,7 @@ func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 	replay := addReplayFlags(fs)
 	scenarios := addScenarioFlags(fs)
 	farm := addFarmFlags(fs)
+	soak := addSoakFlags(fs)
 	return func(o *headless.Options) (bool, error) {
 		if farm(o) {
 			return true, serveFarmWorker()
@@ -64,6 +65,9 @@ func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 		// shapes the store view draws, and other entities by their mesh.
 		o.LocalBounds = roomview.LocalBounds
 		if handled, err := replay(); handled {
+			return true, err
+		}
+		if handled, err := soak(); handled {
 			return true, err
 		}
 		return false, configureRoute(o, *route, nil)
