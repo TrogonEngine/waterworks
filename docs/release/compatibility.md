@@ -72,3 +72,16 @@ podman run --rm --security-opt label=disable \
 ```
 
 Pass `apt`, `dnf`, `pacman`, `zypper` or `apk`.
+
+## Browser demo, rooms 1 to 3
+
+On 15 December 2026, with the fork fixes the [README](../../README.md#run-the-browser-demo) names. A script played the demo; no person has.
+
+| Browser | Adapter | Result |
+| --- | --- | --- |
+| Chromium (Playwright), headless | SwiftShader | Played from the hall to the pumps. Loads in 4.9 s at an emulated 25 Mbit/s, 0.7 s from its caches |
+| Chromium (Playwright), X11 | NVIDIA GeForce RTX 3070 Ti | Played from the hall to the pumps. Loads in 6.2 s at an emulated 25 Mbit/s, 1.4 s from its caches |
+| Firefox, Safari | — | **Untested** |
+| Phones, touch, controllers | — | Not supported |
+
+The game used up to 158 MB of WebAssembly memory, against a limit of 256 MB.
