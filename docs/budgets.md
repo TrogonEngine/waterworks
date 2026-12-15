@@ -41,12 +41,12 @@ With VSync every room held 60 frames a second and no interval exceeded 33 ms. Wi
 | Room | Images a second | Interval p99 | Draws | GPU memory | PSS |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1. Entry hall | 537 | 11.6 ms | 61 | 221 MiB | 267 MiB |
-| 2. Sluice gate | 425 | 12.3 ms | 57 | 221 MiB | 265 MiB |
+| 2. Sluice stair | 425 | 12.3 ms | 57 | 221 MiB | 265 MiB |
 | 3. Pump hall | 360 | 3.9 ms | 63 | 220 MiB | 264 MiB |
-| 4. Lamp gallery | 305 | 13.1 ms | 61 | 220 MiB | 260 MiB |
-| 5. Store | 153 | 8.6 ms | 169 | 242 MiB | 281 MiB |
+| 4. Switch gallery | 305 | 13.1 ms | 61 | 220 MiB | 260 MiB |
+| 5. Sample store | 153 | 8.6 ms | 169 | 242 MiB | 281 MiB |
 | 6. Map room | 336 | 12.7 ms | 65 | 367 MiB | 276 MiB |
-| 7. Depot | 352 | 3.7 ms | 72 | 367 MiB | 276 MiB |
+| 7. Tender depot | 352 | 3.7 ms | 72 | 367 MiB | 276 MiB |
 | 8. Reservoir yard | 577 | 11.6 ms | 67 | 221 MiB | 267 MiB |
 
 ## Intel UHD Graphics 770
@@ -56,17 +56,17 @@ With VSync. "Before" is the same bench earlier that day, before the renderer's l
 | Room | Default, before | Default, now | Interval p99 | Low, now | Interval p99 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 1. Entry hall | 43 fps | 55 fps | 21.4 ms | 60 fps | 22.0 ms |
-| 2. Sluice gate | 27 fps | 40 fps | 30.9 ms | 60 fps | 20.1 ms |
+| 2. Sluice stair | 27 fps | 40 fps | 30.9 ms | 60 fps | 20.1 ms |
 | 3. Pump hall | 23 fps | 34 fps | 38.5 ms | 60 fps | 20.3 ms |
-| 4. Lamp gallery | 17 fps | 26 fps | 46.8 ms | 60 fps | 20.4 ms |
-| 5. Store | 11 fps | 21 fps | 69.3 ms | 58 fps | 20.2 ms |
+| 4. Switch gallery | 17 fps | 26 fps | 46.8 ms | 60 fps | 20.4 ms |
+| 5. Sample store | 11 fps | 21 fps | 69.3 ms | 58 fps | 20.2 ms |
 | 6. Map room | 20 fps | 30 fps | 42.9 ms | 60 fps | 17.1 ms |
-| 7. Depot | 22 fps | 35 fps | 34.9 ms | 60 fps | 17.2 ms |
+| 7. Tender depot | 22 fps | 35 fps | 34.9 ms | 60 fps | 17.2 ms |
 | 8. Reservoir yard | 51 fps | 59 fps | 19.0 ms | 60 fps | 17.2 ms |
 
 Low draws at 75% resolution with FXAA, one sun cascade, four shadow slots and no ambient occlusion. A first launch picks it on Intel HD and UHD Graphics.
 
-On Default, most of a frame is the opaque pass and ambient occlusion. In the lamp gallery they take 22 and 7 of 36 ms, and 4x MSAA is about 8 ms of the opaque pass. `INTEL_MEASURE=rt,file=/tmp/passes.csv,batch_size=16384,buffer_size=65536` writes the GPU time of every pass.
+On Default, most of a frame is the opaque pass and ambient occlusion. In the switch gallery they take 22 and 7 of 36 ms, and 4x MSAA is about 8 ms of the opaque pass. `INTEL_MEASURE=rt,file=/tmp/passes.csv,batch_size=16384,buffer_size=65536` writes the GPU time of every pass.
 
 ## Open
 
