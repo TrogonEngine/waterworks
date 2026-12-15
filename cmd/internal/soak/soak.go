@@ -10,6 +10,7 @@ import (
 	"math"
 	"runtime"
 	"runtime/pprof"
+	"sync"
 	"time"
 
 	"github.com/trogonengine/waterworks/game/autopilot"
@@ -83,6 +84,20 @@ func LiveHeap() uint64 {
 	return m.HeapAlloc
 }
 
+// reserveGoroutines leaves dead goroutines on the runtime's free lists.
+// The runtime keeps their descriptors for reuse in a list per processor
+// and never frees them, so without this every few worlds of script
+// coroutines add some to the heap, which then looks like a slow leak.
+func reserveGoroutines() {
+	var wg sync.WaitGroup
+	stop := make(chan struct{})
+	for range 96 * runtime.GOMAXPROCS(0) {
+		wg.Go(func() { <-stop })
+	}
+	close(stop)
+	wg.Wait()
+}
+
 // LeakedGoroutines returns the number of goroutines blocked on something
 // nothing can reach any more, with their stacks.
 func LeakedGoroutines() (int, string, error) {
@@ -118,6 +133,7 @@ func Run(ctx context.Context, sc autopilot.Scenario, o Options) (Result, error) 
 	var res Result
 	var errs []error
 	base := runtime.NumGoroutine()
+	reserveGoroutines()
 	closed := make([]uint64, 0, len(o.Seeds))
 	for _, seed := range o.Seeds {
 		begin := time.Now()
