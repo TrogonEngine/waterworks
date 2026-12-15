@@ -1,8 +1,11 @@
 package session_test
 
 import (
+	"os"
+	"runtime"
 	"testing"
 
+	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )
@@ -48,5 +51,63 @@ func TestGameTickAllocations(t *testing.T) {
 	})
 	if n != 0 || s.SimulationTick() != 130 {
 		t.Fatalf("ticks 71–130: %v allocations, ended at %d", n, s.SimulationTick())
+	}
+}
+
+// The declared cap on what game code allocates (§1, M7.2). An ordinary tick
+// allocates nothing. The patrol, the foreman and the tenders plan a path now
+// and then, a room arrives, a script starts: over any second that comes to
+// no more than 1 KiB a tick.
+const (
+	capTickBytes   = 1 << 10 // a tick, averaged over any second
+	capSpikeBytes  = 32 << 10
+	capBusyTicks   = 100 // of the playthrough's 10,363
+	allocSkipTicks = 60  // the first one builds the collision world
+)
+
+func TestGameCodeAllocationCap(t *testing.T) {
+	f, err := os.Open("../../testdata/scenarios/refgame/playthrough.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	route, err := autopilot.Parse(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := session.New(route.Seed, settings.Defaults("en"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	var a, b runtime.MemStats
+	var second [60]uint64
+	var sum, total, worst, spike uint64
+	var ticks, busy int
+	pilot := autopilot.Offline(s, func(f session.Frame) error {
+		runtime.ReadMemStats(&a)
+		err := s.Step(f)
+		runtime.ReadMemStats(&b)
+		if ticks++; err != nil || ticks <= allocSkipTicks {
+			return err
+		}
+		n := b.TotalAlloc - a.TotalAlloc
+		if n > 0 {
+			busy++
+		}
+		i := ticks % len(second)
+		sum += n - second[i]
+		second[i] = n
+		total += n
+		worst, spike = max(worst, sum/uint64(len(second))), max(spike, n)
+		return nil
+	})
+	if err := pilot.Run(route, false); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d of %d ticks allocate; %d bytes a tick, %d in the worst second, %d in the worst tick",
+		busy, ticks, total/uint64(ticks), worst, spike)
+	if ticks < 10000 || busy > capBusyTicks || worst > capTickBytes || spike > capSpikeBytes {
+		t.Error("game code allocates more than its declared cap")
 	}
 }
