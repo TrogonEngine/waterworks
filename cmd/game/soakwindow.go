@@ -41,11 +41,11 @@ const (
 	soakSettle     = 180 // presented images before each sample
 	soakTolerance  = .02
 	soakPacing     = 1.05
-	// The driver's allocator keeps more or less of what it frees, so one
-	// sample of the process's memory swings by a tenth while nothing leaks.
-	// Many loops show a smaller trend than a few.
+	// Lavapipe holds 64 KiB blocks for every frame it still draws, so the
+	// process's memory swings by a tenth for minutes when the machine is
+	// busy, and comes back. Only a long run outlasts that.
 	soakPSS      = .05
-	soakPSSLoops = 12
+	soakPSSLoops = 40
 	soakPSSShort = .15
 )
 

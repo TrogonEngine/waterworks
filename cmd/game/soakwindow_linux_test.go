@@ -114,11 +114,11 @@ func TestSoakVerdict(t *testing.T) {
 		{"a tag that began empty", "vram_other moved from 0 to 1", func(w *windowSoak) { w.samples[1].Flat["vram_other"] = 1 }},
 		{"one swing of the driver's memory", "", func(w *windowSoak) { w.samples[2].Own = 1300 }},
 		{"a short run's memory", "the process's own memory rose from 1000 to 1151", func(w *windowSoak) { w.samples[3].Own = 1151 }},
-		{"a long run's memory", "the process's own memory rose from 1010 to 1072", func(w *windowSoak) {
+		{"a long run's memory", "the process's own memory rose from 1024 to 1144", func(w *windowSoak) {
 			first := w.samples[0]
 			w.samples = nil
-			for i := range 20 {
-				first.At, first.Own = time.Duration(i+1)*12*time.Minute, 1000+int64(4*i)+int64(i%2*6)
+			for i := range 40 {
+				first.At, first.Own = time.Duration(i+1)*6*time.Minute, 1000+int64(4*i)+int64(i%2*6)
 				w.samples = append(w.samples, first)
 			}
 		}},
