@@ -58,6 +58,7 @@ type soakSample struct {
 	At     time.Duration    `json:"at_ns"`
 	Cycles int              `json:"room_cycles"`
 	Load   string           `json:"load"` // of the machine, to judge timings by
+	PSS    int64            `json:"pss"`
 	Flat   map[string]int64 `json:"flat"`
 }
 
@@ -79,6 +80,7 @@ type windowSoak struct {
 	cycles   int
 	samples  []soakSample
 	quarters [4]soak.Histogram
+	ticks    soak.Histogram                         // the simulation's time
 	ui       soak.Histogram                         // bytes a frame, with -measure-ui
 	still    struct{ frames, allocs, bytes uint64 } // standing, without the UI
 	skip     bool                                   // the next frame holds the sample's own work
@@ -100,7 +102,7 @@ func (w *windowSoak) prepare() error {
 	if w.length < 0 || w.speed < 1 || w.speed > 16 {
 		return errors.New("-soak needs a positive duration and -soak-speed from 1 to 16")
 	}
-	w.ui.Width = 64
+	w.ui.Width, w.ticks.Width = 64, int64(2*time.Microsecond)
 	for i := range w.quarters {
 		w.quarters[i].Width = int64(20 * time.Microsecond) // up to 1 s
 	}
@@ -163,7 +165,9 @@ func (w *windowSoak) step(s *session.Session, f session.Frame) error {
 		if command != session.None && next.Command == session.None {
 			next.Command, command = command, session.None
 		}
+		begin := time.Now()
 		err = s.Step(next)
+		w.ticks.Add(int64(time.Since(begin)))
 		if w.playing {
 			w.stepped <- err
 		}
@@ -241,15 +245,15 @@ func (w *windowSoak) sample() error {
 	// PSS counts the heap's free pages until the runtime returns them,
 	// which it does at its own pace.
 	debug.FreeOSMemory()
-	pss, err := processPSS()
+	pss, own, err := processPSS()
 	if err != nil {
 		return err
 	}
-	flat["pss"] = pss
+	flat["pss_own"] = own
 	at := time.Since(w.begin)
 	load, _ := os.ReadFile("/proc/loadavg")
-	w.samples = append(w.samples, soakSample{At: at, Cycles: w.cycles, Load: strings.TrimSpace(string(load)), Flat: flat})
-	fmt.Fprintf(os.Stderr, "soak loop %d at %v: %d room cycles, heap %d, pss %d, vram %d\n", len(w.samples), at.Round(time.Second), w.cycles, flat["heap"], pss, r.Memory.Total)
+	w.samples = append(w.samples, soakSample{At: at, Cycles: w.cycles, PSS: pss, Load: strings.TrimSpace(string(load)), Flat: flat})
+	fmt.Fprintf(os.Stderr, "soak loop %d at %v: %d room cycles, heap %d, pss %d (own %d), vram %d\n", len(w.samples), at.Round(time.Second), w.cycles, flat["heap"], pss, own, r.Memory.Total)
 	w.skip = true
 	// Three loops at least: the first is the baseline.
 	if at >= w.length && len(w.samples) >= 3 {
@@ -259,19 +263,35 @@ func (w *windowSoak) sample() error {
 	return nil
 }
 
-// processPSS reads the proportional set size from the kernel.
-func processPSS() (int64, error) {
+// processPSS reads the proportional set size from the kernel, and the part
+// of it that no file backs. Only that part can leak, and the rest moves
+// when another process maps the same libraries: the kernel splits their
+// pages between the two.
+func processPSS() (all, own int64, err error) {
 	data, err := os.ReadFile("/proc/self/smaps_rollup")
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	for line := range strings.Lines(string(data)) {
-		if f := strings.Fields(line); len(f) == 3 && f[0] == "Pss:" {
-			kb, err := strconv.ParseInt(f[1], 10, 64)
-			return kb * 1024, err
+		f := strings.Fields(line)
+		if len(f) != 3 || !strings.HasPrefix(f[0], "Pss") {
+			continue
+		}
+		kb, err := strconv.ParseInt(f[1], 10, 64)
+		if err != nil {
+			return 0, 0, err
+		}
+		switch f[0] {
+		case "Pss:":
+			all = kb * 1024
+		case "Pss_Anon:", "Pss_Shmem:":
+			own += kb * 1024
 		}
 	}
-	return 0, errors.New("smaps_rollup has no Pss line")
+	if all == 0 || own == 0 {
+		return 0, 0, errors.New("smaps_rollup lacks the Pss lines")
+	}
+	return all, own, nil
 }
 
 func (w *windowSoak) frame(f perf.FrameStats) {
@@ -361,6 +381,7 @@ func (w *windowSoak) report() error {
 	err := json.NewEncoder(os.Stdout).Encode(map[string]any{
 		"test": "refgame.soak.window", "length_ns": w.length, "speed": w.speed, "loops": len(w.samples),
 		"room_cycles": w.cycles, "samples": w.samples, "frames": frames, "period_p99_quarters_ns": p99,
+		"tick_p99_ns": w.ticks.Quantile(990), "tick_max_ns": w.ticks.Quantile(1000), "gomaxprocs": runtime.GOMAXPROCS(0), "cpus": runtime.NumCPU(),
 		"gc_pauses": pauses, "gc_pause_p99_upper_ns": pause,
 		"allocs_per_frame": w.allocs / max(w.n, 1), "alloc_bytes_per_frame": w.bytes / max(w.n, 1),
 		"gpu_layer_frames": w.still.frames, "gpu_layer_allocs": w.still.allocs / max(w.still.frames, 1), "gpu_layer_bytes": w.still.bytes / max(w.still.frames, 1),
