@@ -41,6 +41,12 @@ In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open 
 
 Simulations run locally without an account. **Ask Codex** or **Ask Claude Code** sends the selected record to the signed-in CLI. **Propose** sends the prompt, entity name, transform and any attached result. Requests can use account quota. Inspect **Copy brief** before sending, compare the preview, then choose **Apply edit** or **Discard**.
 
+## Build a release
+
+On a clean checkout, `CGO_ENABLED=0 go run ./cmd/release -out /tmp` writes the Linux amd64 archive and prints its SHA-256. The archive holds the game, a desktop entry and an icon. The same commit gives the same bytes in any directory.
+
+The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
+
 ## Run checks
 
 ```sh

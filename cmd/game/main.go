@@ -184,7 +184,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 			}
 		}
 	}
-	metrics := reports.attach(dc, sim)
+	metrics := reports.attach(dc, sim, func() bool { return client.loading == nil })
 	client.metrics = metrics
 	app := core.NewApp(metrics, win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, VRAMBudget: uint64(*budget) << 20, ResolutionScale: resolutionScale}), worldplugin.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), scenerender.New(scenerender.Config{Surface: true, World: "view", Log: log}), client)
 	if err := input.Install(app); err != nil {

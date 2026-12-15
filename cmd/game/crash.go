@@ -61,6 +61,7 @@ type crashReports struct {
 	header atomic.Pointer[core.ReplayHeader]
 	tick   atomic.Uint64 // after the last completed frame
 	frames atomic.Uint64
+	opened time.Time
 	stderr *os.File
 	undo   func() // restores the process-wide stderr and loggers
 }
@@ -71,7 +72,7 @@ type crashReports struct {
 // to stderr and to the file. Without a writable file the game still runs.
 func openReports(paths core.UserPaths, stderr *slog.Logger) (*crashReports, *slog.Logger) {
 	where := writtenPaths(paths)
-	r := &crashReports{log: stderr, dir: where.CrashBundles, stderr: os.Stderr, undo: func() {}}
+	r := &crashReports{log: stderr, dir: where.CrashBundles, stderr: os.Stderr, opened: time.Now(), undo: func() {}}
 	r.plugin = diag.New(r.config(diag.Config{}))
 	file, err := diag.OpenLogFile(filepath.Dir(where.Logs), logName, 0, 0)
 	if err != nil {
@@ -164,14 +165,19 @@ func (r *crashReports) config(c diag.Config) diag.Config {
 }
 
 // attach returns the app's diagnostics plugin, which reports crashes from
-// now on, and follows sim for the replay header.
-func (r *crashReports) attach(c diag.Config, sim *session.Session) *diag.Plugin {
+// now on, and follows sim for the replay header. It logs when ready first
+// holds after a frame: the main menu is on the screen.
+func (r *crashReports) attach(c diag.Config, sim *session.Session, ready func() bool) *diag.Plugin {
 	h := sim.Header()
 	r.header.Store(&h)
-	observe := c.OnFrame
+	observe, menu := c.OnFrame, false
 	c.OnFrame = func(f perf.FrameStats) {
 		r.tick.Store(sim.Tick())
 		r.frames.Add(1)
+		if !menu && ready() {
+			menu = true
+			r.log.Info("main menu", "after", time.Since(r.opened).Round(time.Millisecond))
+		}
 		if observe != nil {
 			observe(f)
 		}
