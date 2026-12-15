@@ -41,27 +41,38 @@ const (
 	soakSettle     = 180 // presented images before each sample
 	soakTolerance  = .02
 	soakPacing     = 1.05
-	soakBucket     = 20 * time.Microsecond
+	soakPeriod     = int64(20 * time.Microsecond) // a bucket of frame times: up to 1 s
+	soakBytes      = 64                           // a bucket of UI bytes: up to 3 MiB
 )
 
-// periods counts frame times in fixed buckets, so a long run needs no
-// more memory than a short one.
-type periods struct {
-	bucket [50001]uint32 // 20 us each; the last holds everything over 1 s
+// The caps of the memory third-party layers allocate in a frame (§1, M7.2).
+// The GPU layer is measured while the game stands still, when neither the
+// simulation nor the engine's render code allocates.
+const (
+	capUIIdleBytes   = 4 << 10   // in the median frame: nothing on screen changes
+	capUIRedrawBytes = 256 << 10 // in 99 of 100 frames: a HUD line changes
+	capGPUBytes      = 192 << 10
+	capGPUAllocs     = 1200
+)
+
+// histogram counts in fixed buckets, so a long run needs no more memory
+// than a short one. The last bucket holds everything above the others.
+type histogram struct {
+	bucket [50001]uint32
 	n      int
 }
 
-func (p *periods) add(d time.Duration) {
-	p.bucket[min(max(int(d/soakBucket), 0), len(p.bucket)-1)]++
-	p.n++
+func (h *histogram) add(v, width int64) {
+	h.bucket[min(max(v/width, 0), int64(len(h.bucket)-1))]++
+	h.n++
 }
 
 // quantile returns the upper edge of the bucket that holds it.
-func (p *periods) quantile(perMille int) time.Duration {
-	left := (p.n*perMille + 999) / 1000
-	for i, c := range p.bucket {
-		if left -= int(c); left <= 0 && p.n > 0 {
-			return time.Duration(i+1) * soakBucket
+func (h *histogram) quantile(perMille int, width int64) int64 {
+	left := (h.n*perMille + 999) / 1000
+	for i, c := range h.bucket {
+		if left -= int(c); left <= 0 && h.n > 0 {
+			return int64(i+1) * width
 		}
 	}
 	return 0
@@ -92,9 +103,10 @@ type windowSoak struct {
 	resident roomview.Parts
 	cycles   int
 	samples  []soakSample
-	quarters [4]periods
-	last     time.Duration // start of the previous frame
-	skip     bool          // the next frame holds the sample's own work
+	quarters [4]histogram
+	ui       histogram                              // bytes a frame, with -measure-ui
+	still    struct{ frames, allocs, bytes uint64 } // standing, without the UI
+	skip     bool                                   // the next frame holds the sample's own work
 	allocs   uint64
 	bytes    uint64
 	n        uint64
@@ -292,7 +304,16 @@ func (w *windowSoak) frame(f perf.FrameStats) {
 		return
 	}
 	q := int(4 * time.Since(w.begin) / w.length)
-	w.quarters[min(q, 3)].add(f.Period)
+	w.quarters[min(q, 3)].add(int64(f.Period), soakPeriod)
+	if f.UISamples > 0 {
+		w.ui.add(int64(f.UIBytes), soakBytes)
+	}
+	// Half of the wait is for the renderer to settle.
+	if !w.playing && w.settle > 0 && w.client.window.Stats().Images+soakSettle/2 > w.settle {
+		w.still.frames++
+		w.still.allocs += f.Allocs - min(f.Allocs, f.UIAllocs)
+		w.still.bytes += f.AllocBytes - min(f.AllocBytes, f.UIBytes)
+	}
 	w.allocs += f.Allocs
 	w.bytes += f.AllocBytes
 	w.n++
@@ -320,8 +341,19 @@ func (w *windowSoak) failures() []string {
 	if need := int(soakFullCycles * end.At / soakFull); w.cycles < need {
 		bad = append(bad, fmt.Sprintf("%d room cycles in %v, want %d", w.cycles, end.At, need))
 	}
-	if a, b := w.quarters[0].quantile(990), w.quarters[3].quantile(990); w.length >= soakFull && float64(b) > soakPacing*float64(a) {
-		bad = append(bad, fmt.Sprintf("frame p99 rose from %v to %v", a, b))
+	if a, b := w.quarters[0].quantile(990, soakPeriod), w.quarters[3].quantile(990, soakPeriod); w.length >= soakFull && float64(b) > soakPacing*float64(a) {
+		bad = append(bad, fmt.Sprintf("frame p99 rose from %v to %v", time.Duration(a), time.Duration(b)))
+	}
+	if w.ui.n > 0 {
+		if n := w.ui.quantile(500, soakBytes); n > capUIIdleBytes {
+			bad = append(bad, fmt.Sprintf("the UI allocates %d bytes in the median frame, cap %d", n, capUIIdleBytes))
+		}
+		if n := w.ui.quantile(990, soakBytes); n > capUIRedrawBytes {
+			bad = append(bad, fmt.Sprintf("the UI allocates %d bytes in a redraw, cap %d", n, capUIRedrawBytes))
+		}
+	}
+	if n := w.still.frames; n > 0 && (w.still.allocs/n > capGPUAllocs || w.still.bytes/n > capGPUBytes) {
+		bad = append(bad, fmt.Sprintf("the GPU layer makes %d allocations, %d bytes a frame, cap %d, %d", w.still.allocs/n, w.still.bytes/n, capGPUAllocs, capGPUBytes))
 	}
 	slices.Sort(bad)
 	return bad
@@ -343,7 +375,7 @@ func (w *windowSoak) report() error {
 	p99 := make([]int64, len(w.quarters))
 	frames := 0
 	for i := range w.quarters {
-		p99[i] = int64(w.quarters[i].quantile(990))
+		p99[i] = w.quarters[i].quantile(990, soakPeriod)
 		frames += w.quarters[i].n
 	}
 	gc := gcHistogram()
@@ -353,6 +385,8 @@ func (w *windowSoak) report() error {
 		"room_cycles": w.cycles, "samples": w.samples, "frames": frames, "period_p99_quarters_ns": p99,
 		"gc_pauses": pauses, "gc_pause_p99_upper_ns": int64(p99GC * 1e9),
 		"allocs_per_frame": w.allocs / max(w.n, 1), "alloc_bytes_per_frame": w.bytes / max(w.n, 1),
+		"gpu_layer_frames": w.still.frames, "gpu_layer_allocs": w.still.allocs / max(w.still.frames, 1), "gpu_layer_bytes": w.still.bytes / max(w.still.frames, 1),
+		"ui_frames": w.ui.n, "ui_bytes_median": w.ui.quantile(500, soakBytes), "ui_bytes_p99": w.ui.quantile(990, soakBytes), "ui_bytes_max": w.ui.quantile(1000, soakBytes),
 		"audio": audio, "failures": bad,
 		// Text is drawn into panel images on the CPU, so the game has no
 		// glyph atlas; the images are in the "other" and "texture" tags.

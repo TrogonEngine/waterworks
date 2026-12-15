@@ -15,7 +15,8 @@ import (
 
 // TestWindowSoak plays the playthrough in a real window and against a
 // private sound server for GOD3_TEST_SOAK: a few minutes for a check, 4h
-// for a release (with go test -timeout=0).
+// for a release (with go test -timeout=0). GOD3_TEST_SOAK_UI=1 also checks
+// the UI's allocation caps; that stops the world and distorts the timings.
 func TestWindowSoak(t *testing.T) {
 	length := os.Getenv("GOD3_TEST_SOAK")
 	backend := os.Getenv("GOD3_TEST_PLATFORM")
@@ -40,7 +41,7 @@ func TestWindowSoak(t *testing.T) {
 		"PULSE_SERVER=unix:" + dir + "/pulse/native", "PULSE_SINK=god3test",
 		"GOD3_SOAK_TEST_ROOT=" + dir, "GOD3_TEST_SOAK=" + length, "GOD3_TEST_PLATFORM=" + backend,
 	}
-	for _, key := range []string{"DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "VK_DRIVER_FILES", "GOMAXPROCS"} {
+	for _, key := range []string{"DISPLAY", "XAUTHORITY", "WAYLAND_DISPLAY", "VK_DRIVER_FILES", "GOMAXPROCS", "GOD3_TEST_SOAK_UI"} {
 		if v, ok := os.LookupEnv(key); ok {
 			cmd.Env = append(cmd.Env, key+"="+v)
 		}
@@ -79,7 +80,11 @@ func TestPrivateWindowSoak(t *testing.T) {
 	if length >= time.Hour {
 		speed = "-soak-speed=1"
 	}
-	if err := runClient(ctx, []string{"-platform=" + os.Getenv("GOD3_TEST_PLATFORM"), "-preset=Low", "-soak=" + length.String(), speed}, nil); err != nil {
+	args := []string{"-platform=" + os.Getenv("GOD3_TEST_PLATFORM"), "-preset=Low", "-soak=" + length.String(), speed}
+	if os.Getenv("GOD3_TEST_SOAK_UI") == "1" {
+		args = append(args, "-measure-ui")
+	}
+	if err := runClient(ctx, args, nil); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -92,7 +97,7 @@ func TestSoakVerdict(t *testing.T) {
 				"heap": 1000 + int64(i), "vram_total": 5000, "vram_other": 0,
 			}})
 			for range 100 {
-				w.quarters[i].add(10 * time.Millisecond)
+				w.quarters[i].add(int64(10*time.Millisecond), soakPeriod)
 			}
 		}
 		return w
@@ -109,9 +114,17 @@ func TestSoakVerdict(t *testing.T) {
 		{"short", "only 2 loops", func(w *windowSoak) { w.samples = w.samples[:2] }},
 		{"pacing", "frame p99 rose", func(w *windowSoak) {
 			for range 10 {
-				w.quarters[3].add(11 * time.Millisecond)
+				w.quarters[3].add(int64(11*time.Millisecond), soakPeriod)
 			}
 		}},
+		{"UI at rest", "the UI allocates 4160 bytes in the median", func(w *windowSoak) { w.ui.add(capUIIdleBytes, soakBytes) }},
+		{"UI redraws", "the UI allocates 262208 bytes in a redraw", func(w *windowSoak) {
+			for range 49 {
+				w.ui.add(0, soakBytes)
+			}
+			w.ui.add(capUIRedrawBytes, soakBytes)
+		}},
+		{"GPU layer", "the GPU layer makes 1201 allocations", func(w *windowSoak) { w.still.frames, w.still.allocs = 2, 2*capGPUAllocs+2 }},
 	} {
 		w := healthy()
 		tc.fault(w)
