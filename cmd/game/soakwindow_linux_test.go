@@ -95,7 +95,7 @@ func TestSoakVerdict(t *testing.T) {
 		w.ui.Width = 64
 		for i := range 4 {
 			w.quarters[i].Width = int64(20 * time.Microsecond)
-			w.samples = append(w.samples, soakSample{At: time.Duration(i+1) * time.Hour, Flat: map[string]int64{
+			w.samples = append(w.samples, soakSample{At: time.Duration(i+1) * time.Hour, Own: 1000, Flat: map[string]int64{
 				"heap": 1000 + int64(i), "vram_total": 5000, "vram_other": 0,
 			}})
 			for range 100 {
@@ -112,6 +112,16 @@ func TestSoakVerdict(t *testing.T) {
 		{"heap", "heap moved from 1000 to 1021", func(w *windowSoak) { w.samples[2].Flat["heap"] = 1021 }},
 		{"lost memory", "vram_total moved from 5000 to 4000", func(w *windowSoak) { w.samples[3].Flat["vram_total"] = 4000 }},
 		{"a tag that began empty", "vram_other moved from 0 to 1", func(w *windowSoak) { w.samples[1].Flat["vram_other"] = 1 }},
+		{"one swing of the driver's memory", "", func(w *windowSoak) { w.samples[2].Own = 1300 }},
+		{"a short run's memory", "the process's own memory rose from 1000 to 1151", func(w *windowSoak) { w.samples[3].Own = 1151 }},
+		{"a long run's memory", "the process's own memory rose from 1010 to 1072", func(w *windowSoak) {
+			first := w.samples[0]
+			w.samples = nil
+			for i := range 20 {
+				first.At, first.Own = time.Duration(i+1)*12*time.Minute, 1000+int64(4*i)+int64(i%2*6)
+				w.samples = append(w.samples, first)
+			}
+		}},
 		{"rooms", "499 room cycles", func(w *windowSoak) { w.cycles-- }},
 		{"short", "only 2 loops", func(w *windowSoak) { w.samples = w.samples[:2] }},
 		{"pacing", "frame p99 rose", func(w *windowSoak) {

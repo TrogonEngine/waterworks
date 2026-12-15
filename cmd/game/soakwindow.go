@@ -41,6 +41,12 @@ const (
 	soakSettle     = 180 // presented images before each sample
 	soakTolerance  = .02
 	soakPacing     = 1.05
+	// The driver's allocator keeps more or less of what it frees, so one
+	// sample of the process's memory swings by a tenth while nothing leaks.
+	// Many loops show a smaller trend than a few.
+	soakPSS      = .05
+	soakPSSLoops = 12
+	soakPSSShort = .15
 )
 
 // The caps of the memory third-party layers allocate in a frame (§1, M7.2).
@@ -59,6 +65,8 @@ type soakSample struct {
 	Cycles int              `json:"room_cycles"`
 	Load   string           `json:"load"` // of the machine, to judge timings by
 	PSS    int64            `json:"pss"`
+	Own    int64            `json:"pss_own"`  // without what files back
+	Go     int64            `json:"go_bytes"` // the Go runtime's part of it
 	Flat   map[string]int64 `json:"flat"`
 }
 
@@ -74,7 +82,9 @@ type windowSoak struct {
 	stepped  chan error         // to the pilot
 	ended    chan error         // the pilot's result
 	playing  bool
-	settle   uint64 // sample once this many images were presented
+	ready    bool   // to start the next loop
+	images   uint64 // presented so far
+	settle   uint64 // sample once this many were
 	begin    time.Time
 	resident roomview.Parts
 	cycles   int
@@ -103,6 +113,7 @@ func (w *windowSoak) prepare() error {
 		return errors.New("-soak needs a positive duration and -soak-speed from 1 to 16")
 	}
 	w.ui.Width, w.ticks.Width = 64, int64(2*time.Microsecond)
+	w.ready = true // the route places the Keeper before the first tick
 	for i := range w.quarters {
 		w.quarters[i].Width = int64(20 * time.Microsecond) // up to 1 s
 	}
@@ -131,9 +142,20 @@ func (w *windowSoak) install(app *core.App, c *client) error {
 				app.Input().Push(core.InputEvent{Source: core.SourceAgent, Kind: kind, Code: platform.KeyEnter})
 			}
 		}
+		w.images = c.window.Stats().Images
 		now := c.room.Resident()
 		w.cycles += bits.OnesCount8(uint8(w.resident &^ now))
 		w.resident = now
+		// The renderer gives memory back some frames after the last use.
+		if w.playing || w.ready || w.done || c.menu.Screen() != menu.Play || w.images < w.settle {
+			return
+		}
+		if w.restored {
+			if err := w.sample(); err != nil {
+				c.fail(err)
+			}
+		}
+		w.ready = !w.done
 	}})
 }
 
@@ -180,14 +202,11 @@ func (w *windowSoak) step(s *session.Session, f session.Frame) error {
 
 func (w *windowSoak) next(s *session.Session) (session.Frame, error) {
 	if !w.playing {
-		// The renderer gives memory back some frames after the last use.
-		if w.client.window.Stats().Images < w.settle {
+		if !w.ready {
 			return session.Frame{}, nil
 		}
+		w.ready = false
 		if w.restored {
-			if err := w.sample(); err != nil || w.done {
-				return session.Frame{}, err
-			}
 			if err := s.Restore(w.start); err != nil {
 				return session.Frame{}, err
 			}
@@ -220,7 +239,7 @@ func (w *windowSoak) next(s *session.Session) (session.Frame, error) {
 		return f, nil
 	case err := <-w.ended:
 		w.playing = false
-		w.settle = w.client.window.Stats().Images + soakSettle
+		w.settle = w.images + soakSettle
 		return session.Frame{}, err
 	}
 }
@@ -249,11 +268,12 @@ func (w *windowSoak) sample() error {
 	if err != nil {
 		return err
 	}
-	flat["pss_own"] = own
+	var m runtime.MemStats
+	runtime.ReadMemStats(&m)
 	at := time.Since(w.begin)
 	load, _ := os.ReadFile("/proc/loadavg")
-	w.samples = append(w.samples, soakSample{At: at, Cycles: w.cycles, PSS: pss, Load: strings.TrimSpace(string(load)), Flat: flat})
-	fmt.Fprintf(os.Stderr, "soak loop %d at %v: %d room cycles, heap %d, pss %d (own %d), vram %d\n", len(w.samples), at.Round(time.Second), w.cycles, flat["heap"], pss, own, r.Memory.Total)
+	w.samples = append(w.samples, soakSample{At: at, Cycles: w.cycles, PSS: pss, Own: own, Go: int64(m.Sys - m.HeapReleased), Load: strings.TrimSpace(string(load)), Flat: flat})
+	fmt.Fprintf(os.Stderr, "soak loop %d at %v: %d room cycles, heap %d, pss %d (own %d, go %d), vram %d\n", len(w.samples), at.Round(time.Second), w.cycles, flat["heap"], pss, own, m.Sys-m.HeapReleased, r.Memory.Total)
 	w.skip = true
 	// Three loops at least: the first is the baseline.
 	if at >= w.length && len(w.samples) >= 3 {
@@ -336,6 +356,13 @@ func (w *windowSoak) failures() []string {
 			bad = append(bad, fmt.Sprintf("%s moved from %d to %d", name, want, worst))
 		}
 	}
+	quarter, limit := max(1, len(w.samples)/4), soakPSS
+	if len(w.samples) < soakPSSLoops {
+		limit = soakPSSShort
+	}
+	if a, b := medianPSS(w.samples[:quarter]), medianPSS(w.samples[len(w.samples)-quarter:]); float64(b) > (1+limit)*float64(a) {
+		bad = append(bad, fmt.Sprintf("the process's own memory rose from %d to %d", a, b))
+	}
 	end := w.samples[len(w.samples)-1]
 	if need := int(soakFullCycles * end.At / soakFull); w.cycles < need {
 		bad = append(bad, fmt.Sprintf("%d room cycles in %v, want %d", w.cycles, end.At, need))
@@ -356,6 +383,15 @@ func (w *windowSoak) failures() []string {
 	}
 	slices.Sort(bad)
 	return bad
+}
+
+func medianPSS(samples []soakSample) int64 {
+	var own []int64
+	for _, s := range samples {
+		own = append(own, s.Own)
+	}
+	slices.Sort(own)
+	return own[len(own)/2]
 }
 
 func abs(v int64) int64 { return max(v, -v) }
