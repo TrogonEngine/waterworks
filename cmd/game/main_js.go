@@ -33,7 +33,7 @@ import (
 // heapBudget is the most memory the browser build may use (§15.17). Pages
 // a wasm program once took never go back to the browser, so the limit is
 // set before anything loads. TestBrowser checks it over rooms 1 to 3.
-const heapBudget = 512 << 20
+const heapBudget = 256 << 20
 
 func main() {
 	if err := run(); err != nil {
