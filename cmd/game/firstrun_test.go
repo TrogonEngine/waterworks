@@ -37,11 +37,20 @@ func TestFirstRunPresetSelection(t *testing.T) {
 	weak.Limits.MaxTextureDimension2D /= 2
 	cpu := good
 	cpu.DeviceType = gfx.DeviceCPU
+	integrated := func(name string) gfx.Caps {
+		c := good
+		c.DeviceType, c.Adapter = gfx.DeviceIntegratedGPU, name
+		return c
+	}
 	for _, tc := range []struct {
 		name string
 		caps gfx.Caps
 		want string
-	}{{"discrete", good, "Default"}, {"below baseline", weak, "Low"}, {"software", cpu, "Low"}} {
+	}{{"discrete", good, "Default"}, {"below baseline", weak, "Low"}, {"software", cpu, "Low"},
+		{"UHD 770", integrated("Intel(R) UHD Graphics 770 (ADL-S GT1)"), "Low"},
+		{"HD 630", integrated("Intel(R) HD Graphics 630"), "Low"},
+		{"Iris Xe", integrated("Intel(R) Iris(R) Xe Graphics (TGL GT2)"), "Default"},
+		{"Radeon 680M", integrated("AMD Radeon 680M (RADV REMBRANDT)"), "Default"}} {
 		if got := firstPreset(tc.caps); got != tc.want {
 			t.Errorf("%s starts on %s, want %s", tc.name, got, tc.want)
 		}

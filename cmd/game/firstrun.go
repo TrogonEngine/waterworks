@@ -1,18 +1,28 @@
 package main
 
 import (
+	"strings"
 	"time"
 
 	"github.com/trogonengine/core/contracts/gfx"
 )
 
 // firstPreset picks the video preset of a first launch. A software
-// adapter, or one below the engine's baseline limits, starts on Low.
+// adapter, one below the engine's baseline limits, or one of Intel's small
+// integrated GPUs starts on Low.
 func firstPreset(caps gfx.Caps) string {
-	if caps.DeviceType == gfx.DeviceCPU || len(caps.BelowBaseline()) > 0 {
+	if caps.DeviceType == gfx.DeviceCPU || len(caps.BelowBaseline()) > 0 || smallIntel(caps) {
 		return "Low"
 	}
 	return "Default"
+}
+
+// smallIntel reports one of Intel's smaller integrated GPUs, which it names
+// HD or UHD Graphics; the larger ones are Iris or Arc. A UHD 770
+// draws the rooms at 21 to 59 frames a second on Default and at 58 to 60 on Low
+// (docs/budgets.md).
+func smallIntel(caps gfx.Caps) bool {
+	return caps.DeviceType == gfx.DeviceIntegratedGPU && strings.Contains(caps.Adapter, "Intel") && strings.Contains(caps.Adapter, "HD Graphics")
 }
 
 // slowWatch finds sustained slow motion: more than a tenth of the time
