@@ -124,7 +124,9 @@ func interruptRoomSession(t *testing.T, mode string) {
 	}
 	e := launchWorkspace(t, root, true)
 	store := e.opened["store.scene"]
-	if e.file != "maps.scene" || store == nil || !store.Dirty() || !e.doc.Dirty() || len(e.hierarchy) != len(e.opened) {
+	// The editor finishes a save that ended before its marker, so the
+	// published map reopens clean. In the other modes it is still unsaved.
+	if e.file != "maps.scene" || store == nil || !store.Dirty() || e.doc.Dirty() == (mode == "published") || len(e.hierarchy) != len(e.opened) {
 		t.Fatalf("lost room or history: %s, %d groups, %d documents", e.file, len(e.hierarchy), len(e.opened))
 	}
 	for e.buildingHierarchy() {

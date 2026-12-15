@@ -53,7 +53,7 @@ bash tools/check.sh -short
 - [Replay a blocked fuse drop](docs/placement-replay.md) from a single seed.
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](docs/route-and-recovery.md).
 - [Trace a missing fuse](examples/pumps/) to its first changed tick on Linux.
-- Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`. Keep the [fork replacements](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) in sync with the SDK.
+- Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`.
 - See [display tests and limits](docs/m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](docs/editor-motion.md).
 - [Verify localized HUD text and gamma](docs/text-rendering.md).
