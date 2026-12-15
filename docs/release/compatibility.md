@@ -82,6 +82,7 @@ On 15 December 2026, with the fork fixes the [README](../../README.md#run-the-br
 | Chromium (Playwright), headless | SwiftShader | Played from the hall to the pumps. Loads in 4.9 s at an emulated 25 Mbit/s, 0.7 s from its caches |
 | Chromium (Playwright), X11 | NVIDIA GeForce RTX 3070 Ti | Played from the hall to the pumps. Loads in 6.2 s at an emulated 25 Mbit/s, 1.4 s from its caches |
 | Firefox, Safari | — | **Untested** |
-| Phones, touch, controllers | — | Not supported |
+| Phones and touch | — | **Untested** |
+| Any, with a controller | — | Not supported |
 
-The game used up to 158 MB of WebAssembly memory, against a limit of 256 MB.
+The game used up to 158 MB of WebAssembly memory, against a soft limit of 256 MiB.
