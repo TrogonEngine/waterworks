@@ -193,6 +193,12 @@ func (c *client) Init(app *core.App) error {
 		c.loading.keys = r.BuiltinKeys(dev.SurfaceFormat())
 		c.loading.pipelines = r.Pipelines()
 		c.loading.pipelines.Request(c.loading.keys...)
+		// The menu waits for the current setting only. The others follow in
+		// the background, so that the Video page never waits for a compile.
+		// Scripted runs keep one setting.
+		if all, ok := any(r).(interface{ PrewarmSettings(...gfx.TextureFormat) }); ok && !c.dev.scripted() {
+			all.PrewarmSettings(dev.SurfaceFormat())
+		}
 	}
 	c.loading.registry = app.MustResource[assets.Registry]()
 	w, err := app.CreateWorld(core.WorldConfig{Name: "view", Mode: core.WorldEdit})

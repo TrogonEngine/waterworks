@@ -40,15 +40,22 @@ const (
 )
 
 // userPaths is the -print-paths table: every place the game writes. Logs
-// and CrashBundles lie under State (§11).
+// and CrashBundles lie under State (§11). GPUCache holds the compiled
+// pipelines. The graphics library writes it, shares it between games and
+// rebuilds it when it is missing.
 type userPaths struct {
 	core.UserPaths
 	Logs         string
 	CrashBundles string
+	GPUCache     string
 }
 
 func writtenPaths(p core.UserPaths) userPaths {
-	return userPaths{UserPaths: p, Logs: filepath.Join(p.State, logName+".log"), CrashBundles: filepath.Join(p.State, crashDir)}
+	paths := userPaths{UserPaths: p, Logs: filepath.Join(p.State, logName+".log"), CrashBundles: filepath.Join(p.State, crashDir)}
+	if dir, err := os.UserCacheDir(); err == nil {
+		paths.GPUCache = filepath.Join(dir, "gogpu")
+	}
+	return paths
 }
 
 // crashReports keeps the release log and writes the crash folders.

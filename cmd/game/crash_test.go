@@ -363,6 +363,7 @@ func TestReleaseLogRotation(t *testing.T) {
 // TestPrintPaths: -print-paths names the log and the crash folders beside
 // the M3.18 table, where the game really writes them.
 func TestPrintPaths(t *testing.T) {
+	t.Setenv("XDG_CACHE_HOME", "/home/ana/.cache")
 	p, err := core.ResolvePaths("linux", settings.AppID, "/home/ana", func(string) string { return "" })
 	if err != nil {
 		t.Fatal(err)
@@ -384,6 +385,7 @@ func TestPrintPaths(t *testing.T) {
 		"Lock":         state + "/" + settings.AppID + ".lock",
 		"Logs":         state + "/waterworks.log",
 		"CrashBundles": state + "/crashes",
+		"GPUCache":     "/home/ana/.cache/gogpu",
 	} {
 		if got[k] != want {
 			t.Errorf("%s = %q, want %q", k, got[k], want)
