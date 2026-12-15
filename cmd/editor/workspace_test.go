@@ -124,7 +124,11 @@ func interruptRoomSession(t *testing.T, mode string) {
 	}
 	e := launchWorkspace(t, root, true)
 	store := e.opened["store.scene"]
-	if e.file != "maps.scene" || store == nil || !store.Dirty() || !e.doc.Dirty() || len(e.hierarchy) != len(e.opened) {
+	// A map already published by the interrupted Save All holds exactly
+	// the replayed edits, so recovery finishes its save and it reopens
+	// clean. Every other room keeps its unsaved edits.
+	published := mode == "published"
+	if e.file != "maps.scene" || store == nil || !store.Dirty() || e.doc.Dirty() == published || len(e.hierarchy) != len(e.opened) {
 		t.Fatalf("lost room or history: %s, %d groups, %d documents", e.file, len(e.hierarchy), len(e.opened))
 	}
 	for e.buildingHierarchy() {

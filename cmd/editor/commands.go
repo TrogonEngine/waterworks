@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"uuid"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/editor/extension"
 )
 
 type chord struct {
@@ -80,6 +82,18 @@ var commands = []command{
 	{"play.pause", "Play", "Pause", key(platform.KeyEscape)},
 }
 
+// Commands that plugins register appear in the command palette after the
+// built-in ones. They have no shortcut and no menu tab.
+const extensions = "Extensions"
+
+func (e *editor) registered() []command {
+	var out []command
+	for _, c := range extension.Commands(e.doc.World().App()).List() {
+		out = append(out, command{id: c.ID, group: extensions, label: c.Label})
+	}
+	return out
+}
+
 func (c chord) String() string {
 	var s string
 	if c.ctrl {
@@ -107,6 +121,9 @@ const palette = "Commands"
 
 func (e *editor) enabled(c command) bool {
 	p := e.play
+	if c.group == extensions {
+		return p == nil
+	}
 	switch c.id {
 	case "edit.addBlock":
 		return p == nil
@@ -182,7 +199,7 @@ func (e *editor) options() []command {
 		return e.menu.sceneOptions()
 	}
 	var out []command
-	for _, c := range commands {
+	for _, c := range append(slices.Clip(commands), e.registered()...) {
 		if c.group == e.menu.group || e.menu.group == palette && strings.Contains(strings.ToLower(c.group+" "+c.label), e.menu.query) {
 			out = append(out, c)
 		}
@@ -356,6 +373,16 @@ func (e *editor) execute(c command) {
 		return
 	}
 	e.menu = menuState{}
+	if c.group == extensions {
+		ids := e.selectedIDs()
+		err := extension.Commands(e.doc.World().App()).Run(c.id, extension.Context{Document: e.doc, Selection: ids})
+		e.status = fmt.Sprintf("%s    /    %d selected", c.label, len(ids))
+		e.refresh()
+		if err != nil {
+			e.status = err.Error()
+		}
+		return
+	}
 	// A save can begin before the next periodic checkpoint. Record the
 	// whole session before the first document can be replaced.
 	var checkpointErr error
