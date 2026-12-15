@@ -92,12 +92,14 @@ func TestPrivateWindowSoak(t *testing.T) {
 func TestSoakVerdict(t *testing.T) {
 	healthy := func() *windowSoak {
 		w := &windowSoak{length: soakFull, cycles: soakFullCycles}
+		w.ui.Width = 64
 		for i := range 4 {
+			w.quarters[i].Width = int64(20 * time.Microsecond)
 			w.samples = append(w.samples, soakSample{At: time.Duration(i+1) * time.Hour, Flat: map[string]int64{
 				"heap": 1000 + int64(i), "vram_total": 5000, "vram_other": 0,
 			}})
 			for range 100 {
-				w.quarters[i].add(int64(10*time.Millisecond), soakPeriod)
+				w.quarters[i].Add(int64(10 * time.Millisecond))
 			}
 		}
 		return w
@@ -114,15 +116,15 @@ func TestSoakVerdict(t *testing.T) {
 		{"short", "only 2 loops", func(w *windowSoak) { w.samples = w.samples[:2] }},
 		{"pacing", "frame p99 rose", func(w *windowSoak) {
 			for range 10 {
-				w.quarters[3].add(int64(11*time.Millisecond), soakPeriod)
+				w.quarters[3].Add(int64(11 * time.Millisecond))
 			}
 		}},
-		{"UI at rest", "the UI allocates 4160 bytes in the median", func(w *windowSoak) { w.ui.add(capUIIdleBytes, soakBytes) }},
+		{"UI at rest", "the UI allocates 4160 bytes in the median", func(w *windowSoak) { w.ui.Add(capUIIdleBytes) }},
 		{"UI redraws", "the UI allocates 262208 bytes in a redraw", func(w *windowSoak) {
 			for range 49 {
-				w.ui.add(0, soakBytes)
+				w.ui.Add(0)
 			}
-			w.ui.add(capUIRedrawBytes, soakBytes)
+			w.ui.Add(capUIRedrawBytes)
 		}},
 		{"GPU layer", "the GPU layer makes 1201 allocations", func(w *windowSoak) { w.still.frames, w.still.allocs = 2, 2*capGPUAllocs+2 }},
 	} {
@@ -132,16 +134,5 @@ func TestSoakVerdict(t *testing.T) {
 		if tc.want == "" && len(got) != 0 || tc.want != "" && (len(got) != 1 || !strings.HasPrefix(got[0], tc.want)) {
 			t.Errorf("%s: %q", tc.name, got)
 		}
-	}
-}
-
-func TestPauseQuantile(t *testing.T) {
-	edges := []float64{0, 1, 2, 3, 4}
-	start := []uint64{5, 0, 0, 0}
-	if n, v := pauseQuantile(edges, []uint64{103, 1, 1, 0}, start, .99); n != 100 || v != 2 {
-		t.Errorf("%d pauses, p99 %v", n, v)
-	}
-	if n, v := pauseQuantile(edges, start, start, .99); n != 0 || v != 0 {
-		t.Errorf("no pauses gave %d, %v", n, v)
 	}
 }

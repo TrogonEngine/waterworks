@@ -33,7 +33,8 @@ type Options struct {
 	// Report receives each finished seed. It may be nil.
 	Report func(Seed)
 	// step wraps the pilot's step, so a test can plant a fault.
-	step func(*session.Session, func(session.Frame) error) func(session.Frame) error
+	step  func(*session.Session, func(session.Frame) error) func(session.Frame) error
+	ticks *Histogram
 }
 
 // Seed is the result of one seed's two worlds.
@@ -63,6 +64,13 @@ type Result struct {
 	HeapDrift  float64 `json:"closed_heap_drift"`
 	Goroutines int     `json:"goroutines_over_baseline"`
 	Leaked     int     `json:"leaked_goroutines"`
+	// The time of a simulation tick, and the collector's pauses.
+	TickMedian time.Duration `json:"tick_median_ns"`
+	TickP99    time.Duration `json:"tick_p99_ns"`
+	TickMax    time.Duration `json:"tick_max_ns"`
+	Pauses     uint64        `json:"gc_pauses"`
+	PauseP99   time.Duration `json:"gc_pause_p99_upper_ns"`
+	Procs      int           `json:"gomaxprocs"`
 }
 
 // Seeds returns the first n seeds of a soak, the scenario's own 42 first.
@@ -135,6 +143,8 @@ func Run(ctx context.Context, sc autopilot.Scenario, o Options) (Result, error) 
 	base := runtime.NumGoroutine()
 	reserveGoroutines()
 	closed := make([]uint64, 0, len(o.Seeds))
+	o.ticks = &Histogram{Width: int64(2 * time.Microsecond)}
+	collector := StartPauses()
 	for _, seed := range o.Seeds {
 		begin := time.Now()
 		first, err := world(ctx, sc, seed, o)
@@ -165,6 +175,9 @@ func Run(ctx context.Context, sc autopilot.Scenario, o Options) (Result, error) 
 	if res.HeapDrift > HeapTolerance {
 		errs = append(errs, fmt.Errorf("live heap with every world closed moved %.2f%%: %d", res.HeapDrift*100, closed))
 	}
+	res.Procs = runtime.GOMAXPROCS(0)
+	res.TickMedian, res.TickP99, res.TickMax = time.Duration(o.ticks.Quantile(500)), time.Duration(o.ticks.Quantile(990)), time.Duration(o.ticks.Quantile(1000))
+	res.Pauses, res.PauseP99 = collector.Since()
 	// A goroutine that was told to stop may still be returning.
 	for range 100 {
 		if res.Goroutines = runtime.NumGoroutine() - base; res.Goroutines <= 0 {
@@ -204,9 +217,11 @@ func world(ctx context.Context, sc autopilot.Scenario, seed uint64, o Options) (
 		if err := ctx.Err(); err != nil {
 			return err
 		}
+		begin := time.Now()
 		if err := s.Step(f); err != nil {
 			return err
 		}
+		o.ticks.Add(int64(time.Since(begin)))
 		chain = (chain^s.Hash())*0x100000001b3 + 1
 		if now := s.SluiceActive(); now != resident {
 			if resident = now; !now {

@@ -41,8 +41,6 @@ const (
 	soakSettle     = 180 // presented images before each sample
 	soakTolerance  = .02
 	soakPacing     = 1.05
-	soakPeriod     = int64(20 * time.Microsecond) // a bucket of frame times: up to 1 s
-	soakBytes      = 64                           // a bucket of UI bytes: up to 3 MiB
 )
 
 // The caps of the memory third-party layers allocate in a frame (§1, M7.2).
@@ -54,29 +52,6 @@ const (
 	capGPUBytes      = 192 << 10
 	capGPUAllocs     = 1200
 )
-
-// histogram counts in fixed buckets, so a long run needs no more memory
-// than a short one. The last bucket holds everything above the others.
-type histogram struct {
-	bucket [50001]uint32
-	n      int
-}
-
-func (h *histogram) add(v, width int64) {
-	h.bucket[min(max(v/width, 0), int64(len(h.bucket)-1))]++
-	h.n++
-}
-
-// quantile returns the upper edge of the bucket that holds it.
-func (h *histogram) quantile(perMille int, width int64) int64 {
-	left := (h.n*perMille + 999) / 1000
-	for i, c := range h.bucket {
-		if left -= int(c); left <= 0 && h.n > 0 {
-			return int64(i+1) * width
-		}
-	}
-	return 0
-}
 
 // soakSample holds what must stay flat, by name, after one loop.
 type soakSample struct {
@@ -103,14 +78,14 @@ type windowSoak struct {
 	resident roomview.Parts
 	cycles   int
 	samples  []soakSample
-	quarters [4]histogram
-	ui       histogram                              // bytes a frame, with -measure-ui
+	quarters [4]soak.Histogram
+	ui       soak.Histogram                         // bytes a frame, with -measure-ui
 	still    struct{ frames, allocs, bytes uint64 } // standing, without the UI
 	skip     bool                                   // the next frame holds the sample's own work
 	allocs   uint64
 	bytes    uint64
 	n        uint64
-	startGC  []uint64
+	pauses   soak.Pauses
 	done     bool
 }
 
@@ -124,6 +99,10 @@ func (w *windowSoak) flags(fs *flag.FlagSet) {
 func (w *windowSoak) prepare() error {
 	if w.length < 0 || w.speed < 1 || w.speed > 16 {
 		return errors.New("-soak needs a positive duration and -soak-speed from 1 to 16")
+	}
+	w.ui.Width = 64
+	for i := range w.quarters {
+		w.quarters[i].Width = int64(20 * time.Microsecond) // up to 1 s
 	}
 	f, err := os.Open(soakRoute)
 	if err != nil {
@@ -145,7 +124,7 @@ func (w *windowSoak) install(app *core.App, c *client) error {
 		if !started {
 			started = true
 			w.begin = time.Now()
-			w.startGC = slices.Clone(gcHistogram().Counts)
+			w.pauses = soak.StartPauses()
 			for _, kind := range []core.InputKind{core.InputPress, core.InputRelease} {
 				app.Input().Push(core.InputEvent{Source: core.SourceAgent, Kind: kind, Code: platform.KeyEnter})
 			}
@@ -304,9 +283,9 @@ func (w *windowSoak) frame(f perf.FrameStats) {
 		return
 	}
 	q := int(4 * time.Since(w.begin) / w.length)
-	w.quarters[min(q, 3)].add(int64(f.Period), soakPeriod)
+	w.quarters[min(q, 3)].Add(int64(f.Period))
 	if f.UISamples > 0 {
-		w.ui.add(int64(f.UIBytes), soakBytes)
+		w.ui.Add(int64(f.UIBytes))
 	}
 	// Half of the wait is for the renderer to settle.
 	if !w.playing && w.settle > 0 && w.client.window.Stats().Images+soakSettle/2 > w.settle {
@@ -341,14 +320,14 @@ func (w *windowSoak) failures() []string {
 	if need := int(soakFullCycles * end.At / soakFull); w.cycles < need {
 		bad = append(bad, fmt.Sprintf("%d room cycles in %v, want %d", w.cycles, end.At, need))
 	}
-	if a, b := w.quarters[0].quantile(990, soakPeriod), w.quarters[3].quantile(990, soakPeriod); w.length >= soakFull && float64(b) > soakPacing*float64(a) {
+	if a, b := w.quarters[0].Quantile(990), w.quarters[3].Quantile(990); w.length >= soakFull && float64(b) > soakPacing*float64(a) {
 		bad = append(bad, fmt.Sprintf("frame p99 rose from %v to %v", time.Duration(a), time.Duration(b)))
 	}
-	if w.ui.n > 0 {
-		if n := w.ui.quantile(500, soakBytes); n > capUIIdleBytes {
+	if w.ui.N > 0 {
+		if n := w.ui.Quantile(500); n > capUIIdleBytes {
 			bad = append(bad, fmt.Sprintf("the UI allocates %d bytes in the median frame, cap %d", n, capUIIdleBytes))
 		}
-		if n := w.ui.quantile(990, soakBytes); n > capUIRedrawBytes {
+		if n := w.ui.Quantile(990); n > capUIRedrawBytes {
 			bad = append(bad, fmt.Sprintf("the UI allocates %d bytes in a redraw, cap %d", n, capUIRedrawBytes))
 		}
 	}
@@ -375,18 +354,17 @@ func (w *windowSoak) report() error {
 	p99 := make([]int64, len(w.quarters))
 	frames := 0
 	for i := range w.quarters {
-		p99[i] = w.quarters[i].quantile(990, soakPeriod)
-		frames += w.quarters[i].n
+		p99[i] = w.quarters[i].Quantile(990)
+		frames += w.quarters[i].N
 	}
-	gc := gcHistogram()
-	pauses, p99GC := pauseQuantile(gc.Buckets, gc.Counts, w.startGC, .99)
+	pauses, pause := w.pauses.Since()
 	err := json.NewEncoder(os.Stdout).Encode(map[string]any{
 		"test": "refgame.soak.window", "length_ns": w.length, "speed": w.speed, "loops": len(w.samples),
 		"room_cycles": w.cycles, "samples": w.samples, "frames": frames, "period_p99_quarters_ns": p99,
-		"gc_pauses": pauses, "gc_pause_p99_upper_ns": int64(p99GC * 1e9),
+		"gc_pauses": pauses, "gc_pause_p99_upper_ns": pause,
 		"allocs_per_frame": w.allocs / max(w.n, 1), "alloc_bytes_per_frame": w.bytes / max(w.n, 1),
 		"gpu_layer_frames": w.still.frames, "gpu_layer_allocs": w.still.allocs / max(w.still.frames, 1), "gpu_layer_bytes": w.still.bytes / max(w.still.frames, 1),
-		"ui_frames": w.ui.n, "ui_bytes_median": w.ui.quantile(500, soakBytes), "ui_bytes_p99": w.ui.quantile(990, soakBytes), "ui_bytes_max": w.ui.quantile(1000, soakBytes),
+		"ui_frames": w.ui.N, "ui_bytes_median": w.ui.Quantile(500), "ui_bytes_p99": w.ui.Quantile(990), "ui_bytes_max": w.ui.Quantile(1000),
 		"audio": audio, "failures": bad,
 		// Text is drawn into panel images on the CPU, so the game has no
 		// glyph atlas; the images are in the "other" and "texture" tags.
@@ -396,19 +374,4 @@ func (w *windowSoak) report() error {
 		return errors.Join(err, errors.New("soak: "+strings.Join(bad, "; ")))
 	}
 	return err
-}
-
-// pauseQuantile returns the number of pauses since start and the upper
-// edge of the bucket that holds quantile q, in seconds.
-func pauseQuantile(buckets []float64, counts, start []uint64, q float64) (uint64, float64) {
-	var total, seen uint64
-	for i, c := range counts {
-		total += c - start[i]
-	}
-	for i, c := range counts {
-		if seen += c - start[i]; total > 0 && float64(seen) >= q*float64(total) {
-			return total, buckets[i+1]
-		}
-	}
-	return total, 0
 }
