@@ -39,6 +39,7 @@ var objectives = []string{
 	"hud.sampleTaken", "hud.sampleAnalysed", "hud.switchClick", "hud.relays", "hud.galleryOpen",
 	"hud.valveClick", "hud.gateOpen", "hud.boardLit", "hud.sealOpens", "hud.sealShut",
 	"hud.sampleRejected", "hud.sampleReturned", "hud.returnSample",
+	"hud.depotSwitch", "hud.tendersAwake", "hud.crankTaken", "hud.waterRises", "hud.waterFull",
 }
 
 type client struct {

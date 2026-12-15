@@ -27,6 +27,7 @@ type Scene struct {
 	paused      bool
 	levels      [a.Buses]float32
 	last        session.Hall
+	started     bool // last holds a tick's state
 }
 
 // Generate mono loops with integral periods until authored assets arrive.
@@ -173,6 +174,9 @@ func (s *Scene) Update(sim *session.Session, p settings.Preferences) {
 			s.lastStep = sim.SimulationTick()
 		}
 	}
+	if !s.started { // a loaded save's progress is not news
+		s.started, s.last = true, h
+	}
 	cues := Changes(s.last, h)
 	if cues.Hiss {
 		send(a.Command{Kind: a.Play, ID: 5, Sound: a.Sound{Clip: s.hiss, Bus: a.SFX, Gain: .7, Priority: 2}})
@@ -196,6 +200,7 @@ func (s *Scene) Close(tick uint64) {
 	}
 	stop(trickleID)
 	stop(dripID)
+	stop(outflowID)
 	for i := range uint32(2 * session.DepotTenders) {
 		stop(TenderVoice(0) + i)
 	}
