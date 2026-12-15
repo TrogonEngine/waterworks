@@ -2,11 +2,14 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/gogpu/ui/widget"
 
 	"github.com/trogonengine/core"
 	viewui "github.com/trogonengine/core/contracts/ui"
@@ -69,6 +72,26 @@ func TestHUDBudget(t *testing.T) {
 			Objective: hud.ID("hud.socket"), Prompt: hud.ID("hud.insert"), Subtitle: hud.ID("dialogue.greeting"),
 			Caption: hud.ID("hud.fuseTaken"), Carried: menu.FuseIcon,
 		}), "hud-"+lang)
+
+		// A window of another size has a sharp picture with the same parts.
+		for _, w := range windows {
+			hud.Resize(w.width, w.height, w.scale)
+			img := hud.Composite(&second)
+			margin := int(34 * (min(w.scale, sharpest) - 1))
+			if x := float32(img.Rect.Dx()) * hud.PictureScale(); x > .94*float32(w.width) || x < min(990*w.scale, .92*float32(w.width)) {
+				t.Errorf("in %v the HUD is %v wide", w, x)
+			}
+			if bottom := img.Rect.Dy() - margin; img.RGBAAt(img.Rect.Dx()/2, bottom-4).A == 0 || img.RGBAAt(img.Rect.Dx()/2, bottom+4).A != 0 && margin > 8 {
+				t.Errorf("in %v the HUD does not end %d pixels above the edge", w, margin)
+			}
+			if problems := widget.LayoutProblems(hud.page.screen); len(problems) > 0 {
+				t.Errorf("in %v: %v", w, problems)
+			}
+			if hud.Composite(&second) != img {
+				t.Error("the same size draws again")
+			}
+			shoot(t, img, fmt.Sprintf("hud-%s-%dx%d@%v", lang, w.width, w.height, w.scale))
+		}
 	}
 }
 

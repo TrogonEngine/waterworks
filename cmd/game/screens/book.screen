@@ -1,5 +1,5 @@
 // A page of the keeper's log, with a track that shows which of its lines are
-// in view. The canvas is 1200 × 676.
+// in view.
 Stack {
     Column {
         anchor: center

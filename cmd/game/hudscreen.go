@@ -10,10 +10,12 @@ import (
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
+// hudWidth and hudHeight are in points. A narrow window leaves less.
 const hudWidth, hudHeight = 1000, 220
 
-// hudPictures is how many pictures a hudScreen keeps. One has 0.9 MB.
-const hudPictures = 32
+// hudPictures is how many pictures a hudScreen keeps at most, and hudBytes how
+// much they may take. One has 0.9 MB at 1280 × 720 and 3.7 MB at 3840 × 2160.
+const hudPictures, hudBytes = 32, 64 << 20
 
 // hudScreen draws the HUD from hud.screen. It keeps what it has drawn, so
 // that text that comes back costs nothing, and a picture never changes.
@@ -22,6 +24,8 @@ type hudScreen struct {
 	ids   []map[string]viewui.StringID // by variant
 	texts []string                     // by id
 	drawn map[hudState]*image.RGBA
+	size  image.Point // in points
+	scale float32     // pixels of a point in the window
 }
 
 // hudState is what a packet shows, apart from the fade.
@@ -39,9 +43,23 @@ func newHUDScreen(files fs.FS, every time.Duration) (*hudScreen, error) {
 	if err := h.page.open("hud.screen", files, every); err != nil {
 		return nil, err
 	}
-	h.page.window.Resize(hudWidth, hudHeight, 1)
+	h.Resize(1280, 720, 1)
 	return h, nil
 }
+
+// Resize draws for a window of so many pixels, with scale pixels for a point.
+func (h *hudScreen) Resize(width, height int, scale float32) {
+	size := image.Pt(min(hudWidth, int(float32(width)*.93/scale)), min(hudHeight, int(float32(height)*.9/scale)))
+	if size == h.size && scale == h.scale {
+		return
+	}
+	h.size, h.scale = size, scale
+	h.page.window.Resize(size.X, size.Y, float64(min(scale, sharpest)))
+	clear(h.drawn)
+}
+
+// PictureScale returns the pixels of the window for one of a picture.
+func (h *hudScreen) PictureScale() float32 { return h.scale / min(h.scale, sharpest) }
 
 // Close stops the search for changes.
 func (h *hudScreen) Close() { h.page.window.Close() }
@@ -101,8 +119,11 @@ func (h *hudScreen) Composite(p *viewui.Packet) *image.RGBA {
 	if img := h.drawn[s]; img != nil {
 		return img
 	}
-	if len(h.drawn) == hudPictures {
-		clear(h.drawn)
+	for _, old := range h.drawn { // all have one size
+		if n := len(h.drawn); n == hudPictures || (n+1)*len(old.Pix) > hudBytes {
+			clear(h.drawn)
+		}
+		break
 	}
 	h.set(s)
 	now, _ := h.page.window.Draw()
@@ -113,7 +134,9 @@ func (h *hudScreen) Composite(p *viewui.Packet) *image.RGBA {
 		}
 		now, _ = h.page.window.Draw()
 	}
-	img := &image.RGBA{Pix: slices.Clone(now.Pix), Stride: now.Stride, Rect: now.Rect}
+	// The canvas leaves 34 pixels below the picture. These make it 34 points.
+	img := image.NewRGBA(image.Rect(0, 0, now.Rect.Dx(), now.Rect.Dy()+max(0, int(34*(min(h.scale, sharpest)-1)+.5))))
+	copy(img.Pix, now.Pix)
 	h.drawn[s] = img
 	return img
 }

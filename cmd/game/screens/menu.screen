@@ -1,6 +1,6 @@
 // Every menu of the game: the title, then one row for each thing to choose.
-// A row has one of button, toggle, slider and progress. The canvas is
-// 1200 × 676.
+// A row has one of button, toggle, slider and progress. There are 1200 × 676
+// points or more, and 800 × 450 with the largest text.
 Stack {
     Column {
         anchor: center
@@ -11,6 +11,7 @@ Stack {
         align: stretch
         radius: 10
         background: surface
+        when height < 500 { padding: 14; gap: 5 }
 
         Text { text: menu.title; size: 32; bold: true; maxLines: 1 }
         Text { text: menu.subtitle; size: 16; color: primary; maxLines: 1; visible: menu.described }
@@ -20,6 +21,7 @@ Stack {
             items: menu.rows
             gap: 9
             align: stretch
+            when height < 500 { gap: 6 }
 
             Stack {
                 Button { text: item.text; width: fill; height: 45; visible: item.button }

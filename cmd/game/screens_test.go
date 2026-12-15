@@ -288,3 +288,26 @@ func TestMenuReload(t *testing.T) {
 		t.Error("a mistake takes the menu away")
 	}
 }
+
+// A click finds the same row in a window of any size.
+func TestHitScales(t *testing.T) {
+	h := newMenus(t)
+	p := viewui.Panel{Title: "Menu"}
+	for _, key := range []string{"a", "b", "c"} {
+		p.Add(viewui.Item{Key: key, Kind: viewui.Button, Text: key})
+	}
+	for _, w := range windows {
+		h.Resize(w.width, w.height, w.scale)
+		h.Show(p)
+		size := h.Image().Rect.Size()
+		next := 0
+		for y := range size.Y {
+			if row := h.Hit(float32(size.X)/2, float32(y)); row == next {
+				next++
+			}
+		}
+		if next != p.Count || h.Hit(5, float32(size.Y)/2) != -1 {
+			t.Errorf("%v: %d of %d rows take a click", w, next, p.Count)
+		}
+	}
+}
