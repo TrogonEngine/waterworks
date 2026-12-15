@@ -50,6 +50,9 @@ func run() (err error) {
 	content.Use(pagePak{pak}, pak.Get("size").Int())
 
 	var dev development
+	if err := dev.open(); err != nil {
+		return err
+	}
 	defaults := settings.Defaults(text.FirstRunLocale(os.Getenv, "en", "pt-BR"))
 	defaults.Preset = "" // the adapter chooses it, as on a desktop
 	prefs, err := loadPrefs(defaults)

@@ -11,27 +11,37 @@ import (
 	"time"
 
 	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/waterworks/game/autopilot"
+	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
-// page gives the page's tests a route through the rooms, played with
-// device events as the live benchmark plays it, and the game's state.
+// open reads the route a test of the page wants to play: a scenario's JSON
+// in globalThis.waterworksRoute. The session needs its seed.
+func (d *development) open() error {
+	v := js.Global().Get("waterworksRoute")
+	if v.Type() != js.TypeString {
+		return nil
+	}
+	sc, err := autopilot.Parse(strings.NewReader(v.String()))
+	d.route = &sc
+	return err
+}
+
+// page gives the page's tests the game's state, and play, which starts the
+// route with device events as the live benchmark does.
 func (d *development) page(app *core.App, c *client) error {
 	var planned, playing atomic.Pointer[traversal]
 	var failed atomic.Pointer[string]
-	page.Set("play", js.FuncOf(func(_ js.Value, args []js.Value) any {
-		scenario := args[0].String()
+	page.Set("play", js.FuncOf(func(js.Value, []js.Value) any {
 		go func() {
-			sc, err := autopilot.Parse(strings.NewReader(scenario))
-			if err == nil {
-				sc.Seed = d.seed()
-				tr := &traversal{client: c}
-				if tr.frames, err = planTraversal(sc); err == nil {
-					planned.Store(tr)
-					return
-				}
+			tr := &traversal{client: c}
+			var err error
+			if tr.frames, err = planTraversal(*d.route); err != nil {
+				failed.Store(new(err.Error()))
+				return
 			}
-			failed.Store(new(err.Error()))
+			planned.Store(tr)
 		}()
 		return nil
 	}))
@@ -69,6 +79,7 @@ func (d *development) page(app *core.App, c *client) error {
 		}
 		return s
 	}))
+	talked := false
 	return app.AddSystem(core.FixedUpdate, core.System{Name: "page.route", After: []string{"client.controls"}, Run: func(ctx *core.SystemCtx) {
 		if tr := planned.Swap(nil); tr != nil {
 			tr.sim, tr.origin = c.sim, c.sim.Position()
@@ -77,9 +88,28 @@ func (d *development) page(app *core.App, c *client) error {
 			c.slow.done = true
 			playing.Store(tr)
 		}
-		if tr := playing.Load(); tr != nil && !tr.done {
+		tr := playing.Load()
+		talking := c.menu.Screen() == menu.Dialogue
+		if tr != nil && talking {
+			// The plan knows no dialogue. Answer each line, then play the
+			// frame it replaced.
+			if !talked && !tr.done {
+				tr.next--
+			}
+			for code := range uint16(2) { // the game waits for a held stick to let go
+				app.Input().Push(core.InputEvent{Source: core.SourceAgent, Device: core.DeviceGamepad, Kind: core.InputAxis, Code: code})
+			}
+			if !talked || ctx.Time().Tick%30 == 0 {
+				for _, kind := range []core.InputKind{core.InputPress, core.InputRelease} {
+					app.Input().Push(core.InputEvent{Source: core.SourceAgent, Kind: kind, Code: platform.KeyEnter})
+				}
+			}
+		} else if _, waiting := c.sim.PendingRoom(); tr != nil && !tr.done && !waiting {
+			// The plan had each room at once, and stands still where it is asked
+			// for. A slow machine must not lose the steps after that.
 			tr.advance(app.Input(), ctx.Time().Tick, time.Now())
 		}
+		talked = talking
 	}})
 }
 
