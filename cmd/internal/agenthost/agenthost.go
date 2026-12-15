@@ -328,7 +328,14 @@ func Room() []map[string]any {
 // renderer has settled, and returns the image.
 func (m *MCP) CaptureSettled(world string, w, h int) *image.NRGBA {
 	m.t.Helper()
-	cam := map[string]any{"eye": [3]float32{5, 4, 7}, "target": [3]float32{0, 1, 0}}
+	return m.CaptureFrom(world, [3]float32{5, 4, 7}, [3]float32{0, 1, 0}, w, h)
+}
+
+// CaptureFrom is [MCP.CaptureSettled] with a camera at eye that looks at
+// target.
+func (m *MCP) CaptureFrom(world string, eye, target [3]float32, w, h int) *image.NRGBA {
+	m.t.Helper()
+	cam := map[string]any{"eye": eye, "target": target}
 	deadline := time.Now().Add(2 * time.Minute)
 	for {
 		var res agent.CaptureResult
