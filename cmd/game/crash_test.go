@@ -50,7 +50,7 @@ func TestCrashChild(t *testing.T) {
 	}
 	var dc diag.Config
 	(&development{}).observe(&dc, nil)
-	app := core.NewApp(reports.attach(dc, sim, func() bool { return true }))
+	app := core.NewApp(reports.attach(dc, func() *session.Session { return sim }, func() bool { return true }))
 	hold := make(chan struct{})
 	if err := app.AddSystem(core.Update, core.System{Name: "test.play", Run: func(*core.SystemCtx) {
 		if err := sim.Step(session.Frame{Tick: sim.Tick() + 1, Forward: 1}); err != nil {

@@ -97,7 +97,7 @@ func TestPadDisconnectPauses(t *testing.T) {
 	tick, world := g.sim.Tick(), g.sim.SimulationTick()
 	pad.disconnect()
 	g.step()
-	if g.menu.Screen() != menu.Paused || !g.sim.Paused() || g.sim.Tick() != tick+1 || g.sim.SimulationTick() != world {
+	if g.menu.Screen() != menu.Notice || !g.sim.Paused() || g.sim.Tick() != tick+1 || g.sim.SimulationTick() != world {
 		t.Fatalf("one tick after the disconnect: screen %d, paused %v, tick %d to %d, world %d to %d", g.menu.Screen(), g.sim.Paused(), tick, g.sim.Tick(), world, g.sim.SimulationTick())
 	}
 	for range 30 {
@@ -119,6 +119,9 @@ func TestPadDisconnectPauses(t *testing.T) {
 	defer r.Session().Close()
 	if !r.Session().Paused() || r.Session().Hash() != g.sim.Hash() || r.Session().Tick() != g.sim.Tick() {
 		t.Error("the replayed game differs")
+	}
+	if g.key(platform.KeyEnter); g.menu.Screen() != menu.Play || g.sim.Paused() {
+		t.Errorf("after the message: screen %d, paused %v", g.menu.Screen(), g.sim.Paused())
 	}
 }
 
@@ -222,7 +225,8 @@ func TestNavRepeat(t *testing.T) {
 	var moves []int
 	for i := range 60 {
 		if focus := step(); focus != previous {
-			if focus != (previous+1)%3 {
+			// Down, or around to the first row. Disabled rows are skipped.
+			if focus <= previous && focus != 0 {
 				t.Fatalf("tick %d: focus %d to %d", i, previous, focus)
 			}
 			moves, previous = append(moves, i), focus

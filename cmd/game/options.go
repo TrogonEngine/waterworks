@@ -10,6 +10,7 @@ import (
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/settings"
+	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
 // The engine gains these controls one at a time. A row whose control the
@@ -26,13 +27,19 @@ type (
 		SetFullscreen(bool)
 		IsFullscreen() bool
 	}
+	// monitorControl goes fullscreen on the chosen monitor, or where the
+	// window is when that one is gone.
 	monitorControl interface {
 		MonitorNames() []string
 		SetFullscreenMonitor(name string) error
+		SetFullscreen(bool) error
 	}
 	vsyncControl interface{ SetVSync(bool) error }
 	capControl   interface{ SetMaxFPS(int) }
 )
+
+// menuCap is the most frames a second menus draw (§15.11).
+const menuCap = 60
 
 // findControls tells the menu which rows work.
 func (c *client) findControls(r *render.Renderer) {
@@ -96,7 +103,11 @@ func (c *client) applyDisplay() {
 		}
 	}
 	if h, ok := c.window.Host().(fullscreenHost); ok && (first && v.Fullscreen || !first && v.Fullscreen != old.Fullscreen) && h.IsFullscreen() != v.Fullscreen {
-		h.SetFullscreen(v.Fullscreen)
+		if m, ok := any(c.window).(monitorControl); !ok {
+			h.SetFullscreen(v.Fullscreen)
+		} else if err := m.SetFullscreen(v.Fullscreen); err != nil {
+			c.warn("monitor unavailable", err)
+		}
 	}
 	if s, ok := any(c.window).(vsyncControl); ok && c.shownVSync != c.prefs.VSync {
 		if err := s.SetVSync(c.prefs.VSync); err != nil {
@@ -105,15 +116,30 @@ func (c *client) applyDisplay() {
 	}
 	c.shownVSync = c.prefs.VSync
 	if l, ok := any(c.window).(capControl); ok {
-		limit := v.FrameCap
-		if c.onBattery && v.BatteryCap != 0 && (limit == 0 || v.BatteryCap < limit) {
-			limit = v.BatteryCap
-		}
+		limit := frameCap(v, c.menu.Screen(), c.onBattery)
 		if first || limit != c.shownCap {
 			l.SetMaxFPS(limit)
 			c.shownCap = limit
 		}
 	}
+}
+
+// frameCap returns the frames a second to draw at most, 0 for no limit: the
+// player's cap, the battery's when that is lower, and menuCap in menus.
+func frameCap(v settings.Video, screen menu.Screen, onBattery bool) int {
+	limit := v.FrameCap
+	lower := func(n int) {
+		if n != 0 && (limit == 0 || n < limit) {
+			limit = n
+		}
+	}
+	if onBattery {
+		lower(v.BatteryCap)
+	}
+	if screen != menu.Play && screen != menu.Dialogue {
+		lower(menuCap)
+	}
+	return limit
 }
 
 func (c *client) warn(msg string, err error) {

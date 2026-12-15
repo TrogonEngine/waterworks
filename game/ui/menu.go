@@ -416,11 +416,11 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 		return Result{} // Capture has the buttons
 	case Notice:
 		if pressed("activate") || pressed("resume") || pressed("menu.click") && click == 0 {
-			from := m.from
-			m.open(from)
-			if from == Play {
+			if m.from == Play {
+				m.ShowPlay()
 				return Result{Command: session.Resume}
 			}
+			m.ShowMain()
 		}
 		return Result{}
 	}
@@ -538,7 +538,7 @@ func (m *Menu) act(r row, delta int, activate bool, p *settings.Preferences) Res
 		case "controls.sensitivity":
 			p.Sensitivity = step(p.Sensitivity, delta, .1, .1, 3)
 		case "controls.deadzone":
-			p.StickDeadzone = step(p.StickDeadzone, delta, .05, .05, .5)
+			p.StickDeadzone = step(p.StickDeadzone, delta, .04, .04, .48)
 		}
 		return Result{Changed: *p != old}
 	case Access:

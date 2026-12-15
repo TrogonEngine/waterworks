@@ -38,18 +38,36 @@ func installDevices(app *core.App, c *client, pads *gamepad.Plugin, desk *deskto
 			// request must not pause the game later.
 			lost := pads != nil && pads.TakeDisconnect()
 			away := desk != nil && desk.TakePause()
-			if (lost || away) && c.menu.Screen() == menu.Play {
+			if c.menu.Screen() != menu.Play {
+				return
+			}
+			if lost || away {
 				ctx.MustResource[*core.ActionSnapshot]().Pressed |= ctx.MustResource[*core.ActionMap]().Action("pause")
 			}
+			if lost {
+				c.menu.Warn("pad", "")
+			}
 		},
-	}); err != nil || pads == nil {
+	}); err != nil {
 		return err
+	}
+	if desk != nil {
+		if err := app.AddSystem(core.PreUpdate, core.System{
+			Name: "client.power", After: []string{desktop.SystemName},
+			Run: func(*core.SystemCtx) { c.onBattery = desk.OnBattery() },
+		}); err != nil {
+			return err
+		}
+	}
+	if pads == nil {
+		return nil
 	}
 	family := gamepad.Xbox // what the HUD's pad labels start as
 	return app.AddSystem(core.PreUpdate, core.System{
 		Name: "client.pad_labels", After: []string{gamepad.SystemName},
 		ReadsRes: core.Types(core.T[*core.ActionMap](), core.T[platform.Window]()),
 		Run: func(ctx *core.SystemCtx) {
+			pads.SetDeadzone(c.prefs.StickDeadzone)
 			// Wait for the HUD: the client loads it when the App starts.
 			if pads.Connected() == 0 || pads.Family() == family || c.hud == nil {
 				return

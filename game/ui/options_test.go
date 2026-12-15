@@ -443,3 +443,17 @@ func TestMenuTickDoesNotAllocateInPlay(t *testing.T) {
 		t.Fatal("allocations", n)
 	}
 }
+
+// A message over the main menu gives the focus back to Continue, never to New
+// Game, which would offer to erase the save.
+func TestNoticeKeepsContinueFocused(t *testing.T) {
+	s := newScreens(t, "en")
+	s.m.Saved = ui.GoodSave
+	s.m.ShowMain()
+	s.at(ui.Main, "menu.continue")
+	s.m.Warn("software", "llvmpipe")
+	s.press("", -1)
+	s.at(ui.Notice, "notice.ok")
+	s.press("activate", -1)
+	s.at(ui.Main, "menu.continue")
+}

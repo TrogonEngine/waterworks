@@ -89,7 +89,7 @@ func Defaults(language string) Preferences {
 	return Preferences{
 		Video:    Video{BatteryCap: 30, Shadows: true, SSAO: true, Bloom: true},
 		Access:   Access{SubtitleSize: 1, SubtitleBackground: true, Captions: true},
-		Bindings: input.DefaultBindings(), StickDeadzone: .15,
+		Bindings: input.DefaultBindings(), StickDeadzone: .12,
 		AntiAliasing: "auto", UIScale: 1, Preset: "Default", Language: language, Master: 1, Music: 1, SFX: 1, Voice: 1, UI: 1, MuteUnfocused: true, PauseUnfocused: true, Sensitivity: 1, VSync: true,
 	}
 }
@@ -162,7 +162,7 @@ func Load(dir string, defaults Preferences) (Preferences, string, error) {
 		between(fields[key], dst, 0, 1)
 	}
 	between(fields["sensitivity"], &p.Sensitivity, .1, 10)
-	between(fields["stick_deadzone"], &p.StickDeadzone, .05, .5)
+	between(fields["stick_deadzone"], &p.StickDeadzone, .04, .5)
 	between(fields["brightness"], &p.Brightness, -1, 1)
 	choice(fields["ui_scale"], &p.UIScale, 1, 1.25, 1.5)
 	scales, sizes, caps, languages := ResolutionScales(), SubtitleSizes(), FrameCaps(), Languages()

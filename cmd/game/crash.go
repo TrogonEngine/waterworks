@@ -165,13 +165,22 @@ func (r *crashReports) config(c diag.Config) diag.Config {
 }
 
 // attach returns the app's diagnostics plugin, which reports crashes from
-// now on, and follows sim for the replay header. It logs when ready first
-// holds after a frame: the main menu is on the screen.
-func (r *crashReports) attach(c diag.Config, sim *session.Session, ready func() bool) *diag.Plugin {
-	h := sim.Header()
-	r.header.Store(&h)
+// now on, and follows the session live returns for the replay header: a load
+// or a new game replaces it. It logs when ready first holds after a frame:
+// the main menu is on the screen.
+func (r *crashReports) attach(c diag.Config, live func() *session.Session, ready func() bool) *diag.Plugin {
+	var sim *session.Session
+	follow := func() {
+		if s := live(); s != sim {
+			h := s.Header()
+			sim = s
+			r.header.Store(&h)
+		}
+	}
+	follow()
 	observe, menu := c.OnFrame, false
 	c.OnFrame = func(f perf.FrameStats) {
+		follow()
 		r.tick.Store(sim.Tick())
 		r.frames.Add(1)
 		if !menu && ready() {

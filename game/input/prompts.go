@@ -80,14 +80,19 @@ func (p Prompts) Label(m *core.ActionMap, window platform.Window, action string)
 		if !ok {
 			continue
 		}
-		if device == core.DeviceGamepad && p.PadLabel != nil {
-			if s := p.PadLabel(code); s != "" {
-				return s
-			}
-		}
-		return ButtonLabel(window, Button{device, code})
+		return p.ButtonLabel(window, Button{device, code})
 	}
 	return ""
+}
+
+// ButtonLabel names a physical button as the player's own pad prints it.
+func (p Prompts) ButtonLabel(window platform.Window, b Button) string {
+	if b.Device == core.DeviceGamepad && p.PadLabel != nil {
+		if s := p.PadLabel(b.Code); s != "" {
+			return s
+		}
+	}
+	return ButtonLabel(window, b)
 }
 
 // ButtonLabel names a physical button. Keys show the character they give

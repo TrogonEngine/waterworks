@@ -21,6 +21,10 @@
         {"device": "gamepad", "code": 13, "action": "menu.down"},
         {"device": "gamepad", "code": 14, "action": "menu.left"},
         {"device": "gamepad", "code": 15, "action": "menu.right"},
+        {"device": "gamepad", "code": 20, "action": "menu.up"},
+        {"device": "gamepad", "code": 21, "action": "menu.down"},
+        {"device": "gamepad", "code": 22, "action": "menu.left"},
+        {"device": "gamepad", "code": 23, "action": "menu.right"},
         {"device": "keyboard", "code": 40, "action": "activate"}
       ]
     },

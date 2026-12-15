@@ -201,7 +201,7 @@ func (c *client) Init(app *core.App) error {
 	}
 	st, _ := world.StoreOf(w)
 	win, _ := app.Resource[platform.Window]()
-	c.menu.Label = func(b input.Button) string { return input.ButtonLabel(win, b) }
+	c.menu.Label = func(b input.Button) string { return c.prompts.ButtonLabel(win, b) }
 	actions := app.MustResource[*core.ActionMap]()
 	if err := input.Apply(actions, c.prefs.Bindings, nil); err != nil {
 		return err
@@ -560,7 +560,7 @@ func (c *client) atMain(screen menu.Screen) bool {
 func (c *client) loadHUD(m *core.ActionMap, w platform.Window) {
 	var variants [core.DeviceGamepad + 1]map[string]string
 	for device := range variants {
-		p := input.Prompts{Device: core.InputDevice(device)}
+		p := input.Prompts{Device: core.InputDevice(device), PadLabel: c.prompts.PadLabel}
 		variants[device] = map[string]string{"key": p.Label(m, w, "interact"), "drop": p.Label(m, w, "drop")}
 	}
 	c.hud.Load(objectives, c.locale.Format, menu.CarryIcons(), variants[:]...)

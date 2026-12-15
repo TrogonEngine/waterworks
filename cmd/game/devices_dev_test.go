@@ -33,10 +33,10 @@ func TestPadDisconnectPauseReplays(t *testing.T) {
 	for range 10 {
 		g.step()
 	}
-	if g.menu.Screen() != menu.Paused {
+	if g.menu.Screen() != menu.Notice || !g.sim.Paused() {
 		t.Fatal("not paused", g.menu.Screen())
 	}
-	g.key(platform.KeyEnter) // Resume
+	g.key(platform.KeyEnter) // OK, which resumes
 	for range 10 {
 		g.step()
 	}

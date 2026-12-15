@@ -9,6 +9,7 @@ import (
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/settings"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
@@ -166,6 +167,32 @@ func TestCreditLines(t *testing.T) {
 	for _, want := range []string{"The Inter Project Authors", "OFL-1.1"} {
 		if !strings.Contains(all, want) {
 			t.Errorf("credits lack %q", want)
+		}
+	}
+}
+
+func TestFrameCap(t *testing.T) {
+	for _, tt := range []struct {
+		cap, battery int
+		screen       menu.Screen
+		onBattery    bool
+		want         int
+	}{
+		{0, 30, menu.Play, false, 0},
+		{144, 30, menu.Play, false, 144},
+		{144, 30, menu.Play, true, 30},
+		{0, 30, menu.Play, true, 30},
+		{24, 30, menu.Play, true, 24},
+		{144, 0, menu.Play, true, 144}, // the player turned the battery cap off
+		{0, 30, menu.Main, false, 60},
+		{144, 30, menu.Settings, false, 60},
+		{30, 0, menu.Paused, false, 30},
+		{0, 30, menu.Paused, true, 30},
+		{0, 0, menu.Dialogue, false, 0},
+	} {
+		got := frameCap(settings.Video{FrameCap: tt.cap, BatteryCap: tt.battery}, tt.screen, tt.onBattery)
+		if got != tt.want {
+			t.Errorf("%+v: got %d", tt, got)
 		}
 	}
 }

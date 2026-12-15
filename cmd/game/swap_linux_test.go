@@ -65,10 +65,20 @@ func TestSwapInWindow(t *testing.T) {
 	playing := func(c *client) bool {
 		return c.menu.Screen() == menu.Play && c.incoming == nil && !c.sim.Paused() && c.sim.Tick() > 20
 	}
+	// The game says so when it runs without a graphics card, as it does here
+	// under a software driver.
+	dismiss := func(c *client) bool {
+		if c.menu.Screen() == menu.Notice {
+			key(platform.KeyEnter)(c)
+			return false
+		}
+		return c.menu.Screen() == menu.Main
+	}
+	settled := func(*client) bool { return true } // a notice opens in the first tick
 	var first *session.Session
 	var saved uint64
 	play([]func(*client) bool{
-		key(platform.KeyEnter), playing, key(platform.KeyEscape),
+		settled, dismiss, key(platform.KeyEnter), playing, key(platform.KeyEscape),
 		key(platform.KeyDown), key(platform.KeyDown), key(platform.KeyDown), key(platform.KeyEnter), // save and return
 		func(c *client) bool { first = c.sim; return c.menu.Screen() == menu.Main },
 		key(platform.KeyUp), key(platform.KeyEnter), key(platform.KeyUp), key(platform.KeyEnter), // new game, yes
@@ -76,7 +86,7 @@ func TestSwapInWindow(t *testing.T) {
 		func(c *client) bool { saved = c.sim.Tick(); return true },
 	})
 	play([]func(*client) bool{
-		func(c *client) bool { return c.menu.Saved == menu.GoodSave },
+		settled, dismiss, func(c *client) bool { return c.menu.Saved == menu.GoodSave },
 		key(platform.KeyEnter),
 		func(c *client) bool { return playing(c) && c.sim.Tick() > saved },
 	})

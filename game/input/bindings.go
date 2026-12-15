@@ -31,6 +31,8 @@ func ActionNames() [ActionCount]string {
 const (
 	PadStart = 9
 	PadGuide = 16
+	// The left stick pushed up, down, left or right, as buttons for menus.
+	PadStickFirst, PadStickLast = 20, 23
 
 	keyLeftGUI  = 227
 	keyRightGUI = 231
@@ -47,13 +49,14 @@ type Button struct {
 func (b Button) Bound() bool { return b != Button{} }
 
 // Reserved reports whether a button cannot be bound: Escape and Start
-// pause the game, and the desktop or console owns the GUI and Guide keys.
+// pause the game, the left stick walks, and the desktop or console owns the
+// GUI and Guide keys.
 func (b Button) Reserved() bool {
 	switch b.Device {
 	case core.DeviceKeyboard:
 		return b.Code == platform.KeyEscape || b.Code == keyLeftGUI || b.Code == keyRightGUI
 	case core.DeviceGamepad:
-		return b.Code == PadStart || b.Code == PadGuide
+		return b.Code == PadStart || b.Code == PadGuide || b.Code >= PadStickFirst && b.Code <= PadStickLast
 	}
 	return false
 }
