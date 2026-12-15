@@ -81,7 +81,7 @@ func TestPseudoLavapipe(t *testing.T) {
 		// loading panel, before the main menu replaces it in Draw.
 		if after == 0 {
 			src := c.panel.Image()
-			menus, ok := c.panel.(*menuHost)
+			menus, ok := c.panel.(*screenHost)
 			if c.sim.Tick() != 0 || src == nil || !ok || menus.last.Items[0].Key != "loading.progress" {
 				c.fail(fmt.Errorf("expected a loading frame before the menu at tick zero"))
 				return

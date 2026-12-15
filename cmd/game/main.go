@@ -19,7 +19,6 @@ import (
 	"github.com/trogonengine/core/script"
 	worldplugin "github.com/trogonengine/core/world"
 	diag "github.com/trogonengine/diagnostics"
-	"github.com/trogonengine/editor/ui"
 	audio "github.com/trogonengine/mixer"
 	"github.com/trogonengine/render"
 	"github.com/trogonengine/render/scenerender"
@@ -149,15 +148,20 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		return err
 	}
 	files, every := dev.screens()
-	menus, err := newMenuHost(newPanelHost(), files, every)
+	menus, err := newScreenHost(newPanelHost(), files, every)
 	if err != nil {
 		return err
 	}
 	defer menus.Close()
+	hud, err := newHUDScreen(files, every)
+	if err != nil {
+		return err
+	}
+	defer hud.Close()
 	client := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dir: paths.Settings, dev: &dev, panel: menus, hud: &ui.Prompt{},
+		locale: cat, dir: paths.Settings, dev: &dev, panel: menus, hud: hud,
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)

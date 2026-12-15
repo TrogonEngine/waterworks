@@ -37,13 +37,13 @@ done
 
 ### Change the menus
 
-The main menu, pause, settings and loading are one [screen file](cmd/game/screens/menu.screen). Run the game on the folder, and a saved change shows at once.
+The menus, the dialogue, the keeper’s log and the HUD are [screen files](cmd/game/screens). Run the game on the folder, and a saved change shows at once.
 
 ```sh
 go run -tags dev ./cmd/game -screens cmd/game/screens
 ```
 
-`uiscreen edit` of the UI module opens the same file in a visual editor.
+`uiscreen edit` of the UI module opens any of them in a visual editor.
 
 ## Test a scene
 

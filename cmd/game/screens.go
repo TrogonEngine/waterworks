@@ -15,36 +15,108 @@ import (
 	"github.com/gogpu/ui/theme/material3"
 	"github.com/gogpu/ui/widget"
 	viewui "github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/text/shape"
 )
 
-// The menus are screens/menu.screen. With -screens, a development build reads
-// the folder instead and shows what is saved.
+// The menus, the dialogue and the keeper's log are the files in screens. With
+// -screens, a development build reads that folder instead and shows what is
+// saved.
 //
 //go:embed screens
 var screenFiles embed.FS
 
-// menuWidth and menuHeight are the most that the window shows at 1280 × 720
-// without making a panel smaller.
-const menuWidth, menuHeight = 1200, 676
+// screenWidth and screenHeight are the most that the window shows at
+// 1280 × 720 without making a panel smaller.
+const screenWidth, screenHeight = 1200, 676
 
-// menuHost draws menus from a screen file, and everything else, such as the
-// keeper's log and dialogue, with another host. The menu's own state decides
-// what is chosen, so the widgets get no keys and no clicks.
-type menuHost struct {
+// page is a screen file and the picture of it.
+type page struct {
+	screen  *screen.Screen
+	window  *offscreen.Window
+	images  [2]*image.RGBA // the renderer uploads an image it has not seen
+	values  map[string]any
+	buttons []string // ids of the last rows of the panel
+}
+
+// put changes a value of the file, or adds it before the file is open.
+func put[T any](p *page, name string, v T) {
+	if s, ok := p.values[name].(state.Signal[T]); ok {
+		s.Set(v)
+		return
+	}
+	p.values[name] = state.NewSignal(v)
+}
+
+// open reads the file, whose values must all be there. With every, it looks
+// for changes that often.
+func (p *page) open(name string, files fs.FS, every time.Duration) error {
+	look := material3.NewDark(widget.Hex(0xf3be68))
+	c := &look.Colors
+	c.Primary, c.OnPrimary = widget.Hex(0xf3be68), widget.Hex(0x102f31)
+	c.Surface, c.OnSurface = widget.Hex(0x102f31), widget.Hex(0xfff5dd)
+	c.SurfaceVariant, c.OnSurfaceVariant = widget.Hex(0x3f706d), widget.Hex(0xfff5dd)
+	c.SecondaryContainer, c.OnSecondaryContainer = widget.Hex(0x1f4949), widget.Hex(0xfff5dd)
+	p.screen = screen.Open(name, screen.Options{
+		Files: files, Look: screen.MaterialLook(look), Data: screen.Data{Values: p.values},
+	})
+	if err := p.screen.Err(); err != nil {
+		return err
+	}
+	p.window = offscreen.NewWindow(p.screen.Watch(every))
+	p.window.Resize(screenWidth, screenHeight, 1)
+	return nil
+}
+
+// draw makes a new picture if something has changed.
+func (p *page) draw() {
+	if !p.window.Changed() {
+		return
+	}
+	img, changed := p.window.Draw()
+	if !changed {
+		return
+	}
+	p.images[0], p.images[1] = p.images[1], p.images[0]
+	if p.images[0] == nil {
+		p.images[0] = image.NewRGBA(img.Rect)
+	}
+	copy(p.images[0].Pix, img.Pix)
+}
+
+func contains(w widget.Widget, at geometry.Point) bool {
+	b, ok := w.(interface{ ScreenBounds() geometry.Rect })
+	return ok && b.ScreenBounds().Contains(at)
+}
+
+// hit returns the row of a panel at a point, or -1.
+func (p *page) hit(panel viewui.Panel, at geometry.Point) int {
+	for i, id := range p.buttons {
+		if contains(p.screen.Widget(id), at) {
+			return panel.Count - len(p.buttons) + i
+		}
+	}
+	if rows := p.screen.Widget("rows"); rows != nil {
+		for i, row := range rows.Children() {
+			if contains(row, at) {
+				return i
+			}
+		}
+	}
+	return -1
+}
+
+// screenHost draws panels from screen files. Text that has to be shaped, such
+// as Arabic, goes to another host. The panel's own state decides what is
+// chosen, so the widgets get no keys and no clicks.
+type screenHost struct {
 	viewui.PanelHost
-	menu   bool // whether the menu is what shows
+	menu, dialogue, book page
+	now                  *page // nil while the other host shows
+
 	packet viewui.Packet
 	last   viewui.Panel
-
-	screen *screen.Screen
-	window *offscreen.Window
-	images [2]*image.RGBA // the renderer uploads an image it has not seen
-
-	title, subtitle state.Signal[string]
-	described       state.Signal[bool]
-	items           state.Signal[screen.Items]
-	rows            []menuRow
-	x, y            float32
+	rows   []menuRow
+	at     geometry.Point
 }
 
 // menuRow has what can change in a row without a new one.
@@ -55,35 +127,32 @@ type menuRow struct {
 	on, button, idle, field, chosen state.Signal[bool]
 }
 
-// newMenuHost draws the menus of a folder. With every, it looks for changes
-// of the file that often.
-func newMenuHost(others viewui.PanelHost, files fs.FS, every time.Duration) (*menuHost, error) {
-	h := &menuHost{
-		PanelHost: others, title: state.NewSignal(""), subtitle: state.NewSignal(""),
-		described: state.NewSignal(false), items: state.NewSignal(screen.Items{}),
+// newScreenHost draws the files of a folder. With every, it looks for changes
+// of them that often.
+func newScreenHost(others viewui.PanelHost, files fs.FS, every time.Duration) (*screenHost, error) {
+	h := &screenHost{PanelHost: others}
+	h.dialogue.buttons = []string{"continue"}
+	h.book.buttons = []string{"previous", "next", "close"}
+	for _, p := range []*page{&h.menu, &h.dialogue, &h.book} {
+		p.values = map[string]any{}
 	}
-	look := material3.NewDark(widget.Hex(0xf3be68))
-	c := &look.Colors
-	c.Primary, c.OnPrimary = widget.Hex(0xf3be68), widget.Hex(0x102f31)
-	c.Surface, c.OnSurface = widget.Hex(0x102f31), widget.Hex(0xfff5dd)
-	c.SurfaceVariant, c.OnSurfaceVariant = widget.Hex(0x3f706d), widget.Hex(0xfff5dd)
-	c.SecondaryContainer, c.OnSecondaryContainer = widget.Hex(0x1f4949), widget.Hex(0xfff5dd)
-	h.screen = screen.Open("menu.screen", screen.Options{
-		Files: files, Look: screen.MaterialLook(look),
-		Data: screen.Data{Values: map[string]any{
-			"menu.title": h.title, "menu.subtitle": h.subtitle, "menu.described": h.described, "menu.rows": h.items,
-		}},
-	})
-	if err := h.screen.Err(); err != nil {
-		return nil, err
+	h.setMenu(viewui.Panel{})
+	h.setDialogue(viewui.Panel{})
+	h.setBook(viewui.Panel{})
+	for _, f := range []struct {
+		p    *page
+		name string
+	}{{&h.menu, "menu.screen"}, {&h.dialogue, "dialogue.screen"}, {&h.book, "book.screen"}} {
+		if err := f.p.open(f.name, files, every); err != nil {
+			h.Close()
+			return nil, err
+		}
 	}
-	h.window = offscreen.NewWindow(h.screen.Watch(every))
-	h.window.Resize(menuWidth, menuHeight, 1)
 	return h, nil
 }
 
-// menuFiles returns the menus that are part of the program.
-func menuFiles() fs.FS {
+// ownScreens returns the files that are part of the program.
+func ownScreens() fs.FS {
 	files, err := fs.Sub(screenFiles, "screens")
 	if err != nil {
 		panic(err)
@@ -92,71 +161,140 @@ func menuFiles() fs.FS {
 }
 
 // Close stops the search for changes.
-func (h *menuHost) Close() { h.window.Close() }
+func (h *screenHost) Close() {
+	for _, p := range []*page{&h.menu, &h.dialogue, &h.book} {
+		if p.window != nil {
+			p.window.Close()
+		}
+	}
+}
 
-func (h *menuHost) Image() *image.RGBA {
-	if h.menu {
-		return h.images[0]
+func (h *screenHost) Image() *image.RGBA {
+	if h.now != nil {
+		return h.now.images[0]
 	}
 	return h.PanelHost.Image()
 }
 
-func (h *menuHost) ShowPacket(p *viewui.Packet) {
-	if h.menu && h.packet == *p {
-		h.draw() // an animation, or a saved screen file
-		return
+func (h *screenHost) ShowPacket(p *viewui.Packet) {
+	switch {
+	case h.packet != *p || h.now == nil:
+		h.Show(p.Panel())
+		h.packet = *p
+	default:
+		h.now.draw() // an animation, or a saved screen file
 	}
-	panel := p.Panel()
-	if !isMenu(panel) {
-		h.menu = false
-		h.PanelHost.ShowPacket(p)
-		return
-	}
-	h.Show(panel)
-	h.packet = *p
 }
 
-func (h *menuHost) Show(p viewui.Panel) {
+func (h *screenHost) Show(p viewui.Panel) {
 	h.packet = viewui.Packet{}
-	if h.menu = isMenu(p); !h.menu {
+	h.now = h.pageFor(p)
+	if h.now == nil {
 		h.PanelHost.Show(p)
 		return
 	}
 	if p != h.last {
 		h.last = p
-		h.set(p)
-	}
-	h.draw()
-}
-
-// isMenu reports whether every row is something to choose, or progress.
-func isMenu(p viewui.Panel) bool {
-	for _, item := range p.Items[:p.Count] {
-		if item.Kind == viewui.Label || item.Kind == viewui.RichText {
-			return false
+		switch h.now {
+		case &h.menu:
+			h.setMenu(p)
+		case &h.dialogue:
+			h.setDialogue(p)
+		case &h.book:
+			h.setBook(p)
 		}
 	}
-	return p.Count > 0 && p.Document.Total == 0
+	h.now.draw()
 }
 
-func (h *menuHost) set(p viewui.Panel) {
-	h.title.Set(p.Title)
-	h.subtitle.Set(p.Subtitle)
-	h.described.Set(p.Subtitle != "")
-	same := len(h.rows) == p.Count
+// pageFor returns the file for a panel: the book has a document, dialogue
+// starts with speech, and every row of a menu is something to choose or
+// progress.
+func (h *screenHost) pageFor(p viewui.Panel) *page {
+	if p.Count == 0 || shape.NeedsShaping(p.Title) || shape.NeedsShaping(p.Subtitle) {
+		return nil
+	}
+	labels := 0
+	for _, item := range p.Items[:p.Count] {
+		if shape.NeedsShaping(item.Text) {
+			return nil
+		}
+		if item.Kind == viewui.Label || item.Kind == viewui.RichText {
+			labels++
+		}
+	}
+	switch {
+	case p.Document.Total > 0:
+		if labels == p.Document.Visible && p.Count == labels+len(h.book.buttons) {
+			return &h.book
+		}
+	case p.Items[0].Kind == viewui.RichText:
+		if labels == p.Count-1 && labels <= 2 {
+			return &h.dialogue
+		}
+	case labels == 0:
+		return &h.menu
+	}
+	return nil
+}
+
+func (h *screenHost) setDialogue(p viewui.Panel) {
+	d := &h.dialogue
+	code := ""
+	if p.Count > 2 {
+		code = p.Items[1].Text
+	}
+	put(d, "dialogue.speaker", p.Title)
+	put(d, "dialogue.speech", p.Items[0].Text)
+	put(d, "dialogue.code", code)
+	put(d, "dialogue.hasCode", code != "")
+	put(d, "dialogue.continue", p.Items[max(0, p.Count-1)].Text)
+}
+
+func (h *screenHost) setBook(p viewui.Panel) {
+	b, d := &h.book, p.Document
+	lines, track := make(screen.Items, d.Visible), make(screen.Items, d.Total)
+	for i := range lines {
+		first := d.Offset+i == 0
+		lines[i] = map[string]any{"text": p.Items[i].Text, "heading": first, "plain": !first}
+	}
+	for i := range track {
+		track[i] = map[string]any{"inView": i >= d.Offset && i < d.Offset+d.Visible}
+	}
+	previous, next := p.Items[d.Visible], p.Items[d.Visible+1]
+	put(b, "book.title", p.Title)
+	put(b, "book.page", p.Subtitle)
+	put(b, "book.lines", lines)
+	put(b, "book.track", track)
+	put(b, "book.previous", previous.Text)
+	put(b, "book.hasPrevious", !previous.Disabled)
+	put(b, "book.next", next.Text)
+	put(b, "book.hasNext", !next.Disabled)
+	put(b, "book.close", p.Items[d.Visible+2].Text)
+}
+
+func (h *screenHost) setMenu(p viewui.Panel) {
+	m := &h.menu
+	put(m, "menu.title", p.Title)
+	put(m, "menu.subtitle", p.Subtitle)
+	put(m, "menu.described", p.Subtitle != "")
+	same := h.rows != nil && len(h.rows) == p.Count
 	for i := range min(len(h.rows), p.Count) {
 		same = same && h.rows[i].kind == p.Items[i].Kind
 	}
+	var items screen.Items
 	if !same {
 		h.rows = make([]menuRow, p.Count)
-		items := make(screen.Items, p.Count)
+		items = make(screen.Items, p.Count)
 		for i := range h.rows {
 			h.rows[i], items[i] = newMenuRow(p.Items[i].Kind)
 		}
-		defer h.items.Set(items)
 	}
 	for i := range h.rows {
 		h.rows[i].set(p.Items[i], i == p.Focus)
+	}
+	if !same {
+		put(m, "menu.rows", items)
 	}
 }
 
@@ -190,40 +328,17 @@ func (r *menuRow) set(item viewui.Item, chosen bool) {
 	r.chosen.Set(field && chosen)
 }
 
-// draw makes a new picture if something has changed.
-func (h *menuHost) draw() {
-	if !h.window.Changed() {
-		return
-	}
-	img, changed := h.window.Draw()
-	if !changed {
-		return
-	}
-	h.images[0], h.images[1] = h.images[1], h.images[0]
-	if h.images[0] == nil {
-		h.images[0] = image.NewRGBA(img.Rect)
-	}
-	copy(h.images[0].Pix, img.Pix)
-}
-
 // Hit returns the row at a point, which also lights up what is there.
-func (h *menuHost) Hit(x, y float32) int {
-	if !h.menu {
+func (h *screenHost) Hit(x, y float32) int {
+	if h.now == nil {
 		return h.PanelHost.Hit(x, y)
 	}
-	at := geometry.Pt(x, y)
-	if x != h.x || y != h.y {
-		h.x, h.y = x, y
-		h.window.HandleEvent(event.NewMouseEvent(event.MouseMove, event.ButtonNone, 0, at, at, event.ModNone))
+	if at := geometry.Pt(x, y); at != h.at {
+		h.at = at
+		h.now.window.HandleEvent(event.NewMouseEvent(event.MouseMove, event.ButtonNone, 0, at, at, event.ModNone))
 	}
-	rows := h.screen.Widget("rows")
-	if rows == nil {
-		return -1
-	}
-	for i, row := range rows.Children() {
-		if w, ok := row.(interface{ ScreenBounds() geometry.Rect }); ok && w.ScreenBounds().Contains(at) && h.last.Action(i) != "" {
-			return i
-		}
+	if i := h.now.hit(h.last, h.at); i >= 0 && h.last.Action(i) != "" {
+		return i
 	}
 	return -1
 }

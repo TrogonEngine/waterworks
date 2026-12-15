@@ -435,5 +435,5 @@ func (c *client) loadHUD(m *core.ActionMap, w platform.Window) {
 		p := input.Prompts{Device: core.InputDevice(device)}
 		variants[device] = map[string]string{"key": p.Label(m, w, "interact"), "drop": p.Label(m, w, "drop")}
 	}
-	c.hud.Load(objectives, c.locale.Format, menu.CarryIcons(), variants[:]...)
+	c.hud.Load(objectives, c.locale.Format, nil, variants[:]...)
 }

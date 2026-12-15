@@ -48,15 +48,15 @@ func (d *development) flags(fs *flag.FlagSet) {
 	fs.BoolVar(&d.demo, "demo", false, "exercise entry hall movement, pause, audio and resume with scripted input")
 	fs.BoolVar(&d.stretch, "pseudo", false, "expand and bracket UI labels")
 	fs.StringVar(&d.testLocale, "test-locale", "", "use a test-only catalogue from testdata/loc over English (ar, he)")
-	fs.StringVar(&d.screenDir, "screens", "", "read the menus from a folder, such as cmd/game/screens, and show changes when it is saved")
+	fs.StringVar(&d.screenDir, "screens", "", "read the menus and the HUD from a folder, such as cmd/game/screens, and show changes when it is saved")
 	fs.DurationVar(&d.seconds, "duration", 0, "stop after a duration (e.g. 10s)")
 }
 
-// screens returns the folder with the menus, and how often to look for
+// screens returns the folder with the screen files, and how often to look for
 // changes.
 func (d *development) screens() (files fs.FS, every time.Duration) {
 	if d.screenDir == "" {
-		return menuFiles(), 0
+		return ownScreens(), 0
 	}
 	return os.DirFS(d.screenDir), 250 * time.Millisecond
 }

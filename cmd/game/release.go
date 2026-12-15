@@ -26,7 +26,7 @@ func (*development) close() error                                   { return nil
 
 func (*development) catalogue(files fs.FS, locale string) (fs.FS, string) { return files, locale }
 
-func (*development) screens() (files fs.FS, every time.Duration) { return menuFiles(), 0 }
+func (*development) screens() (files fs.FS, every time.Duration) { return ownScreens(), 0 }
 
 func (*development) seed() uint64 { return 1 }
 

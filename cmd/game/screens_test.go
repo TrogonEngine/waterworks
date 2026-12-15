@@ -1,21 +1,31 @@
 package main
 
 import (
+	"fmt"
+	"image"
 	"image/png"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/gogpu/ui/widget"
+
+	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
 	viewui "github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/text"
+	"github.com/trogonengine/waterworks/assets/loc"
+	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
+	"github.com/trogonengine/waterworks/game/settings"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
-func newMenus(t *testing.T) *menuHost {
+func newMenus(t *testing.T) *screenHost {
 	t.Helper()
-	h, err := newMenuHost(newPanelHost(), menuFiles(), 0)
+	h, err := newScreenHost(newPanelHost(), ownScreens(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +34,7 @@ func newMenus(t *testing.T) *menuHost {
 }
 
 // shoot saves what shows if MENU_SHOTS names a folder.
-func shoot(t *testing.T, h viewui.PanelHost, name string) {
+func shoot(t *testing.T, img image.Image, name string) {
 	t.Helper()
 	dir := os.Getenv("MENU_SHOTS")
 	if dir == "" {
@@ -35,7 +45,7 @@ func shoot(t *testing.T, h viewui.PanelHost, name string) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	if err := png.Encode(f, h.Image()); err != nil {
+	if err := png.Encode(f, img); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -49,28 +59,28 @@ func TestMenuScreens(t *testing.T) {
 		t.Helper()
 		g.prepareUI()
 		h.ShowPacket(&g.screen)
-		if h.Image() == nil || !h.menu {
+		if h.Image() == nil || h.now != &h.menu {
 			t.Fatalf("%s does not show", name)
 		}
 		p := g.screen.Panel()
-		rows, next := h.screen.Widget("rows").Children(), 0
+		rows, next := h.menu.screen.Widget("rows").Children(), 0
 		if len(rows) != p.Count {
 			t.Fatalf("%s has %d rows, not %d", name, len(rows), p.Count)
 		}
-		for i := range menuHeight {
+		for i := range screenHeight {
 			y := float32(i)
-			if row := h.Hit(menuWidth/2, y); row == next {
+			if row := h.Hit(screenWidth/2, y); row == next {
 				next++
 			} else if row != -1 && row != next-1 {
 				t.Fatalf("%s: row %d at %v after row %d", name, row, y, next-1)
 			}
 		}
-		if next != p.Count || h.Hit(5, menuHeight/2) != -1 {
+		if next != p.Count || h.Hit(5, screenHeight/2) != -1 {
 			t.Errorf("%s: %d of %d rows take a click", name, next, p.Count)
 		}
 		h.Hit(-1, -1)
 		h.ShowPacket(&g.screen)
-		shoot(t, h, name)
+		shoot(t, h.Image(), name)
 	}
 	g.step()
 	show("main")
@@ -99,7 +109,7 @@ func TestMenuScreens(t *testing.T) {
 	show("pause")
 
 	// Nothing changes, so nothing is drawn or allocated.
-	for end := time.Now().Add(5 * time.Second); h.window.Changed() && time.Now().Before(end); time.Sleep(time.Millisecond) {
+	for end := time.Now().Add(5 * time.Second); h.menu.window.Changed() && time.Now().Before(end); time.Sleep(time.Millisecond) {
 		h.ShowPacket(&g.screen)
 	}
 	same := h.Image()
@@ -108,44 +118,138 @@ func TestMenuScreens(t *testing.T) {
 	}
 }
 
-// Progress shows here too, and the keeper's log and dialogue still show with
-// the other host.
-func TestMenuHostShares(t *testing.T) {
+// Progress shows as a menu without anything to click.
+func TestLoadingScreen(t *testing.T) {
 	h := newMenus(t)
 	g := newNullGame(t, "en")
 	h.Show(menu.Loading(g.locale, .4))
-	if !h.menu || h.Hit(menuWidth/2, menuHeight/2) != -1 || h.rows[0].part.Get() < .39 {
+	if h.now != &h.menu || h.Hit(screenWidth/2, screenHeight/2) != -1 || h.rows[0].part.Get() < .39 {
 		t.Error("loading")
 	}
-	shoot(t, h, "loading")
+	shoot(t, h.Image(), "loading")
+}
 
-	g.key(platform.KeyEnter)
-	g.walkTo("socket")
-	for range 30 {
-		g.step()
-		if g.menu.Screen() == menu.Dialogue {
-			break
+// rowsAt returns every row that a click reaches on a line across the canvas
+// or, with down, from its top to its bottom.
+func rowsAt(h *screenHost, at float32, down bool) []int {
+	var rows []int
+	n := screenWidth
+	if down {
+		n = screenHeight
+	}
+	for i := range n {
+		x, y := float32(i), at
+		if down {
+			x, y = at, float32(i)
+		}
+		if row := h.Hit(x, y); row != -1 && !slices.Contains(rows, row) {
+			rows = append(rows, row)
 		}
 	}
-	if g.sim.ActiveDialogue() != session.TenderGreeting {
-		t.Fatal("no dialogue")
+	h.Hit(-1, -1)
+	return rows
+}
+
+// longText returns a language with the pseudo-locale's longer text, and the
+// game's actions.
+func longText(t *testing.T, lang string) (*text.Catalog, *core.ActionMap) {
+	t.Helper()
+	cat, err := text.Load(loc.Files, lang, true, nil)
+	if err != nil {
+		t.Fatal(err)
 	}
-	h.ShowPacket(&g.screen)
-	if h.menu || h.Image() == nil || h.Image() != h.PanelHost.Image() {
-		t.Error("the dialogue is not from the other host")
+	app := core.NewApp()
+	if err := input.Install(app); err != nil {
+		t.Fatal(err)
 	}
-	shoot(t, h, "dialogue")
-	g.pad(0)
-	g.key(platform.KeyEscape)
-	h.ShowPacket(&g.screen)
-	if !h.menu || h.title.Get() != "Paused" {
-		t.Errorf("after the dialogue: %q", h.title.Get())
+	return cat, app.MustResource[*core.ActionMap]()
+}
+
+// Speech wraps, the code has its own line, and only the button takes a click.
+func TestDialogueScreen(t *testing.T) {
+	for _, lang := range []string{"en", "pt-BR"} {
+		h := newMenus(t)
+		cat, bindings := longText(t, lang)
+		prefs := settings.Defaults(lang)
+		for _, line := range []session.TenderLine{session.TenderGreeting, session.TenderCode} {
+			var m menu.Menu
+			m.Tick(core.ActionSnapshot{Pressed: bindings.Action("activate")}, bindings, &prefs, false, -1)
+			m.ShowDialogue(line)
+			p := m.Panel(cat, prefs)
+			h.Show(p)
+			if h.now != &h.dialogue || h.Image() == nil {
+				t.Fatalf("line %d is not from the screen file", line)
+			}
+			if got := rowsAt(h, screenWidth/2, true); !slices.Equal(got, []int{p.Count - 1}) {
+				t.Errorf("a click reaches rows %v, not the button", got)
+			}
+			if problems := widget.LayoutProblems(h.dialogue.screen); len(problems) > 0 {
+				t.Errorf("%s: %v", lang, problems)
+			}
+			h.Show(p)
+			shoot(t, h.Image(), fmt.Sprintf("dialogue-%s-%d", lang, line))
+		}
+	}
+}
+
+// Each page of the log shows its lines, its place, and the buttons that work.
+func TestBookScreen(t *testing.T) {
+	for _, lang := range []string{"en", "pt-BR"} {
+		h := newMenus(t)
+		cat, bindings := longText(t, lang)
+		prefs := settings.Defaults(lang)
+		var m menu.Menu
+		m.Tick(core.ActionSnapshot{Pressed: bindings.Action("activate")}, bindings, &prefs, false, -1)
+		m.ReadBook()
+		for page, want := range [][]int{{4, 5}, {3, 4, 5}, {3, 5}} {
+			for _, offset := range []float32{0, 3} {
+				m.ScrollBook(offset)
+				p := m.Panel(cat, prefs)
+				h.Show(p)
+				if h.now != &h.book || h.Image() == nil {
+					t.Fatalf("page %d is not from the screen file", page+1)
+				}
+				if got := rowsAt(h, 478-22, false); !slices.Equal(got, want) {
+					t.Errorf("page %d: a click reaches rows %v, not %v", page+1, got, want)
+				}
+				if problems := widget.LayoutProblems(h.book.screen); len(problems) > 0 {
+					t.Errorf("%s page %d: %v", lang, page+1, problems)
+				}
+				h.Show(p)
+				// The thumb of the track is at the top, then at the bottom.
+				top, bottom := h.Image().RGBAAt(228+713, 169+130), h.Image().RGBAAt(228+713, 169+230)
+				if (top.R > bottom.R) != (offset == 0) {
+					t.Errorf("offset %v: the track is %v, then %v", offset, top, bottom)
+				}
+				shoot(t, h.Image(), fmt.Sprintf("book-%s-%d-%v", lang, page+1, offset))
+			}
+			m.Tick(core.ActionSnapshot{Pressed: bindings.Action("menu.right")}, bindings, &prefs, false, -1)
+		}
+	}
+}
+
+// Text that has to be shaped still shows, with the other host.
+func TestShapedText(t *testing.T) {
+	h := newMenus(t)
+	p := viewui.Panel{Title: "\u0627\u0628\u062f\u0623"}
+	p.Add(viewui.Item{Key: "a", Kind: viewui.Button, Text: "A"})
+	h.Show(p)
+	if h.now != nil || h.Image() == nil || h.Image() != h.PanelHost.Image() {
+		t.Error("Arabic is not from the host that shapes it")
+	}
+	p.Title = "A"
+	h.Show(p)
+	if h.now != &h.menu || h.Image() == h.PanelHost.Image() {
+		t.Error("the menu does not come back")
 	}
 }
 
 // A saved file shows in the menu that is open, and a mistake keeps it.
 func TestMenuReload(t *testing.T) {
 	dir := t.TempDir()
+	if err := os.CopyFS(dir, ownScreens()); err != nil {
+		t.Fatal(err)
+	}
 	save := func(text string) {
 		t.Helper()
 		if err := os.WriteFile(filepath.Join(dir, "menu.screen"), []byte(text), 0o600); err != nil {
@@ -154,7 +258,7 @@ func TestMenuReload(t *testing.T) {
 	}
 	const row = `List { id: rows; items: menu.rows; Text { text: item.text } }`
 	save(row)
-	h, err := newMenuHost(newPanelHost(), os.DirFS(dir), time.Millisecond)
+	h, err := newScreenHost(newPanelHost(), os.DirFS(dir), time.Millisecond)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +284,7 @@ func TestMenuReload(t *testing.T) {
 		t.Error("the saved file does not show")
 	}
 	save("Column {")
-	if !wait(func() bool { return h.screen.Err() != nil }) || h.Hit(45, 45) != 0 {
+	if !wait(func() bool { return h.menu.screen.Err() != nil }) || h.Hit(45, 45) != 0 {
 		t.Error("a mistake takes the menu away")
 	}
 }
