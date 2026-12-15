@@ -57,7 +57,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 	soundMode := fs.String("audio-mode", "stereo", "spatial output (stereo, headphones, quad, 5.1, 7.1 or 7.1.4)")
 	aa := windowcfg.AntiAliasing(fs, "saved setting")
 	preset := fs.String("preset", "", "video preset (Low, Default or High)")
-	budget := fs.Uint("vram-mib", 0, "VRAM budget in MiB (zero uses the device limit)")
+	budget := fs.Uint("vram-mib", 1024, "VRAM budget in MiB; the device's own report applies when it is lower (zero for the report alone)")
 	scale := fs.Float64("resolution-scale", 1, "3D resolution scale (0.5, 0.75 or 1)")
 	pathsOnly := fs.Bool("print-paths", false, "show resolved user directories and exit")
 	version := fs.Bool("version", false, "print build and linked module revisions as JSON and exit")
