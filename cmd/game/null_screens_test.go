@@ -12,6 +12,8 @@ import (
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
+	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
+	desktop "github.com/trogonengine/waterworks/cmd/internal/session"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
@@ -29,6 +31,12 @@ type nullGame struct {
 // supplies the unfocused state for prepareUI. No window driver is run.
 func newNullGame(t *testing.T, lang string) *nullGame {
 	t.Helper()
+	return newNullGameWith(t, lang, nil, nil)
+}
+
+// newNullGameWith also plugs in the device plugins that are not nil.
+func newNullGameWith(t *testing.T, lang string, pads *gamepad.Plugin, desk *desktop.Plugin) *nullGame {
+	t.Helper()
 	prefs := settings.Defaults(lang)
 	s, err := session.NewStreaming(42, prefs)
 	if err != nil {
@@ -43,7 +51,14 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := core.NewApp()
+	var plugins []core.Plugin
+	if pads != nil {
+		plugins = append(plugins, pads)
+	}
+	if desk != nil {
+		plugins = append(plugins, desk)
+	}
+	a := core.NewApp(plugins...)
 	c := &client{sim: s, prefs: prefs, locale: cat, app: a, click: -1, dev: &development{}, window: window.New(window.Config{})}
 	if err := input.Install(a); err != nil {
 		t.Fatal(err)
@@ -57,6 +72,11 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 		WritesRes: core.Types(core.T[*core.ActionMap]()), Run: c.tick,
 	}); err != nil {
 		t.Fatal(err)
+	}
+	if len(plugins) > 0 {
+		if err := installDevices(a, c, pads, desk); err != nil {
+			t.Fatal(err)
+		}
 	}
 	if err := a.Start(); err != nil {
 		t.Fatal(err)
