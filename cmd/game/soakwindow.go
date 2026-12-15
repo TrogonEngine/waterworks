@@ -41,9 +41,9 @@ const (
 	soakSettle     = 180 // presented images before each sample
 	soakTolerance  = .02
 	soakPacing     = 1.05
-	// Lavapipe holds 64 KiB blocks for every frame it still draws, so the
-	// process's memory swings by a tenth for minutes when the machine is
-	// busy, and comes back. Only a long run outlasts that.
+	// Lavapipe keeps 64 KiB blocks for the frames it draws, and for minutes
+	// at a time it keeps a tenth of the process's memory more. Traced over
+	// 68 loops, that came back every time. Only a long run outlasts it.
 	soakPSS      = .05
 	soakPSSLoops = 40
 	soakPSSShort = .15
