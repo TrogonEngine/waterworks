@@ -60,6 +60,7 @@ bash tools/check.sh -short
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](docs/route-and-recovery.md).
 - [Trace a missing fuse](examples/pumps/) to its first changed tick on Linux.
 - Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`.
+- Before a release, work through the [release checklist](docs/release/). It links the [compatibility matrix](docs/release/compatibility.md) and the [known issues](docs/release/known-issues.md).
 - See [display tests and limits](docs/m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](docs/editor-motion.md).
 - [Verify localized HUD text and gamma](docs/text-rendering.md).
