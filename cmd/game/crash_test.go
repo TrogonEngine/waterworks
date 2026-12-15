@@ -136,6 +136,8 @@ func (p player) folders(t *testing.T) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A development build may also record a slow first frame here.
+	all = slices.DeleteFunc(all, func(name string) bool { return strings.HasPrefix(filepath.Base(name), "hitch-") })
 	return all
 }
 
