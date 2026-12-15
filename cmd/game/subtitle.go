@@ -2,7 +2,9 @@ package main
 
 import (
 	"image"
+	"image/color"
 	"image/draw"
+	"math"
 
 	"github.com/trogonengine/ui/offscreen"
 	"github.com/trogonengine/ui/primitives"
@@ -10,6 +12,7 @@ import (
 
 	"github.com/trogonengine/core/contracts/ui"
 	toolkit "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/text/shape"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 
@@ -53,13 +56,29 @@ func (h *gameHUD) style(a settings.Access, format func(string, int, map[string]s
 // subtitleLine draws one line. Without a background the text keeps a dark
 // outline, so it reads on any scene.
 func subtitleLine(text string, size float32, background bool) *image.RGBA {
-	render := func(color widget.Color, opts ...offscreen.Option) *image.RGBA {
-		root := primitives.HBox(primitives.Text(text).MaxLines(1).FontSize(size).Color(color)).PaddingXY(20, size*.75)
+	ink, paper := widget.Hex(0xfff5dd), widget.Hex(0x102f31)
+	render := func(c widget.Color, opts ...offscreen.Option) *image.RGBA {
+		root := primitives.HBox(primitives.Text(text).MaxLines(1).FontSize(size).Color(c)).PaddingXY(20, size*.75)
 		r := offscreen.NewRenderer(1, 1, append(opts, offscreen.WithFitSize(), offscreen.WithMaxSize(1900, 200))...)
 		r.Render(root)
 		return r.Image()
 	}
-	ink, paper := widget.Hex(0xfff5dd), widget.Hex(0x102f31)
+	// The toolkit's font has no glyphs for text that needs shaping.
+	if sh := new(shape.Shaper); sh.NeedsShaping(text) {
+		line := sh.Layout(text, float64(size), false)
+		ascent, descent, _, _ := line.Box()
+		padX, padY := 20., float64(size)*.75
+		w, h := int(math.Ceil(line.Width()+2*padX)), int(math.Ceil(ascent+descent+2*padY))
+		render = func(c widget.Color, _ ...offscreen.Option) *image.RGBA {
+			return line.Render(w, h, padX, padY+ascent, rgba(c))
+		}
+		if background {
+			out := image.NewRGBA(image.Rect(0, 0, w, h))
+			draw.Draw(out, out.Rect, image.NewUniform(rgba(paper)), image.Point{}, draw.Src)
+			draw.Draw(out, out.Rect, render(ink), image.Point{}, draw.Over)
+			return out
+		}
+	}
 	if background {
 		return render(ink, offscreen.WithBackground(paper))
 	}
@@ -73,6 +92,11 @@ func subtitleLine(text string, size float32, background bool) *image.RGBA {
 	}
 	draw.Draw(out, out.Rect, fill, fill.Rect.Min, draw.Over)
 	return out
+}
+
+func rgba(c widget.Color) color.RGBA {
+	b := func(v float32) uint8 { return uint8(v*255 + .5) }
+	return color.RGBA{b(c.R), b(c.G), b(c.B), 255} // opaque
 }
 
 // Composite puts a styled subtitle under the other lines. Like the
