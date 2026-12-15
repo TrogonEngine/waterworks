@@ -165,7 +165,7 @@ func checkBuild(info *debug.BuildInfo, toolchain string, allowModified bool) err
 		errs = append(errs, fmt.Errorf("built with %s, go.mod pins %s", info.GoVersion, toolchain))
 	}
 	want := map[string]string{
-		"-buildmode": "exe", "-compiler": "gc", "-trimpath": "true", "CGO_ENABLED": "0",
+		"-buildmode": "exe", "-compiler": "gc", "-pgo": "default.pgo", "-trimpath": "true", "CGO_ENABLED": "0",
 		"GOOS": goos, "GOARCH": goarch, "GOAMD64": goamd64, "vcs": "git",
 	}
 	for _, s := range info.Settings {

@@ -49,7 +49,7 @@ func TestMapPreflight(t *testing.T) {
 		bc           bool
 	}{{1024, 68, true}, {256, 68, true}, {256, 220, true}, {384, 65, false}, {1024, 128, false}} {
 		budget, used := c.budget<<20, c.used<<20
-		levels, err := mapLevels(gfx.MemoryStats{Budget: budget, Total: used}, c.bc)
+		levels, err := mapLevels(gfx.MemoryStats{Budget: budget, Total: used}, 0, c.bc)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -67,7 +67,22 @@ func TestMapPreflight(t *testing.T) {
 			t.Fatal(c, sum)
 		}
 	}
-	if _, err := mapLevels(gfx.MemoryStats{Budget: 256 << 20, Total: 256 << 20}, true); err == nil {
+	// Another process holds most of a shared memory: the maps take less, and
+	// leave a sixteenth of the budget to buffers that grow later.
+	levels, err := mapLevels(gfx.MemoryStats{Budget: 384 << 20, Total: 70 << 20}, 310<<20, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sum uint64
+	for i, l := range mapart.Layers() {
+		for j := levels[i]; j < gfx.MipCount(l.Width, l.Height); j++ {
+			sum += gfx.LevelBytes(l.Format, l.Width, l.Height, j)
+		}
+	}
+	if sum > (384-310-24)<<20 {
+		t.Fatal("maps take", sum)
+	}
+	if _, err := mapLevels(gfx.MemoryStats{Budget: 256 << 20, Total: 256 << 20}, 0, true); err == nil {
 		t.Fatal("accepted a full heap")
 	}
 }

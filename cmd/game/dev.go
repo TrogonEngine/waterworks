@@ -21,6 +21,7 @@ import (
 
 type development struct {
 	bench                    benchRun
+	soak                     windowSoak
 	musicPath                string
 	pendingMusic             *a.Clip
 	musicReady               <-chan struct{}
@@ -36,6 +37,7 @@ type development struct {
 }
 
 func (d *development) flags(fs *flag.FlagSet) {
+	d.soak.flags(fs)
 	fs.StringVar(&d.bench.room, "bench", "", "traverse refgame.slice or refgame.r5.find, measure room 1 to 6 or refgame.stress.scripts (three 30s sweeps), or refgame.soak.pbr (30 min)")
 	fs.DurationVar(&d.bench.hold, "bench-hold", 0, "keep playing at the end of a live traversal for this long (e.g. 10m)")
 	fs.StringVar(&d.musicPath, "music", "", "preview a local Ogg Vorbis track with optional .ogg.meta loop points")
@@ -55,6 +57,12 @@ func (d *development) playback() (bool, error) {
 	}
 	if d.bench.hold != 0 && d.bench.room == "" {
 		return true, errors.New("-bench-hold requires a live traversal")
+	}
+	if d.soak.on() {
+		if d.bench.room != "" || d.preview != "" || d.record != "" || d.demo || d.scenario != "" || d.replay != "" || d.seconds != 0 {
+			return true, errors.New("-soak requires an independent session")
+		}
+		return false, d.soak.prepare()
 	}
 	if d.bench.room != "" {
 		if d.measureUI {
@@ -93,6 +101,9 @@ func (d *development) playback() (bool, error) {
 }
 func (d *development) setup(app *core.App, c *client) error {
 	sim := c.sim
+	if d.soak.on() {
+		return d.soak.install(app, c)
+	}
 	if d.bench.traversal != nil {
 		d.bench.traversal.client = c
 		if err := d.bench.installTraversal(app, sim, *d.route); err != nil {
@@ -197,6 +208,9 @@ func (d *development) setup(app *core.App, c *client) error {
 	return nil
 }
 func (d *development) step(s *session.Session, f session.Frame) error {
+	if d.soak.on() {
+		return d.soak.step(s, f)
+	}
 	if d.bench.room != "" {
 		d.bench.yaw += float64(f.Yaw)
 	}
@@ -209,7 +223,7 @@ func (d *development) pseudo() bool { return d.stretch }
 
 // scripted runs drive the menus themselves from a fresh session.
 func (d *development) scripted() bool {
-	return d.demo || d.bench.room != "" || d.preview != "" || d.record != ""
+	return d.demo || d.soak.on() || d.bench.room != "" || d.preview != "" || d.record != ""
 }
 
 // swapped ends a recording with the session it belongs to.
@@ -228,6 +242,9 @@ func (d *development) close() error {
 	}
 	if d.bench.room != "" {
 		return errors.Join(err, d.bench.report())
+	}
+	if d.soak.on() && d.soak.client != nil {
+		return errors.Join(err, d.soak.report())
 	}
 	if err == nil && d.recorder != nil {
 		fmt.Printf("record ticks=%d hash=%016x\n", d.sim.Tick(), d.sim.Hash())

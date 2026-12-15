@@ -3,6 +3,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"image"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/render"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )
@@ -89,11 +91,91 @@ func (p *budgetPlugin) Init(app *core.App) error {
 	return nil
 }
 
+// The budget comes from the device's report, never from a constant: an
+// integrated GPU shares its memory and has less.
 func TestVRAMBudgetFromDevice(t *testing.T) {
 	if testing.Short() {
-		t.Skip("full room 6 software capture")
+		t.Skip("full software captures")
 	}
 	skipUnderRace(t)
+	t.Run("lectern", testLecternBudget)
+	t.Run("playthrough", testPlaythroughBudget)
+}
+
+// testPlaythroughBudget draws the whole playthrough on a device that
+// reports 384 MiB, most of it taken by other processes. The null device
+// keeps the same accounts as a real one; the software one needs far too
+// long for these frames.
+func testPlaythroughBudget(t *testing.T) {
+	const w, h = 1280, 720
+	o := headless.Options{Backend: gfx.BackendNull, Width: w, Height: h}
+	plugins, err := waterworksPlugins(o)
+	if err != nil {
+		t.Fatal(err)
+	}
+	host := &routeHost{file: "../../testdata/scenarios/refgame/playthrough.json"}
+	device := &budgetPlugin{Plugin: headless.DevicePlugin(o), device: budgetDevice{limit: 384 << 20, extra: 240 << 20}}
+	renderer := render.NewPlugin(render.Config{})
+	app := core.NewApp(append(plugins, device, renderer, host)...)
+	if err := app.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := app.Shutdown(); err != nil {
+			t.Error(err)
+		}
+	}()
+	r := app.MustResource[gfx.Renderer]().(*render.Renderer)
+	if err := r.PrewarmBuiltins(); err != nil {
+		t.Fatal(err)
+	}
+	var peak, tagged uint64
+	frames, mapped := 0, 0
+	frame := func() {
+		t.Helper()
+		wd, _ := app.World("route")
+		host.view.Stream(wd, host.sim, func(err error) { t.Error(err) })
+		if err := errors.Join(app.Frame(time.Second/60), host.presentationErr, renderer.Err()); err != nil {
+			t.Fatal(err)
+		}
+		s := r.Stats()
+		frames++
+		peak, tagged = max(peak, s.Device.HeapUsage), max(tagged, s.Memory.Total)
+		if s.Memory.Budget != 384<<20 || s.Memory.OverBudget != 0 || s.Device.HeapUsage > s.Device.HeapBudget || device.device.failed != 0 {
+			t.Fatalf("tick %d: memory %+v, heap %d, %d failed allocations", host.sim.Tick(), s.Memory, s.Device.HeapUsage, device.device.failed)
+		}
+	}
+	host.probe = func(tick uint64, _ session.Hall) bool {
+		if tick%4 != 0 {
+			return false
+		}
+		frame()
+		// The route does not wait for the map room's textures; a player
+		// walks in no faster than the window loads them.
+		for end := time.Now().Add(time.Minute); host.view.Streaming(host.sim); {
+			if time.Now().After(end) {
+				t.Fatalf("tick %d: the view never settled", tick)
+			}
+			frame()
+			time.Sleep(time.Millisecond)
+		}
+		if host.view.Resident()&roomview.PartMaps != 0 {
+			mapped++
+		}
+		return false
+	}
+	if _, err := host.capture(app, r, w, h); err != nil {
+		t.Fatal(err)
+	}
+	s := r.Stats()
+	t.Logf("%d ticks, %d frames (%d with the maps), tagged peak %d MiB, heap peak %d of 384 MiB, %d mips dropped, %d failed allocations",
+		host.sim.Tick(), frames, mapped, tagged>>20, peak>>20, s.Memory.DroppedMips, device.device.failed)
+	if mapped == 0 || s.Memory.DroppedMips == 0 {
+		t.Fatal("the maps never met the budget")
+	}
+}
+
+func testLecternBudget(t *testing.T) {
 	check := func(err error) {
 		t.Helper()
 		if err != nil {

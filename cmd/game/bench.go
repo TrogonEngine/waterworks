@@ -144,6 +144,9 @@ func (d *development) window(w *window.Config, p *settings.Preferences) {
 }
 func (d *development) observe(c *diag.Config, w *window.Plugin) {
 	c.MeasureUI = d.measureUI
+	if d.soak.on() {
+		c.OnFrame = d.soak.frame
+	}
 	if d.bench.room == "" {
 		return
 	}
@@ -430,4 +433,4 @@ func (b *benchRun) report() error {
 
 // A timed camera sweep and a scripted input traversal have no reader.
 // Keep the same uninterrupted simulation as the offline planning session.
-func (d *development) benchmarking() bool { return d.bench.room != "" }
+func (d *development) benchmarking() bool { return d.bench.room != "" || d.soak.on() }
