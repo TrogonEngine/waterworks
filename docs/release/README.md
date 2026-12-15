@@ -16,6 +16,7 @@ Until the Windows and macOS work resumes, releases are labelled *Linux only*.
 - [ ] `go run ./cmd/pgo -check 60`: the committed profile still fits the code.
 - [ ] `go test -count=1 ./cmd/internal/soak`, then a development build with `-soak 10m` on an isolated display: nothing leaks and the sound never runs dry.
 - [ ] `TestColdStartTimes` with `GOD3_BENCH=1` on the bench machine: the menu within 3 s and control within 5 s of a first run.
+- [ ] The room benches of [budgets.md](../budgets.md) on the bench machine. Update its tables, also when a row gets worse.
 - [ ] The distributions of [compatibility.md](compatibility.md) start the archive. Update its table, also when a row gets worse.
 - [ ] In the engine checkout, `go run ./tools/sdkverify` passes against the previous engine release.
 
