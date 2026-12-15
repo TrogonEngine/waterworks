@@ -42,6 +42,10 @@ func (j *Journal) Start(name string) error {
 // Session returns the journaled session.
 func (j *Journal) Session() *session.Session { return j.s }
 
+// Complete reports whether the session stands at a tick boundary the
+// journal has recorded, the only state [Journal.Save] can capture.
+func (j *Journal) Complete() bool { return j.s.Tick() == uint64(len(j.frames)) }
+
 // Step steps the session and records f. Frames must follow each other
 // tick by tick, as the client and the autopilot produce them.
 func (j *Journal) Step(f session.Frame) error {
