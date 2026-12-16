@@ -87,6 +87,8 @@ The example token above permits captures and reads. Workspace edits need `sim`. 
 
 Use `test.run` with `world` set to the workspace ID (for example, `ws:depot`) to check a proposed room. Omit `world` to check the level saved on disk. The [depot transcript](cmd/editor/testdata/agent_loop_room7.jsonl) shows the same walk on each, followed by a merge and two independent undo operations.
 
+Open the level scene to test your project. If a linked room is missing, `test.run` and `sim.farm` report the error. Restore the room and run the check again without restarting the editor. When you open a standalone scene with no `waterworks.level` component, both commands use the level bundled with the editor.
+
 On Linux with Xvfb, Python 3, libX11 and libXtst, run the sequence in a temporary project and keep the screenshot and transcript.
 
 ```sh

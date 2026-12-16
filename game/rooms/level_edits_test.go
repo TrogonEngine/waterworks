@@ -2,9 +2,27 @@ package rooms
 
 import (
 	"bytes"
+	"errors"
 	"slices"
 	"testing"
 )
+
+func TestResolveDistinguishesStandaloneScene(t *testing.T) {
+	if _, err := Resolve([]byte(`{"entities":[]}`), files); !errors.Is(err, ErrNotLevel) {
+		t.Fatalf("standalone scene: %v, want ErrNotLevel", err)
+	}
+	for _, scene := range []string{
+		`{"entities":[{"components":{"waterworks.level":null}}]}`,
+		`{"entities":[{"components":{"waterworks.level":{}}}]}`,
+		`{"entities":[{"components":{"waterworks.level":{"rooms":[]}}}]}`,
+		`{"entities":[{"components":{"waterworks.level":{"rooms":false}}}]}`,
+		`{"entities":[`,
+	} {
+		if _, err := Resolve([]byte(scene), files); err == nil || errors.Is(err, ErrNotLevel) {
+			t.Errorf("invalid level %s: got %v, want validation error", scene, err)
+		}
+	}
+}
 
 // TestResolveEditsReplacesScene: an edit named after a room scene stands
 // in for that file (an agent's workspace run before it merges), and the
