@@ -87,7 +87,7 @@ func (c *client) prepareHUD() {
 		caption = "hud.mapsLocked"
 	case h.Valves.Reset > 0:
 		caption = "hud.reset"
-	case t >= c.caption.start && t-c.caption.start < 120:
+	case c.prefs.Captions && t >= c.caption.start && t-c.caption.start < 120:
 		caption = c.caption.key
 	}
 	var subtitle string
@@ -112,7 +112,7 @@ func (c *client) prepareHUD() {
 	} else if hasSample {
 		c.screen.Carried = menu.SampleIcon
 	}
-	if t < fadeTicks {
+	if t < fadeTicks && !c.prefs.ReducedMotion {
 		c.screen.Fade = uint8((fadeTicks - t) * 255 / fadeTicks)
 	}
 }
@@ -135,7 +135,7 @@ func (c *client) renderHUD() (*image.RGBA, uint8) {
 	}
 	if c.exit.surface != nil {
 		elapsed := c.sim.Tick() - c.exit.tick
-		if elapsed <= fadeTicks {
+		if elapsed <= fadeTicks && !c.prefs.ReducedMotion {
 			return c.exit.surface, c.exit.fade + uint8(uint64(255-c.exit.fade)*elapsed/fadeTicks)
 		}
 		c.exit = hudExit{}

@@ -21,7 +21,7 @@ func TestHUDFadeOut(t *testing.T) {
 	frozen := g.sim.SimulationTick()
 	g.key(platform.KeyEscape)
 	for i := 1; i <= 12; i++ {
-		g.expect(menu.Paused, "pause.resume", 3)
+		g.expect(menu.Paused, "pause.resume", 5)
 		img, fade := g.renderHUD()
 		if img != surface || fade <= previous || g.sim.SimulationTick() != frozen {
 			t.Fatalf("fade tick %d: %d -> %d", i, previous, fade)

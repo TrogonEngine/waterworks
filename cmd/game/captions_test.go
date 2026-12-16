@@ -14,7 +14,7 @@ import (
 // Every caption a route produces must be a HUD text the client knows;
 // an unknown key stops the game.
 func TestCaptionsAreHUDTexts(t *testing.T) {
-	for _, route := range []string{"maps", "store", "decoys"} {
+	for _, route := range []string{"maps", "store", "decoys", "foreman", "finale"} {
 		s, err := session.NewStreaming(42, settings.Defaults("en"))
 		if err != nil {
 			t.Fatal(err)

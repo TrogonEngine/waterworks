@@ -4,7 +4,6 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
-	_ "embed"
 	"fmt"
 	"io"
 	"time"
@@ -16,11 +15,6 @@ import (
 	"github.com/trogonengine/waterworks/game/mapart"
 	"github.com/trogonengine/waterworks/game/session"
 )
-
-//go:generate go run ../../../game/internal/mapbake
-
-//go:embed maps.zip
-var mapArchive []byte
 
 type mapUpload struct {
 	layer mapart.Layer
@@ -65,10 +59,13 @@ func (m *mapTextures) close() {
 	*m = mapTextures{}
 }
 
-// Leave half the budget for shadows, targets, probes and other rooms.
+// Leave half the budget for shadows, targets, probes and other rooms, and
+// a part of what is free now for buffers that still grow: those cannot give
+// anything up later. used counts what other processes hold too, when the
+// device reports it.
 // Drop the largest remaining level first, accounting for the expanded
 // RGBA8 footprint on adapters that cannot sample BC blocks.
-func mapLevels(mem gfx.MemoryStats, compressed bool) ([9]uint32, error) {
+func mapLevels(mem gfx.MemoryStats, used uint64, compressed bool) ([9]uint32, error) {
 	var first [9]uint32
 	budget := mem.Budget
 	if budget == 0 {
@@ -91,7 +88,8 @@ func mapLevels(mem gfx.MemoryStats, compressed bool) ([9]uint32, error) {
 	// Count decoded bytes too: an adopted window device can lack BC
 	// even when the physical adapter advertises the feature.
 	const textureLimit = 400 << 20
-	available := min(budget/2, budget-min(mem.Total, budget), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
+	used = max(used, mem.Total) + budget/16
+	available := min(budget/2, budget-min(used, budget), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
 	for total > available {
 		best := -1
 		for i, l := range layers {
@@ -141,8 +139,8 @@ func readMap(ctx context.Context, z *zip.Reader, l mapart.Layer, first uint32) (
 }
 
 func (m *mapTextures) begin(r gfx.Renderer) error {
-	mem := r.Stats().Memory
-	first, err := mapLevels(mem, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
+	s := r.Stats()
+	first, err := mapLevels(s.Memory, s.Device.HeapUsage, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
 	if err != nil {
 		return err
 	}
@@ -245,7 +243,7 @@ func (m *mapTextures) step(r gfx.Renderer) error {
 
 func (m *mapView) near(pos point) bool {
 	d := pos.Sub(m.plan)
-	return m.enabled && d.LenSqr() < 25*25
+	return m.enabled && mapArchive != nil && d.LenSqr() < 25*25
 }
 
 func (m *mapView) draw(p *gfx.FramePacket, r gfx.Renderer, pos point) error {

@@ -105,7 +105,8 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 		n := 0
 		for y := int(hand[1]) - 16; y <= int(hand[1])+16; y++ {
 			for x := int(hand[0]) - 16; x <= int(hand[0])+16; x++ {
-				if int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
+				// The wall behind can be as red as the fuse, not as blue.
+				if int(ref.NRGBAAt(x, y).B)-int(img.NRGBAAt(x, y).B) > 20 || int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
 					n++
 				}
 			}

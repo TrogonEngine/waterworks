@@ -1,6 +1,7 @@
 package sound
 
 import (
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -30,7 +31,7 @@ func (o *cueOutput) Submit(c a.Command) bool {
 
 func TestSoundCaptions(t *testing.T) {
 	seen := map[string]int{}
-	for _, route := range []string{"maps", "store", "decoys"} {
+	for _, route := range []string{"maps", "store", "decoys", "foreman", "finale"} {
 		p := settings.Defaults("en")
 		s, err := session.NewStreaming(42, p)
 		if err != nil {
@@ -79,13 +80,14 @@ func TestSoundCaptions(t *testing.T) {
 		"hud.sampleTaken", "hud.sampleAnalysed", "hud.switchClick", "hud.relays", "hud.galleryOpen",
 		"hud.reset", "hud.valveClick", "hud.gateOpen", "hud.boardLit", "hud.sealOpens", "hud.sealShut",
 		"hud.sampleRejected", "hud.sampleReturned",
+		"hud.depotSwitch", "hud.tendersAwake", "hud.crankTaken", "hud.waterRises", "hud.waterFull",
 	} {
 		if seen[key] == 0 {
 			t.Errorf("missing %s", key)
 		}
 	}
 	if seen["hud.reset"] != 1 || seen["hud.pumpsStart"] != 3 {
-		t.Error("expected one hiss on the map route and a pump start on every route")
+		t.Error("expected one hiss on the map route and a pump start on the first three routes")
 	}
 }
 
@@ -138,4 +140,26 @@ func abs32(v float32) float32 {
 		return -v
 	}
 	return v
+}
+
+// The outflow's loop must be audible, unclipped and without a click at its
+// seam, and it plays only while the water rises.
+func TestOutflow(t *testing.T) {
+	clip := newWater().outflow.Clip
+	pcm := clip.PCM[:clip.LoopEnd]
+	var peak, step float32
+	var power float64
+	for i, v := range pcm {
+		peak = max(peak, v, -v)
+		power += float64(v) * float64(v)
+		if i > 0 {
+			step = max(step, pcm[i]-pcm[i-1], pcm[i-1]-pcm[i])
+		}
+	}
+	rms := math.Sqrt(power / float64(len(pcm)))
+	seam := pcm[0] - pcm[len(pcm)-1]
+	t.Logf("peak %.3f, rms %.3f, seam %.4f, largest step %.4f", peak, rms, seam, step)
+	if peak >= 1 || rms < .05 || max(seam, -seam) > step {
+		t.Error("the loop clips, is silent or clicks")
+	}
 }

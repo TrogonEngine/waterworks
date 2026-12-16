@@ -11,7 +11,7 @@ import (
 // TestWaylandAppID: the game window carries the application ID, which is
 // reverse-DNS as desktop entries need, and the same ID names the game's
 // XDG directories; the release archive names its desktop entry and icon
-// after it (tools/release).
+// after it (cmd/release).
 func TestWaylandAppID(t *testing.T) {
 	wc := windowConfig("The Waterworks", true, slog.New(slog.DiscardHandler))
 	if wc.AppID != settings.AppID {

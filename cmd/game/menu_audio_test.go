@@ -62,10 +62,10 @@ func TestAudioSliderPreview(t *testing.T) {
 				g.key(platform.KeyEnter)
 				g.step()
 				g.key(platform.KeyEscape)
-				g.expect(menu.Paused, "pause.resume", 3)
+				g.expect(menu.Paused, "pause.resume", 5)
 			}
 			frozen := g.sim.SimulationTick()
-			g.clickRow(1)
+			g.clickRow(2)
 			g.clickRow(0)
 			g.expect(menu.Audio, "audio.master", 7)
 			g.clickRow(0)
@@ -122,7 +122,7 @@ func TestMuteUnfocusedWithoutPause(t *testing.T) {
 		t.Fatal("mute changed stored volume")
 	}
 	g.key(platform.KeyEscape)
-	g.clickRow(1)
+	g.clickRow(2)
 	g.clickRow(0)
 	g.clickRow(5)
 	g.key(platform.KeyEscape)
@@ -140,7 +140,7 @@ func TestMenuAudioDevice(t *testing.T) {
 	if _, measured := wrapped.Underruns(); measured {
 		t.Fatal("unsupported underruns reported as measured")
 	}
-	g.clickRow(1)
+	g.clickRow(2)
 	g.clickRow(0)
 	g.clickRow(1)
 	if err := wrapped.Reconfigure(a.Format{Rate: 44100, Channels: 2}); err != nil {

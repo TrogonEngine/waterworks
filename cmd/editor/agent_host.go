@@ -30,7 +30,9 @@ import (
 	"github.com/trogonengine/agents/agentapi"
 	"github.com/trogonengine/core"
 	collision "github.com/trogonengine/physics"
+	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
+	"github.com/trogonengine/waterworks/game/rooms"
 )
 
 // agentPhysics: an agent build composes the physics plugin, which
@@ -64,6 +66,7 @@ type agentHostConfig struct {
 	Root              string
 	Logger            *slog.Logger
 	PrefabRoot        func(*core.World, uuid.UUID) (uuid.UUID, bool) // agent_prefab.go
+	HumanSelection    func(*core.World) []uuid.UUID                  // agent_selection.go
 }
 
 // newAgentAPI returns the editor's agent API plugin.
@@ -75,8 +78,18 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 	return agentapi.NewPlugin(agentapi.Config{
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
-		LocalBounds: local, PrefabRoot: cfg.PrefabRoot,
+		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, HumanSelection: cfg.HumanSelection, Scenarios: projectScenarios(cfg.Root),
 	}), nil
+}
+
+// projectScenarios serves test.run and test.save over the project's
+// scenario corpus, or nil when it has none.
+func projectScenarios(root string) *agentapi.Scenarios {
+	h := playtest.NewHost(root, rooms.Sources)
+	if info, err := os.Stat(h.Dir); err != nil || !info.IsDir() {
+		return nil
+	}
+	return &agentapi.Scenarios{Dir: h.Dir, Run: h.Run}
 }
 
 // agentPlugins returns the agent API plugin when -agent-socket asks for it.
@@ -104,9 +117,10 @@ func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 		audit = l // closed when the process exits
 	}
 	api, err := newAgentAPI(agentHostConfig{Socket: *agentFlags.socket, TokenFile: *agentFlags.tokens,
-		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot})
+		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot, HumanSelection: e.humanSelection})
 	if err != nil {
 		return nil, err
 	}
+	e.agents.feed = feedOf(api)
 	return []core.Plugin{collision.New(), api}, nil
 }

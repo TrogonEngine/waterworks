@@ -40,17 +40,16 @@ func TestAntiAliasingWindow(t *testing.T) {
 		key    uint16
 	}{
 		{menu.Main, 0, render.AAMSAA4x, platform.KeyDown},
-		{menu.Main, 1, render.AAMSAA4x, platform.KeyEnter},
+		{menu.Main, 2, render.AAMSAA4x, platform.KeyEnter},
 		{menu.Settings, 0, render.AAMSAA4x, platform.KeyDown},
 		{menu.Settings, 1, render.AAMSAA4x, platform.KeyEnter},
 		{menu.Video, 1, render.AAMSAA4x, platform.KeyDown},
 		{menu.Video, 2, render.AAMSAA4x, platform.KeyDown},
-		{menu.Video, 3, render.AAMSAA4x, platform.KeyDown},
-		{menu.Video, 4, render.AAMSAA4x, platform.KeyRight},
-		{menu.Video, 4, render.AAOff, platform.KeyRight},
-		{menu.Video, 4, render.AAFXAA, platform.KeyRight},
-		{menu.Video, 4, render.AAMSAA4x, platform.KeyLeft},
-		{menu.Video, 4, render.AAFXAA, 0},
+		{menu.Video, 3, render.AAMSAA4x, platform.KeyRight},
+		{menu.Video, 3, render.AAOff, platform.KeyRight},
+		{menu.Video, 3, render.AAFXAA, platform.KeyRight},
+		{menu.Video, 3, render.AAMSAA4x, platform.KeyLeft},
+		{menu.Video, 3, render.AAFXAA, 0},
 	}
 	var after uint64
 	var folder string
