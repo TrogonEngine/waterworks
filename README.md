@@ -51,6 +51,10 @@ go run -tags dev ./cmd/game -screens cmd/game/screens
 
 `uiscreen edit` of the UI module opens any of them in a visual editor.
 
+## Run an editor extension
+
+Press **Ctrl+Shift+P** and type the command name. Studio lists commands registered by plugins under **Extensions**. They run on the active room and its current selection. Stop Play before running a command. If the command fails, read the status line for the reason.
+
 ## Test a scene
 
 In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. A route that passed earlier in the session opens on its first changed tick: leaving the fuse behind in [this copy of the slice route](testdata/lab/slice-without-fuse.json) changes tick 529, and the pumps fail at 729. Without an earlier pass the view names the last check that held and the nearest checkpoint. To share a failure, [export it as a regression bundle](cmd/playtest/README.md#report-and-reproduce-a-failure) that another checkout replays. **Sweep step height** checks whether movement changes open shortcuts.
