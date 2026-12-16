@@ -56,7 +56,7 @@ var unsafeAllowlist = map[string]string{}
 
 // ffiModules are the modules that call foreign code without cgo: goffi, the
 // FFI layer under gogpu, and purego, the one under oto.
-var ffiModules = []string{"github.com/go-webgpu/goffi", "github.com/ebitengine/purego"}
+var ffiModules = []string{"github.com/trogonengine/goffi", "github.com/ebitengine/purego"}
 
 // ffiAllowlist names the packages that may import an FFI module, with the
 // reason. Only Tier 2 platform plugins (under plugins/) may be listed. No
@@ -148,8 +148,8 @@ func TestArchitectureRulesCatchViolations(t *testing.T) {
 		{"core imports contracts", archPackage{Path: m("core/vec"), Imports: []string{m("contracts")}},
 			"core/ may import only the standard library"},
 		{"core prefix is a path element", archPackage{Path: m("coreutil"), Imports: []string{"example.com/x"}}, ""},
-		{"game imports UI", archPackage{Path: m("game/ui"), Imports: []string{"github.com/gogpu/ui/widget"}}, "game/ may not import gogpu"},
-		{"contracts imports UI", archPackage{Path: m("contracts/ui"), Imports: []string{"github.com/gogpu/ui"}}, "contracts/ may import only"},
+		{"game imports UI", archPackage{Path: m("game/ui"), Imports: []string{"github.com/trogonengine/ui/widget"}}, "game/ may not import gogpu"},
+		{"contracts imports UI", archPackage{Path: m("contracts/ui"), Imports: []string{"github.com/trogonengine/ui"}}, "contracts/ may import only"},
 		{"contracts imports mathgl", archPackage{Path: m("contracts/gfx"), Imports: []string{mathglPath + "/mgl32", m("core"), m("contracts/asset")}}, ""},
 		{"contracts imports third party", archPackage{Path: m("contracts/gfx"), Imports: []string{"github.com/x/y"}},
 			"contracts/ may import only"},
@@ -172,7 +172,7 @@ func TestArchitectureRulesCatchViolations(t *testing.T) {
 			`imports "unsafe"`},
 		{"unsafe in cmd", archPackage{Path: m("cmd/game"), Imports: []string{"unsafe"}},
 			`imports "unsafe"`},
-		{"FFI module off the allowlist", archPackage{Path: m("plugins/window"), Imports: []string{"github.com/go-webgpu/goffi/ffi"}},
+		{"FFI module off the allowlist", archPackage{Path: m("plugins/window"), Imports: []string{"github.com/trogonengine/goffi/ffi"}},
 			"may import an FFI module"},
 		{"purego off the allowlist", archPackage{Path: m("plugins/audio"), Imports: []string{"github.com/ebitengine/purego"}},
 			"may import an FFI module"},
@@ -205,7 +205,7 @@ func TestFenceListsCatchStaleEntries(t *testing.T) {
 
 	pkgs := []archPackage{
 		{Path: modulePath + "/core/vec", Imports: []string{"unsafe"}},
-		{Path: modulePath + "/plugins/window", Imports: []string{"github.com/go-webgpu/goffi/ffi"}},
+		{Path: modulePath + "/plugins/window", Imports: []string{"github.com/trogonengine/goffi/ffi"}},
 		{Path: modulePath + "/plugins/render"},
 	}
 	unsafeAllowlist = map[string]string{modulePath + "/core/vec": "kernels"}
@@ -274,7 +274,7 @@ func checkArchitecture(pkgs []archPackage) []string {
 					out = append(out, p.Path+": imports "+imp+"; core/ may import only the standard library")
 				}
 			case under(rel, "game"):
-				if under(imp, "github.com/gogpu") {
+				if under(imp, "github.com/gogpu") || slices.ContainsFunc(graphicsForks, func(m string) bool { return under(imp, m) }) {
 					out = append(out, p.Path+": imports "+imp+"; game/ may not import gogpu directly")
 				}
 			case under(rel, "contracts"):
