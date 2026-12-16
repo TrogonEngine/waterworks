@@ -27,8 +27,10 @@ func Resolve(data []byte, source fs.FS) (*Bundle, error) {
 	return ResolveEdits(data, source, nil)
 }
 
-// ResolveEdits applies editor snapshots before hashing prefab inputs for Play.
-// Only assets with an existing GUID sidecar participate.
+// ResolveEdits applies editor snapshots, by file name, in place of the
+// files of source: prefabs before hashing prefab inputs for Play, and
+// room scenes (an agent's workspace, run before it merges). Only assets
+// with an existing GUID sidecar participate.
 func ResolveEdits(data []byte, source fs.FS, edits map[string][]byte) (*Bundle, error) {
 	var level struct {
 		Entities []struct {
@@ -67,7 +69,10 @@ func ResolveEdits(data []byte, source fs.FS, edits map[string][]byte) (*Bundle, 
 		if name == "" || bundle.prefabs[id] != nil {
 			return nil, fmt.Errorf("unknown or repeated scene %s", id)
 		}
-		b, err := fs.ReadFile(source, name)
+		b, edited := edits[name]
+		if !edited {
+			b, err = fs.ReadFile(source, name)
+		}
 		if err != nil {
 			return nil, err
 		}

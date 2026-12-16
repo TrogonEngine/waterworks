@@ -416,6 +416,9 @@ func (e *editor) Init(a *core.App) error {
 	if err := e.watchScenes(a); err != nil {
 		return err
 	}
+	if err := e.openAgentRooms(); err != nil {
+		return err
+	}
 	e.ready = true
 	if e.playNow {
 		return e.startPlay()

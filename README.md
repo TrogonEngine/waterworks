@@ -77,6 +77,18 @@ Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "â
 
 What the agent selects gets a halo with its name, and a change glows for a moment. While it works the viewport's border lights up, a bar says what it last did, and the agent trace lists each change. **Pause** on the bar holds every agent in the scene until you press **Resume**. The agent also sees what you selected, so you can say "make this bigger". Moves, turns and resizes are saved with the scene. Ctrl+Z takes back only your own edits; ask the agent to undo its own.
 
+### Check a room before merging
+
+Use `test.run` with `world` set to the workspace ID (for example, `ws:depot`) to check a proposed room. Omit `world` to check the level saved on disk. The [depot transcript](cmd/editor/testdata/agent_loop_room7.jsonl) shows the same walk on each, followed by a merge and two independent undo operations.
+
+On Linux with Xvfb, Python 3, libX11 and libXtst, run the sequence in a temporary project and keep the screenshot and transcript.
+
+```sh
+out=$(mktemp -d)
+AGENT_LOOP_OUT="$out" CGO_ENABLED=0 go test -tags agentapi -count=1 -v -run '^TestEditorAgentLoopRoom7$' ./cmd/editor
+ls "$out"
+```
+
 ## Build a release
 
 On a clean checkout, `CGO_ENABLED=0 go run ./cmd/release -out /tmp` writes the Linux amd64 archive and prints its SHA-256. The archive holds the game, a desktop entry and an icon. The same commit gives the same bytes in any directory.
