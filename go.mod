@@ -41,7 +41,7 @@ require (
 	github.com/trogonengine/render v0.1.0-alpha.5.0.20261215163741-0061457d5736
 	github.com/trogonengine/text v0.1.0-alpha.6.0.20261215195605-fd97099c0e03
 	github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261215172719-12f4d64aeb63
-	github.com/trogonengine/ui v0.0.0-20261216012015-01c27dee8dd2
+	github.com/trogonengine/ui v0.0.0-20261216063711-5ccaa780db3e
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
 	golang.org/x/text v0.41.0

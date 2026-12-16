@@ -18,7 +18,6 @@ import (
 	"github.com/trogonengine/render/scenerender"
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
-	"github.com/trogonengine/text/shape"
 	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/game/components"
 	"github.com/trogonengine/waterworks/game/input"
@@ -574,10 +573,7 @@ func (c *client) loadHUD(m *core.ActionMap, w platform.Window) {
 		p := input.Prompts{Device: core.InputDevice(device), PadLabel: c.prompts.PadLabel}
 		variants[device] = map[string]string{"key": p.Label(m, w, "interact"), "drop": p.Label(m, w, "drop")}
 	}
-	if h, ok := c.hud.(interface{ SetShaper(viewui.TextShaper) }); ok {
-		h.SetShaper(new(shape.Shaper))
-	}
-	c.hud.Load(objectives, c.locale.Format, menu.CarryIcons(), variants[:]...)
+	c.hud.Load(objectives, c.locale.Format, nil, variants[:]...)
 	if h, ok := c.hud.(*gameHUD); ok {
 		h.style(c.prefs.Access, c.locale.Format)
 	}

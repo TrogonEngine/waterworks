@@ -165,6 +165,17 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 	if err := sim.UseWindowDriver(); err != nil {
 		return err
 	}
+	files, every := dev.screens()
+	menus, err := newScreenHost(newPanelHost(), files, every)
+	if err != nil {
+		return err
+	}
+	defer menus.Close()
+	hud, err := newHUDScreen(files, every)
+	if err != nil {
+		return err
+	}
+	defer hud.Close()
 	journal, err := save.NewJournal(sim, true, prefs)
 	if err != nil {
 		return err
@@ -172,7 +183,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 	client := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &gameHUD{},
+		locale: cat, dir: paths.Settings, dev: &dev, panel: menus, hud: &gameHUD{hudScreen: hud},
 		monitor: sim.ScriptMonitor(), scaleFlag: resolutionScale,
 	}
 	live = func() *session.Session { return client.sim }

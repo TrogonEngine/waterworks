@@ -12,9 +12,9 @@ import (
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
-// page is the object the host page (cmd/web/page) puts in front of the
+// hostPage is the object the host page (cmd/web/page) puts in front of the
 // browser's promises: the pak, the saves, and the state of the tab.
-var page = js.Global().Get("waterworks")
+var hostPage = js.Global().Get("waterworks")
 
 // await waits for a promise. Never call it from a JavaScript callback:
 // the promise cannot settle before the callback returns.
@@ -86,7 +86,7 @@ func (c *client) savePrefs() error {
 	if err != nil {
 		return err
 	}
-	if !page.Call("saveSettings", string(b)).Bool() && c.saves != nil {
+	if !hostPage.Call("saveSettings", string(b)).Bool() && c.saves != nil {
 		// Storage is full or turned off. The game goes on without it.
 		c.saves.log.Warn("settings not saved")
 	}
@@ -94,7 +94,7 @@ func (c *client) savePrefs() error {
 }
 
 func loadPrefs(defaults settings.Preferences) (settings.Preferences, error) {
-	v := page.Call("loadSettings")
+	v := hostPage.Call("loadSettings")
 	if v.Type() != js.TypeString {
 		return defaults, nil
 	}
@@ -107,7 +107,7 @@ func loadPrefs(defaults settings.Preferences) (settings.Preferences, error) {
 
 // hostSilent holds the audio back before the first gesture and while the
 // tab is hidden (§15.17).
-func hostSilent() bool { return page.Get("silent").Bool() }
+func hostSilent() bool { return hostPage.Get("silent").Bool() }
 
 // confine keeps the Keeper in rooms 1 to 3 and says so once a game.
 func (c *client) confine(f session.Frame) session.Frame {
@@ -127,7 +127,7 @@ var told = map[*session.Session]bool{}
 // between frames: a hidden tab draws none.
 func (c *client) followPage(app *core.App) error {
 	away := false // pause at the next tick
-	page.Set("onchange", js.FuncOf(func(_ js.Value, args []js.Value) any {
+	hostPage.Set("onchange", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		switch args[0].String() {
 		case "silent":
 			c.updateAudioState()

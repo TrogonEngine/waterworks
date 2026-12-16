@@ -1,0 +1,26 @@
+// What to do, what is in reach, what somebody said and what makes a sound,
+// above the bottom of the window. The canvas is 1000 × 220. The game draws it
+// without partly transparent colors, so corners are square.
+Stack {
+    Column {
+        anchor: bottom
+        minWidth: 440
+        gap: 4
+        align: stretch
+
+        Row {
+            height: 52
+            padding: [20, 0]
+            gap: 20
+            align: center
+            background: surface
+            visible: hud.hasObjective
+
+            Text { text: hud.objective; size: 17; width: fill; maxLines: 1 }
+            Image { source: hud.carried; width: 32; height: 32; visible: hud.carrying }
+        }
+        HudLine { text: hud.prompt; visible: hud.hasPrompt }
+        HudLine { text: hud.subtitle; visible: hud.hasSubtitle }
+        HudLine { text: hud.caption; visible: hud.hasCaption }
+    }
+}
