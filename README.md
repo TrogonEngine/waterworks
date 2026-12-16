@@ -59,7 +59,7 @@ The game logs to `waterworks.log` and leaves a folder in `crashes` for each cras
 
 ## Run the browser demo
 
-`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. `-out DIR` writes the site for another server, which must use https and answer range requests.
+`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. Controllers work if the browser knows their layout (the "standard" mapping). A browser plays sound only after a gesture on the page, and may not count a controller button as one: if the game is silent, click once or press a key. `-out DIR` writes the site for another server, which must use https and answer range requests.
 
 `GOD3_TEST_BROWSER=1 go test ./cmd/web` plays the demo in Playwright's Chromium, with `NODE_PATH` set to the directory Playwright is in.
 

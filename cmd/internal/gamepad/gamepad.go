@@ -2,7 +2,8 @@
 // (§13 M6.5, §15.14). On Linux it reads evdev devices without cgo: it
 // classifies every input device from the capability bits sysfs publishes,
 // opens only the ones that are pads, and follows hot-plug through inotify.
-// It never opens a keyboard or a mouse. On other systems it finds no pads.
+// It never opens a keyboard or a mouse. In a browser it reads the pads the
+// Gamepad API gives in the standard layout. On other systems it finds none.
 //
 // Buttons and stick axes are numbered as in the W3C Standard Gamepad, and
 // by position: button 0 is the bottom face button on every pad, whatever is
