@@ -1,12 +1,18 @@
 # The Waterworks
 
-Play a 3D puzzle game, edit its scenes and replay failures with [Trogon](https://github.com/TrogonEngine/trogon). The [module file](go.mod) pins the engine and its forks.
+A 3D puzzle game in six rooms, and the reference project for [Trogon](https://github.com/TrogonEngine/trogon). Play it, edit its rooms in Studio and replay its failures. The [module file](go.mod) pins the engine and its forks.
+
+![The keeper in the robot depot](docs/depot.jpg)
+
+[Guide](https://trogonengine.github.io/docs/guide/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Known issues](docs/release/known-issues.md)
 
 ## Play or edit
 
-Use Go 1.27.1 and a desktop graphics driver. Run either program from the repository root.
+Use Go 1.27.1 and a desktop graphics driver. No C compiler is needed.
 
 ```sh
+git clone https://github.com/TrogonEngine/waterworks.git
+cd waterworks
 export CGO_ENABLED=0
 go run ./cmd/game
 go run ./cmd/editor
@@ -97,4 +103,6 @@ bash tools/check.sh -short
 - [Measure ten minutes of spatial audio on private PipeWire](docs/audio-soak.md).
 - [Compare the rooms with their budgets](docs/budgets.md).
 
-This project has no project-wide license. Check the [dependency](tools/lint/licences.txt) and [asset](assets/LICENCES.json) inventories.
+## License
+
+No license has been chosen for the project yet. Check the [dependency](tools/lint/licences.txt) and [asset](assets/LICENCES.json) inventories.
