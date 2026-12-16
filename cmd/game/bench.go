@@ -137,6 +137,7 @@ func (d *development) prepareBench() error {
 }
 
 func (d *development) window(w *window.Config, p *settings.Preferences) {
+	d.hot.window(w)
 	if d.bench.room == "" {
 		return
 	}

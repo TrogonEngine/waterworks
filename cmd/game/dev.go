@@ -35,6 +35,7 @@ type development struct {
 	file                     *os.File
 	recorder                 *session.Recorder
 	sim                      *session.Session
+	hot                      hotGame
 }
 
 func (d *development) flags(fs *flag.FlagSet) {
@@ -205,6 +206,9 @@ func (d *development) setup(app *core.App, c *client) error {
 	if d.seconds > 0 {
 		time.AfterFunc(d.seconds, app.RequestQuit)
 	}
+	if err := d.hot.install(app, c); err != nil {
+		return err
+	}
 	if d.record == "" {
 		return nil
 	}
@@ -249,9 +253,9 @@ func (d *development) swapped() error {
 	return err
 }
 func (d *development) close() error {
-	var err error
+	err := d.hot.close()
 	if d.recorder != nil {
-		err = errors.Join(d.recorder.Close(), d.file.Sync(), d.file.Close())
+		err = errors.Join(err, d.recorder.Close(), d.file.Sync(), d.file.Close())
 	}
 	if d.bench.room != "" {
 		return errors.Join(err, d.bench.report())

@@ -92,7 +92,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 		return json.NewEncoder(os.Stdout).Encode(writtenPaths(paths))
 	}
 	// One running copy per user, so saves never interleave (§15.19).
-	lock, err := lockInstance(paths.Lock)
+	lock, err := dev.takeLock(paths.Lock)
 	if err != nil {
 		return err
 	}

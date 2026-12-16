@@ -5,6 +5,7 @@ package main
 import (
 	"flag"
 	"io/fs"
+	"os"
 	"time"
 
 	"github.com/trogonengine/core"
@@ -21,6 +22,7 @@ func (*development) flags(*flag.FlagSet)                            {}
 func (*development) playback() (bool, error)                        { return false, nil }
 func (*development) setup(*core.App, *client) error                 { return nil }
 func (*development) step(s *session.Session, f session.Frame) error { return s.Step(f) }
+func (*development) takeLock(path string) (*os.File, error)         { return lockInstance(path) }
 func (*development) pseudo() bool                                   { return false }
 func (*development) close() error                                   { return nil }
 
