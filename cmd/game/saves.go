@@ -31,7 +31,7 @@ type saver struct {
 	write func(save.Slot, []byte) error
 
 	tasks   *core.TaskGroup
-	writing sync.Mutex // one write at a time, in the order captured
+	pending *sync.WaitGroup // completion of the last save, owned by the frame goroutine
 	mu      sync.Mutex
 	err     error
 	written int
@@ -60,7 +60,15 @@ func (s *saver) save() {
 		return
 	}
 	f := s.journal.Save(s.label)
+	// Workers can start out of order. Chain the writes while capturing
+	// them so a late checkpoint cannot replace a newer save on quit.
+	previous, done := s.pending, new(sync.WaitGroup)
+	done.Add(1)
 	err := s.tasks.Go("save", func(context.Context) error {
+		defer done.Done()
+		if previous != nil {
+			previous.Wait()
+		}
 		// The write ignores cancellation: a save that has started finishes,
 		// so the slot holds the old or the new file (§15.15).
 		err := s.store(f)
@@ -78,12 +86,12 @@ func (s *saver) save() {
 	})
 	if err != nil {
 		s.log.Error("save not started", "err", err)
+		return
 	}
+	s.pending = done
 }
 
 func (s *saver) store(f *save.File) error {
-	s.writing.Lock()
-	defer s.writing.Unlock()
 	b, err := save.Encode(f)
 	if err != nil {
 		return err

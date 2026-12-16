@@ -20,6 +20,10 @@ go run ./cmd/editor
 
 Press Enter to start. Use WASD to move, Shift to run, the mouse to look and Escape to pause. Try `-preset=Low` for lighter graphics. Include the main menu revision in bug reports.
 
+### Resume a game
+
+Choose **Continue** on the main menu to resume your last save. The desktop game saves at the sluice checkpoint and when you quit a game in progress. Run `go run ./cmd/game -print-paths` to find the save directory. Back up both `auto.sav` and `auto.prev.sav` while the game is closed. If the current file is damaged, the game tries the previous one.
+
 ### Smooth 3D edges
 
 In **Settings → Video**, select **Anti-aliasing**. Use the arrow keys, Enter
