@@ -73,6 +73,16 @@ What the agent selects gets a halo with its name, and a change glows for a momen
 
 On a clean checkout, `CGO_ENABLED=0 go run ./cmd/release -out /tmp` writes the Linux amd64 archive and prints its SHA-256. The archive holds the game, a desktop entry and an icon. The same commit gives the same bytes in any directory.
 
+To install the game for your Linux user, extract the archive and copy the following files from it.
+
+| File | Destination |
+| --- | --- |
+| `waterworks` | A directory on your `PATH`, such as `~/.local/bin/` |
+| `io.github.cssbruno.Waterworks.desktop` | `~/.local/share/applications/` |
+| `io.github.cssbruno.Waterworks.svg` | `~/.local/share/icons/hicolor/scalable/apps/` |
+
+Keep the file names intact so the desktop can match the game window to its launcher and icon.
+
 The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
 
 ## Run the browser demo
