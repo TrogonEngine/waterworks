@@ -38,7 +38,7 @@ The times are first runs on a software driver with other work on the machine. Th
 | XWayland | KWin 6, virtual outputs | Menu, play |
 | X11 | Xvfb, no window manager | Menu, play, key labels following `setxkbmap` |
 | Wayland | GNOME Shell, headless | Menu |
-| XWayland | GNOME Shell, Mutter 50.6 | Fails before the first frame. Use native Wayland, the default there |
+| XWayland | Mutter 50.6, headless | Menu |
 | Wayland | Sway, Hyprland, others on wlroots | **Untested** |
 | Any | A physical monitor, HiDPI, VRR or HDR | **Untested** |
 
@@ -75,7 +75,7 @@ Pass `apt`, `dnf`, `pacman`, `zypper` or `apk`.
 
 ## Browser demo, rooms 1 to 3
 
-On 15 December 2026, with the fork fixes the [README](../../README.md#run-the-browser-demo) names. A script played the demo; no person has.
+On 15 December 2026. A script played the [demo](../../README.md#run-the-browser-demo); no person has.
 
 | Browser | Adapter | Result |
 | --- | --- | --- |
@@ -83,6 +83,6 @@ On 15 December 2026, with the fork fixes the [README](../../README.md#run-the-br
 | Chromium (Playwright), X11 | NVIDIA GeForce RTX 3070 Ti | Played from the hall to the pumps. Loads in 6.2 s at an emulated 25 Mbit/s, 1.4 s from its caches |
 | Firefox, Safari | — | **Untested** |
 | Phones and touch | — | **Untested** |
-| Any, with a controller | — | Not supported |
+| Chromium (Playwright), headless, with a fake controller | SwiftShader | On 16 December 2026: menus, walking, pause, and the pause when it goes away. No physical controller has been tried in any browser |
 
 The game used up to 158 MB of WebAssembly memory, against a soft limit of 256 MiB.

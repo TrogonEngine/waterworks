@@ -71,6 +71,9 @@ func run() error {
 	replay := addReplayFlags(flag.CommandLine)
 	addAgentFlags(flag.CommandLine)
 	flag.Parse()
+	if handled, err := serveAgentFarm(*root, *file); handled {
+		return err
+	}
 	if *src != "" || *assetFrom != "" || *to != "" {
 		item, err := assetCommand(context.Background(), *root, *src, *assetFrom, *to)
 		if err != nil {
@@ -205,6 +208,7 @@ type editor struct {
 	drag                  *drag
 	presses               []press
 	core.BasePlugin
+	app                   *core.App // set by Build
 	root, file            string
 	recovery              document.Recovery
 	win                   *window.Plugin
@@ -249,6 +253,7 @@ func (*editor) Requires() []core.Capability {
 func (*editor) OptionalAfter() []core.Capability { return []core.Capability{physics.Capability} }
 
 func (e *editor) Build(a *core.App) error {
+	e.app = a
 	if !agentPhysics {
 		if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
 			return err
