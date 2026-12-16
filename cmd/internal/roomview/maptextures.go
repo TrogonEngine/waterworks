@@ -61,11 +61,13 @@ func (m *mapTextures) close() {
 
 // Leave half the budget for shadows, targets, probes and other rooms, and
 // a part of what is free now for buffers that still grow: those cannot give
-// anything up later. used counts what other processes hold too, when the
-// device reports it.
+// anything up later. The renderer's own budget and the device's heap are two
+// limits: only the heap also holds what other processes use, and it can be far
+// larger than the budget. A heap budget of zero is one the device does not
+// report.
 // Drop the largest remaining level first, accounting for the expanded
 // RGBA8 footprint on adapters that cannot sample BC blocks.
-func mapLevels(mem gfx.MemoryStats, used uint64, compressed bool) ([9]uint32, error) {
+func mapLevels(mem gfx.MemoryStats, heapBudget, heapUsage uint64, compressed bool) ([9]uint32, error) {
 	var first [9]uint32
 	budget := mem.Budget
 	if budget == 0 {
@@ -88,8 +90,14 @@ func mapLevels(mem gfx.MemoryStats, used uint64, compressed bool) ([9]uint32, er
 	// Count decoded bytes too: an adopted window device can lack BC
 	// even when the physical adapter advertises the feature.
 	const textureLimit = 400 << 20
-	used = max(used, mem.Total) + budget/16
-	available := min(budget/2, budget-min(used, budget), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
+	free := func(budget, used uint64) uint64 {
+		limit := budget - budget/16
+		return limit - min(used, limit)
+	}
+	available := min(budget/2, free(budget, mem.Total), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
+	if heapBudget != 0 {
+		available = min(available, free(heapBudget, heapUsage))
+	}
 	for total > available {
 		best := -1
 		for i, l := range layers {
@@ -140,7 +148,7 @@ func readMap(ctx context.Context, z *zip.Reader, l mapart.Layer, first uint32) (
 
 func (m *mapTextures) begin(r gfx.Renderer) error {
 	s := r.Stats()
-	first, err := mapLevels(s.Memory, s.Device.HeapUsage, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
+	first, err := mapLevels(s.Memory, s.Device.HeapBudget, s.Device.HeapUsage, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
 	if err != nil {
 		return err
 	}

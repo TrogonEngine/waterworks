@@ -59,6 +59,7 @@ func TestPseudoLavapipe(t *testing.T) {
 		name   string
 		next   uint16
 	}{
+		{menu.Notice, "notice", platform.KeyEnter}, // lavapipe is slow
 		{menu.Main, "main", platform.KeyDown},
 		{menu.Main, "", platform.KeyEnter},
 		{menu.Settings, "settings", platform.KeyEnter},
