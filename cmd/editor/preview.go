@@ -164,6 +164,7 @@ func (e *editor) clearSelection() {
 
 func (e *editor) refresh() {
 	e.layer = nil
+	e.refreshed = e.doc.Revision()
 	st, _ := world.StoreOf(e.doc.World())
 	v, _ := world.StoreOf(e.view)
 	if changed := e.doc.HierarchyEvents(); len(changed) > 0 {
