@@ -66,8 +66,8 @@ github.com/trogonengine/text v0.1.0-alpha.6.0.20261215172714-1a3092e99650 h1:4aX
 github.com/trogonengine/text v0.1.0-alpha.6.0.20261215172714-1a3092e99650/go.mod h1:IXeg16aFy728Y8I+IZQXZU6JyGxkSce+tdLWcVPUCk4=
 github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261215172719-12f4d64aeb63 h1:PKzUVhbPECJTou1AL6kD/1FUSYR3WTZzp+qf2lXLRC4=
 github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261215172719-12f4d64aeb63/go.mod h1:esVm8cMfBIjeVYMk9e7nH0NIll8XxrPteDJrvdols2Q=
-github.com/trogonengine/ui v0.0.0-20261215184754-3e539a9cc346 h1:VUbcIkcwYtwUKnPrjFN/bfyN9jBUahA7gtlxc5o0gdk=
-github.com/trogonengine/ui v0.0.0-20261215184754-3e539a9cc346/go.mod h1:zvevQmV0coYiqT+0CtslWkgGyCtNpkQTb7tHp0mT3jg=
+github.com/trogonengine/ui v0.0.0-20261216015505-0a19705c3b6d h1:ML4QvDL0DW6p62Y8/QvNhjmcwry9mAEcqaFu7O331aY=
+github.com/trogonengine/ui v0.0.0-20261216015505-0a19705c3b6d/go.mod h1:WJiBtQnMa1SX28QIAnCuoy3tkFXCgtfxUsZeiNWoNVc=
 github.com/trogonengine/ui/style v0.0.0-20261213022205-2279a747a28d h1:jZxHkTVTN+mHhKyeeId75lI1bOmii463EpFK2jV0ano=
 github.com/trogonengine/ui/style v0.0.0-20261213022205-2279a747a28d/go.mod h1:Y0ue5lzP9bgqUcEvoUmNkAx6lVu8QDb2H1xopCExMTE=
 golang.org/x/image v0.45.0 h1:FMb1nTbH5H9vF55SriQHgFw5GnNL9Jg6L25BwXKzhB0=

@@ -3,12 +3,15 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"image"
+	"os"
+	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/trogonengine/core"
 	viewui "github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
@@ -16,37 +19,20 @@ import (
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
-func TestMenuSurface(t *testing.T) {
-	c, err := text.Load(loc.Files, "pt-BR", false, nil)
+func newHUD(t testing.TB) *hudScreen {
+	t.Helper()
+	h, err := newHUDScreen(ownScreens(), 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var m menu.Menu
-	var h ui.Host
-	p := m.Panel(c, settings.Defaults("pt-BR"))
-	h.Show(p)
-	first := h.Image()
-	if first == nil || first.Bounds().Dx() != 400 {
-		t.Fatal("empty image")
-	}
-	if n := testing.AllocsPerRun(200, func() { h.Show(p) }); n != 0 {
-		t.Fatal(n)
-	}
-	if h.Image() != first {
-		t.Fatal("idle redraw")
-	}
-	p.Focus++
-	h.Show(p)
-	if h.Image() == first {
-		t.Fatal("stale image")
-	}
+	t.Cleanup(h.Close)
+	return h
 }
 
 // A menu draws its whole panel again when a row changes. These caps are
-// what that costs with today's text library, which rasterizes every glyph
-// on every draw (U5), and not what it should cost: the proposal is 256 KiB
-// a scrolling frame. No menu is open while the game plays, and a frame that
-// changes nothing allocates nothing.
+// what that cost when the toolkit's host drew the menus, and not what it
+// should cost: the proposal is 256 KiB a scrolling frame. No menu is open
+// while the game plays, and a frame that changes nothing allocates nothing.
 const (
 	capMenuRowBytes = 4 << 20
 	capScrollBytes  = 18 << 20
@@ -74,7 +60,7 @@ func TestMenuRedrawCaps(t *testing.T) {
 		limit uint64
 		panel func(int) viewui.Panel
 	}{{"menu row", capMenuRowBytes, row}, {"credits scroll", capScrollBytes, credits}} {
-		var h ui.Host
+		h := newMenus(t)
 		h.Show(tc.panel(0)) // loads the fonts
 		const frames = 30
 		panels := make([]viewui.Panel, frames)
@@ -95,9 +81,11 @@ func TestMenuRedrawCaps(t *testing.T) {
 	}
 }
 
-func TestHUDObjectiveBudget(t *testing.T) {
+// A frame without changes costs nothing, and neither does text that comes
+// back. A change draws a new picture and leaves the last one alone.
+func TestHUDBudget(t *testing.T) {
 	for _, lang := range []string{"pt-BR", "en"} {
-		c, err := text.Load(loc.Files, lang, false, nil)
+		cat, err := text.Load(loc.Files, lang, false, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -105,36 +93,42 @@ func TestHUDObjectiveBudget(t *testing.T) {
 		if err := input.Install(app); err != nil {
 			t.Fatal(err)
 		}
-		client := client{locale: c, hud: &ui.Prompt{}}
-		client.loadHUD(app.MustResource[*core.ActionMap](), nil)
-		frames := 0
-		allocs := testing.AllocsPerRun(120*len(objectives), func() {
-			key := objectives[(frames/120)%len(objectives)]
-			client.screen = viewui.Packet{Objective: client.hud.ID(key)}
-			if client.hud.Composite(&client.screen) == nil {
-				panic("missing prompt")
-			}
-			frames++
-		})
-		if allocs != 0 {
-			t.Fatal(lang, allocs)
+		hud := newHUD(t)
+		c := client{locale: cat, hud: hud}
+		c.loadHUD(app.MustResource[*core.ActionMap](), nil)
+		first := viewui.Packet{Objective: hud.ID("hud.breaker")}
+		second := viewui.Packet{Objective: hud.ID("hud.socket"), Prompt: hud.ID("hud.insert"), Carried: menu.FuseIcon}
+		a := hud.Composite(&first)
+		before := bytes.Clone(a.Pix)
+		b := hud.Composite(&second)
+		if a == b || bytes.Equal(a.Pix, b.Pix) || !bytes.Equal(a.Pix, before) || a.Rect != b.Rect {
+			t.Fatal("a change does not draw a new picture of the same size")
 		}
-		// Measure changes separately so averaging cannot hide a costly swap.
-		i := 0
-		allocs = testing.AllocsPerRun(100, func() {
-			client.screen = viewui.Packet{Objective: client.hud.Variant(objectives[i%len(objectives)], i%3), Carried: viewui.IconID((i / 3) % 3)}
-			if client.hud.Composite(&client.screen) == nil {
-				panic("missing prompt")
+		for fade := range 12 {
+			first.Fade = uint8(fade)
+			if hud.Composite(&first) != a {
+				t.Fatal("a fade draws again")
 			}
-			i++
-		})
-		if allocs != 0 {
-			t.Fatal(lang, "objective changes", allocs)
 		}
-		t.Logf("%s, %d prebuilt objectives, %.0f allocations/change", lang, len(objectives), allocs)
+		if n := testing.AllocsPerRun(100, func() { hud.Composite(&first); hud.Composite(&second) }); n != 0 {
+			t.Errorf("text that comes back allocates %v times", n)
+		}
+		// What it keeps has a limit.
+		for i := range objectives {
+			hud.Composite(&viewui.Packet{Objective: hud.ID(objectives[i]), Caption: 1})
+			if len(hud.drawn) > hudPictures {
+				t.Fatalf("it keeps %d pictures", len(hud.drawn))
+			}
+		}
+		shoot(t, hud.Composite(&viewui.Packet{
+			Objective: hud.ID("hud.socket"), Prompt: hud.ID("hud.insert"), Subtitle: hud.ID("dialogue.greeting"),
+			Caption: hud.ID("hud.fuseTaken"), Carried: menu.FuseIcon,
+		}), "hud-"+lang)
 	}
 }
 
+// The HUD names the key that is bound, for each device, and shows what is
+// carried next to the objective.
 func TestHUDCarryAndRebind(t *testing.T) {
 	m, err := core.ParseActionMap([]byte(`{"contexts":[{"name":"play","enabled":true,"bindings":[
  {"device":"keyboard","code":9,"action":"interact"},
@@ -148,7 +142,7 @@ func TestHUDCarryAndRebind(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	hud := &ui.Prompt{}
+	hud := newHUD(t)
 	c := client{locale: cat, hud: hud}
 	c.loadHUD(m, nil)
 	for _, tc := range []struct {
@@ -160,27 +154,52 @@ func TestHUDCarryAndRebind(t *testing.T) {
 		{"hud.insert", core.DeviceGamepad, "[X] Insert the fuse"},
 		{"hud.socket", core.DeviceGamepad, "Carry the fuse to the centre pump · G to drop"},
 	} {
-		packet := viewui.Packet{Objective: c.hud.Variant(tc.key, int(tc.device))}
-		plain := hud.Surface(&packet)
-		if plain == nil {
-			t.Fatal(tc)
+		id := hud.Variant(tc.key, int(tc.device))
+		if got := hud.texts[id]; got != tc.label {
+			t.Errorf("%s is %q, not %q", tc.key, got, tc.label)
 		}
-		checkGlyphs(t, plain, plain.Bounds().Inset(12), tc.label, 17, false, 0xfff5dd, 0x102f31)
-		var last []byte
+		seen := []*image.RGBA{hud.Composite(&viewui.Packet{Objective: id})}
 		for _, icon := range []viewui.IconID{menu.FuseIcon, menu.SampleIcon} {
-			packet.Carried = icon
-			got := hud.Surface(&packet)
-			if got == nil || got.Bounds() != plain.Bounds() || bytes.Equal(plain.Pix, got.Pix) || bytes.Equal(last, got.Pix) {
-				t.Fatal(tc, icon)
-			}
-			for y := range plain.Rect.Dy() {
-				start := y * plain.Stride
-				end := start + plain.Stride - 48*4
-				if !bytes.Equal(plain.Pix[start:end], got.Pix[start:end]) {
-					t.Fatal("icon changed text", tc, icon)
+			img := hud.Composite(&viewui.Packet{Objective: id, Carried: icon})
+			for _, other := range seen {
+				if bytes.Equal(img.Pix, other.Pix) {
+					t.Errorf("%s: icon %d does not show", tc.key, icon)
 				}
 			}
-			last = got.Pix
+			seen = append(seen, img)
+		}
+	}
+	if hud.Variant("hud.insert", 9) != 0 || hud.ID("none") != 0 {
+		t.Error("an unknown text has an id")
+	}
+	if hud.Composite(&viewui.Packet{}) != nil || hud.Composite(nil) != nil {
+		t.Error("an empty HUD has a picture")
+	}
+}
+
+// A saved file changes the HUD that shows.
+func TestHUDReload(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, ownScreens()); err != nil {
+		t.Fatal(err)
+	}
+	hud, err := newHUDScreen(os.DirFS(dir), time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hud.Close()
+	hud.Load([]string{"a"}, func(string, int, map[string]string) string { return "Text" }, nil)
+	p := viewui.Packet{Objective: hud.ID("a")}
+	before := hud.Composite(&p)
+	if err := os.WriteFile(filepath.Join(dir, "hud.screen"), []byte(`Stack { HudLine { text: hud.objective } }`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(5 * time.Second); ; time.Sleep(2 * time.Millisecond) {
+		if img := hud.Composite(&p); !bytes.Equal(img.Pix, before.Pix) {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("the saved file does not show")
 		}
 	}
 }

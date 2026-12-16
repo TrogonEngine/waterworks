@@ -33,7 +33,7 @@ func (d *development) open() error {
 func (d *development) page(app *core.App, c *client) error {
 	var planned, playing atomic.Pointer[traversal]
 	var failed atomic.Pointer[string]
-	page.Set("play", js.FuncOf(func(js.Value, []js.Value) any {
+	hostPage.Set("play", js.FuncOf(func(js.Value, []js.Value) any {
 		go func() {
 			tr := &traversal{client: c}
 			var err error
@@ -45,7 +45,7 @@ func (d *development) page(app *core.App, c *client) error {
 		}()
 		return nil
 	}))
-	page.Set("state", js.FuncOf(func(js.Value, []js.Value) any {
+	hostPage.Set("state", js.FuncOf(func(js.Value, []js.Value) any {
 		var m runtime.MemStats
 		runtime.ReadMemStats(&m)
 		at := c.sim.Position()
