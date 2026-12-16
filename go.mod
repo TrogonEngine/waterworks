@@ -34,13 +34,13 @@ require (
 	github.com/trogonengine/diagnostics v0.1.0-alpha.1.0.20261214164311-8188017d648e
 	github.com/trogonengine/editor v0.1.0-alpha.5.0.20261216084317-97c127ffa33e
 	github.com/trogonengine/effects v0.1.0-alpha.1
-	github.com/trogonengine/mixer v0.1.0-alpha.3.0.20261215015819-3304940eae39
+	github.com/trogonengine/mixer v0.1.0-alpha.5
 	github.com/trogonengine/navigation v0.1.0-alpha.1
 	github.com/trogonengine/physics v0.1.0-alpha.4.0.20261216071705-836feb29e492
 	github.com/trogonengine/playtest v0.1.0-alpha.2.0.20261214100555-165e14c422f0
 	github.com/trogonengine/render v0.1.0-alpha.7.0.20261216085359-f14451db3585
 	github.com/trogonengine/text v0.1.0-alpha.7.0.20261216083830-ee78df1525bd
-	github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261215172719-12f4d64aeb63
+	github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261216103615-674ffdc1479d
 	github.com/trogonengine/ui v0.0.0-20261216082846-7b546c4c2702
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
