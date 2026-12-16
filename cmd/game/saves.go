@@ -53,6 +53,12 @@ func (s *saver) save() {
 	if s.journal.Session().Tick() == 0 {
 		return // nothing played yet
 	}
+	if !s.journal.Complete() {
+		// A panic inside a tick shuts the game down with the tick half
+		// done. The last save is worth more than this state.
+		s.log.Error("not saved: the last tick did not finish")
+		return
+	}
 	f := s.journal.Save(s.label)
 	err := s.tasks.Go("save", func(context.Context) error {
 		// The write ignores cancellation: a save that has started finishes,

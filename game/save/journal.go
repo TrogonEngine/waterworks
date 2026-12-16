@@ -42,6 +42,10 @@ func (j *Journal) Start(name string) error {
 // Session returns the journaled session.
 func (j *Journal) Session() *session.Session { return j.s }
 
+// Complete reports whether the session stands at a tick boundary the
+// journal has recorded, the only state [Journal.Save] can capture.
+func (j *Journal) Complete() bool { return j.s.Tick() == uint64(len(j.frames)) }
+
 // Step steps the session and records f. Frames must follow each other
 // tick by tick, as the client and the autopilot produce them.
 func (j *Journal) Step(f session.Frame) error {
@@ -75,13 +79,27 @@ func (j *Journal) Save(label string) *File {
 	}
 }
 
+// RestoreOptions are the host's hooks into a restore, which can take
+// seconds and run off the frame goroutine.
+type RestoreOptions struct {
+	// Prepare runs on the fresh session before its first tick.
+	Prepare func(*session.Session) error
+	// Progress runs about every ten seconds of play, with the fraction
+	// done. An error cancels the restore.
+	Progress func(float32) error
+}
+
 // Restore replays f into a fresh session and returns it with its journal,
 // ready to play on. A room load recorded in the journal is prepared and
 // staged at its activation tick, as the live game stages it from its
 // worker, so a save taken while a room was loading restores with the
 // same load pending. The state hash must match the file's, or the error
 // wraps [ErrDiverged].
-func Restore(f *File) (*Journal, error) {
+func Restore(f *File, opts ...RestoreOptions) (*Journal, error) {
+	var o RestoreOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
 	create := session.New
 	if f.Streaming {
 		create = session.NewStreaming
@@ -100,12 +118,22 @@ func Restore(f *File) (*Journal, error) {
 		_ = s.Close()
 		return nil, err
 	}
+	if o.Prepare != nil {
+		if err := o.Prepare(s); err != nil {
+			return fail(err)
+		}
+	}
 	if f.Start != "" {
 		if err := j.Start(f.Start); err != nil {
 			return fail(fmt.Errorf("%w: %w", ErrDiverged, err))
 		}
 	}
-	for _, fr := range f.Frames {
+	for i, fr := range f.Frames {
+		if o.Progress != nil && i%600 == 0 {
+			if err := o.Progress(float32(i) / float32(len(f.Frames))); err != nil {
+				return fail(err)
+			}
+		}
 		if fr.Command == session.ActivateSluice {
 			if req, ok := s.PendingRoom(); ok {
 				room, err := req.Prepare()

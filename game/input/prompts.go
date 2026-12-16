@@ -11,10 +11,13 @@ import (
 // Prompts tracks the most recently used input device for the HUD. Its zero
 // value selects keyboard. This is presentation state, never replay input.
 type Prompts struct {
-	Device  core.InputDevice
-	blurred bool
-	held    [core.DeviceGamepad + 1][core.InputCodes / 64]uint64
-	engaged [core.GamepadAxes]bool
+	Device core.InputDevice
+	// PadLabel names a gamepad button as it is printed on the player's
+	// pad. Without it, or where it has no name, buttons carry Xbox letters.
+	PadLabel func(code uint16) string
+	blurred  bool
+	held     [core.DeviceGamepad + 1][core.InputCodes / 64]uint64
+	engaged  [core.GamepadAxes]bool
 }
 
 // Observe reads one tick in event order. A held button or stick cannot
@@ -77,27 +80,42 @@ func (p Prompts) Label(m *core.ActionMap, window platform.Window, action string)
 		if !ok {
 			continue
 		}
-		switch device {
-		case core.DeviceKeyboard:
-			// U19 is optional. Use the current label on each query and never
-			// infer it from text events or change the physical action binding.
-			if w, ok := window.(interface{ KeyLabel(platform.Key) string }); ok {
-				if s := strings.TrimSpace(w.KeyLabel(code)); s != "" {
-					return s
-				}
-			}
-			return usKey(code)
-		case core.DeviceMouse:
-			if code < 5 {
-				return [...]string{"M1", "M2", "M3", "M4", "M5"}[code]
-			}
-			return fmt.Sprintf("M%d", int(code)+1)
-		case core.DeviceGamepad:
-			if code < 4 {
-				return [...]string{"A", "B", "X", "Y"}[code]
-			}
-			return fmt.Sprintf("Pad %d", int(code)+1)
+		return p.ButtonLabel(window, Button{device, code})
+	}
+	return ""
+}
+
+// ButtonLabel names a physical button as the player's own pad prints it.
+func (p Prompts) ButtonLabel(window platform.Window, b Button) string {
+	if b.Device == core.DeviceGamepad && p.PadLabel != nil {
+		if s := p.PadLabel(b.Code); s != "" {
+			return s
 		}
+	}
+	return ButtonLabel(window, b)
+}
+
+// ButtonLabel names a physical button. Keys show the character they give
+// in the current layout when the window knows it, else the US position.
+func ButtonLabel(window platform.Window, b Button) string {
+	switch b.Device {
+	case core.DeviceKeyboard:
+		// U19 is optional. Use the current label on each query and never
+		// infer it from text events or change the physical action binding.
+		if w, ok := window.(interface{ KeyLabel(platform.Key) string }); ok {
+			if s := strings.TrimSpace(w.KeyLabel(b.Code)); s != "" {
+				return s
+			}
+		}
+		return usKey(b.Code)
+	case core.DeviceMouse:
+		return fmt.Sprintf("M%d", int(b.Code)+1)
+	case core.DeviceGamepad:
+		names := [...]string{"A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Back", "Start", "LS", "RS", "Up", "Down", "Left", "Right"}
+		if int(b.Code) < len(names) {
+			return names[b.Code]
+		}
+		return fmt.Sprintf("Pad %d", int(b.Code)+1)
 	}
 	return ""
 }
@@ -125,6 +143,41 @@ func usKey(k platform.Key) string {
 		return "Ctrl"
 	case platform.KeyLeftAlt, platform.KeyRightAlt:
 		return "Alt"
+	case platform.KeyUp:
+		return "↑"
+	case platform.KeyDown:
+		return "↓"
+	case platform.KeyLeft:
+		return "←"
+	case platform.KeyRight:
+		return "→"
+	case platform.KeyCapsLock:
+		return "Caps Lock"
+	case platform.KeyInsert:
+		return "Insert"
+	case platform.KeyDelete:
+		return "Delete"
+	case platform.KeyHome:
+		return "Home"
+	case platform.KeyEnd:
+		return "End"
+	case platform.KeyPageUp:
+		return "Page Up"
+	case platform.KeyPageDown:
+		return "Page Down"
+	case platform.KeyNumpadEnter:
+		return "Num Enter"
+	}
+	if k >= platform.KeyF1 && k <= platform.KeyF12 {
+		return fmt.Sprintf("F%d", k-platform.KeyF1+1)
+	}
+	if k >= platform.KeyNumpad1 && k <= platform.KeyNumpad0 {
+		return fmt.Sprintf("Num %d", (k-platform.KeyNumpad1+1)%10)
+	}
+	if k >= platform.KeyMinus && k <= platform.KeySlash {
+		if s := "-=[]\\#;'`,./"[k-platform.KeyMinus]; s != 0 {
+			return string(s)
+		}
 	}
 	return fmt.Sprintf("HID %02X", k)
 }

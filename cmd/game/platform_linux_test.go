@@ -33,7 +33,8 @@ func TestPlatformMenu(t *testing.T) {
 	var images uint64
 	err := runClient(ctx, []string{"-platform=" + backend}, func(c *client) {
 		n := c.window.Stats().Images
-		if n < 3 || c.menu.Screen() != menu.Main || c.panel.Image() == nil {
+		// A software driver's notice may already cover the main menu.
+		if screen := c.menu.Screen(); n < 3 || screen != menu.Main && screen != menu.Notice || c.panel.Image() == nil {
 			return
 		}
 		images = n

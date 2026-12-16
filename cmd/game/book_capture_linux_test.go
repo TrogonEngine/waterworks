@@ -132,6 +132,13 @@ func bookCaptures(t *testing.T, name string) {
 		}
 		openPanel = panel
 		src := c.panel.Image()
+		if src != nil && src.Bounds() != panel.Bounds() {
+			// A screen file draws the book in the middle of its canvas.
+			at := src.Bounds().Size().Sub(panel.Bounds().Size()).Div(2)
+			book := image.NewRGBA(panel.Bounds())
+			draw.Draw(book, book.Rect, src, at, draw.Src)
+			src = book
+		}
 		if src == nil || src.Bounds() != panel.Bounds() || !bytes.Equal(src.Pix, panel.Pix) {
 			return fmt.Errorf("%s does not match the presented UI", line)
 		}

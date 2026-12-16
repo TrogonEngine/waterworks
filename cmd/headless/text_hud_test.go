@@ -22,7 +22,7 @@ import (
 	"github.com/trogonengine/waterworks/assets/loc"
 )
 
-// Exercise the same catalog, prompt cache and packet compositor as cmd/game.
+// Exercise the catalog and a HUD of the toolkit on the GPU.
 func textHUD(t *testing.T, locale string) *image.RGBA {
 	t.Helper()
 	c, err := text.Load(loc.Files, locale, false, nil)

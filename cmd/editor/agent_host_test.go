@@ -16,6 +16,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -26,13 +27,17 @@ import (
 
 // editorHost is a running editor serving the agent API.
 type editorHost struct {
-	dir, socket, tokens, audit string
-	out                        bytes.Buffer
+	dir, root, socket, tokens, audit string
+	out                              bytes.Buffer
 }
 
 // startEditorHost builds the editor with the agentapi tag and runs it
-// under xvfb-run on a copy of the project rooms.
-func startEditorHost(t *testing.T) *editorHost {
+// under xvfb-run on a copy of the project rooms, with waterworks.scene open.
+func startEditorHost(t *testing.T) *editorHost { return startEditorOn(t, "waterworks.scene", nil) }
+
+// startEditorOn is [startEditorHost] with another scene open, replaced by
+// content unless that is nil.
+func startEditorOn(t *testing.T, scene string, content []byte) *editorHost {
 	t.Helper()
 	agenthost.Available(t)
 	xvfb, err := exec.LookPath("xvfb-run")
@@ -44,15 +49,29 @@ func startEditorHost(t *testing.T) *editorHost {
 	}
 	bin := filepath.Join(t.TempDir(), "editor")
 	agenthost.Build(t, bin, ".", "agentapi")
-	h := &editorHost{dir: agenthost.SocketDir(t)}
+	h := &editorHost{dir: agenthost.SocketDir(t), root: t.TempDir()}
 	h.socket, h.tokens, h.audit = filepath.Join(h.dir, "agent.sock"), filepath.Join(h.dir, "tokens.json"), filepath.Join(h.dir, "audit.log")
 	agenthost.WriteTokens(t, h.tokens, append([]agenthost.TokenEntry{
 		{AgentID: "builder", Token: agenthost.Token, Scopes: agenthost.BuilderScopes},
+		{AgentID: "depot", Token: agenthost.Token + "-depot", Scopes: []agent.Scope{agent.ScopeRead, agent.ScopeSim, agent.ScopeCapture, agent.ScopeFiles, agent.EditScope("depot.scene")}},
+		{AgentID: "claude", Token: agenthost.Token + "-claude", Scopes: []agent.Scope{agent.ScopeRead, agent.ScopeCapture, agent.EditScope("waterworks.scene")}},
 	}, agenthost.Writers...)...)
-	root := t.TempDir()
-	copyWindowProject(t, root)
-	cmd := exec.Command(xvfb, "-a", "-s", "-screen 0 1440x900x24", bin, "-project", root, "-scene", "waterworks.scene",
+	copyWindowProject(t, h.root)
+	if err := os.CopyFS(filepath.Join(h.root, "assets", "rooms", "room1"), os.DirFS(filepath.Join("..", "..", "assets", "rooms", "room1"))); err != nil {
+		t.Fatal(err)
+	}
+	if content != nil {
+		if err := os.WriteFile(filepath.Join(h.root, scene), content, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(h.root, "testdata", "scenarios", "refgame"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(xvfb, "-a", "-s", "-screen 0 1440x900x24 -fbdir "+h.dir, bin, "-project", h.root, "-scene", scene,
 		"-agent-socket", h.socket, "-token-file", h.tokens, "-agent-audit", h.audit)
+	// The window prefers Wayland, which would be the desktop running the test.
+	cmd.Env = slices.DeleteFunc(os.Environ(), func(v string) bool { return strings.HasPrefix(v, "WAYLAND_DISPLAY=") })
 	cmd.Stdout, cmd.Stderr = &h.out, &h.out
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	if err := cmd.Start(); err != nil {

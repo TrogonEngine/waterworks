@@ -28,7 +28,8 @@ type stockView struct {
 	signs   [12][]gfx.Instance
 	signAt  [12]int // each rack's instance in the last packet
 	focused [6][]gfx.Instance
-	reach   int // 1 + the index in session.Carriable() within reach, or 0
+	sample  uuid.UUID // the mesh of the bottle the Keeper carries
+	reach   int       // 1 + the index in session.Carriable() within reach, or 0
 }
 
 func (c *View) Streaming(sim *session.Session) bool {
@@ -235,7 +236,10 @@ func (v *stockView) pose(ctx *core.SystemCtx, st world.Store, sim *session.Sessi
 	}
 	v.reach = sim.Reachable() + 1
 	all := session.Carriable()
-	meshes.Get(v.carried).Mesh = testscene.MeshGUID(bottleShape(all[0])).UUID()
+	if v.sample == (uuid.UUID{}) {
+		v.sample = testscene.MeshGUID(bottleShape(all[0])).UUID() // hashes a name
+	}
+	meshes.Get(v.carried).Mesh = v.sample
 	if n := sim.Carried(); n >= 0 {
 		carried.Position = hand
 		carried.Scale = bottleScale()

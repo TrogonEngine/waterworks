@@ -52,9 +52,12 @@ func projectScenes() map[string]headless.Scene {
 
 func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 	route := fs.String("route", "", "render the final game camera of a Waterworks scenario")
+	every := fs.Uint64("route-every", 0, "with -route: draw one tick in this many on the way, not only the last")
+	profile := fs.String("route-profile", "", "with -route: write a CPU profile of the way to this file")
 	replay := addReplayFlags(fs)
 	scenarios := addScenarioFlags(fs)
 	farm := addFarmFlags(fs)
+	soak := addSoakFlags(fs)
 	return func(o *headless.Options) (bool, error) {
 		if farm(o) {
 			return true, serveFarmWorker()
@@ -66,20 +69,25 @@ func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 		if handled, err := replay(); handled {
 			return true, err
 		}
-		return false, configureRoute(o, *route, nil)
+		if handled, err := soak(); handled {
+			return true, err
+		}
+		if *route == "" && (*every != 0 || *profile != "") {
+			return true, errors.New("-route-every and -route-profile need a -route")
+		}
+		return false, configureRoute(o, routeHost{file: *route, every: *every, profile: *profile})
 	}
 }
 
-func configureRoute(o *headless.Options, path string, probe routeProbe) error {
-	if path == "" {
+func configureRoute(o *headless.Options, host routeHost) error {
+	if host.file == "" {
 		return nil
 	}
 	if o.Scene != "" && o.Scene != "cubes" {
 		return errors.New("-route and -scene cannot be combined")
 	}
-	host := &routeHost{file: path, probe: probe}
 	o.WorldAssets = testscene.WaterworksAssets()
-	o.Plugins = []core.Plugin{host}
+	o.Plugins = []core.Plugin{&host}
 	o.Build = host.capture
 	return nil
 }

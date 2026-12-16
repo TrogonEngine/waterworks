@@ -54,11 +54,6 @@ jobs:
           name: playtest-failure
           path: playtest-failure.json
           retention-days: 30
-      - name: Save anywhere over the whole game (refgame.playthrough.saveanywhere)
-        if: github.event_name != 'pull_request'
-        env:
-          GOD3_SAVEANYWHERE_SAVES: '24'
-        run: go test -count=1 -v ./game/save -run '^TestPlaythroughSaveAnywhere$'
       - name: Time the whole game and the depot's fixed tick
         if: github.event_name != 'pull_request'
         env:

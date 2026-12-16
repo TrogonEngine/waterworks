@@ -75,12 +75,12 @@ func TestHoverDoesNotStealPadFocus(t *testing.T) {
 	tick(t, h.app, core.InputEvent{Kind: core.InputPress, Device: core.DeviceGamepad, Code: 13})
 	menu.Tick(h.ui, h.bindings, &p, false, -1)
 	panel := menu.Panel(c, p)
-	panel.Hover(2)
-	if panel.Focus != 1 || !panel.Items[2].Hovered {
+	panel.Hover(3)
+	if panel.Focus != 2 || !panel.Items[3].Hovered {
 		t.Fatal(panel)
 	}
 	tick(t, h.app, core.InputEvent{Kind: core.InputPress, Device: core.DeviceGamepad, Code: 0})
-	r := menu.Tick(h.ui, h.bindings, &p, false, 2)
+	r := menu.Tick(h.ui, h.bindings, &p, false, 3)
 	if r.Quit || menu.Screen() != ui.Settings {
 		t.Fatal("hover changed activation target")
 	}
@@ -107,6 +107,7 @@ func TestNavRepeat(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h := menuApp(t)
 			var menu ui.Menu
+			menu.Saved = ui.GoodSave // every row can take the focus
 			p := settings.Defaults("en")
 			previous := menu.Panel(c, p).Focus
 			moves := 0
@@ -119,7 +120,7 @@ func TestNavRepeat(t *testing.T) {
 				menu.Tick(h.ui, h.bindings, &p, false, -1)
 				current := menu.Panel(c, p).Focus
 				if current != previous {
-					if current != (previous+1)%3 || (moves == 0 && i != 0) || (moves == 1 && i != 24) {
+					if current != (previous+1)%5 || (moves == 0 && i != 0) || (moves == 1 && i != 24) {
 						t.Fatalf("tick %d: move %d from %d to %d", i, moves+1, previous, current)
 					}
 					moves++

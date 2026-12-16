@@ -1,12 +1,11 @@
 package main
 
 import (
-	"encoding/binary"
-	"errors"
 	"log/slog"
 	"testing"
 	"time"
 
+	"github.com/trogonengine/waterworks/cmd/internal/dbus"
 	"github.com/trogonengine/waterworks/game/save"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -17,48 +16,27 @@ type inhibitor struct{ what, who, why, mode string }
 // listInhibitors calls logind's ListInhibitors, a(ssssuu).
 func listInhibitors(t *testing.T) []inhibitor {
 	t.Helper()
-	c, err := dialSystemBus(time.Second)
+	c, err := dbus.DialSystem(time.Second)
 	if err != nil {
 		t.Skipf("no system bus: %v", err)
 	}
 	defer c.Close()
-	body, fds, err := c.call("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "ListInhibitors", "", nil)
-	closeFDs(fds)
+	m, err := c.Call("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "ListInhibitors")
 	if err != nil {
 		t.Skipf("no logind: %v", err)
 	}
-	if len(body) < 4 {
-		t.Fatal("short reply")
-	}
-	n := int(binary.LittleEndian.Uint32(body))
-	pos := 8 // array length, then padding to the struct alignment
-	end := pos + n
-	str := func() (string, error) {
-		pos = (pos + 3) &^ 3
-		if pos+4 > len(body) {
-			return "", errors.New("short")
-		}
-		l := int(binary.LittleEndian.Uint32(body[pos:]))
-		if pos+4+l+1 > len(body) {
-			return "", errors.New("short")
-		}
-		s := string(body[pos+4 : pos+4+l])
-		pos += 4 + l + 1
-		return s, nil
-	}
+	dbus.CloseFDs(m.FDs)
+	d := dbus.Decoder{B: m.Body}
+	n := int(d.Uint32())
+	d.Pad(8) // array elements are structs
 	var out []inhibitor
-	for pos < end {
-		pos = (pos + 7) &^ 7
-		var f [4]string
-		for i := range f {
-			s, err := str()
-			if err != nil {
-				t.Fatal(err)
-			}
-			f[i] = s
+	for end := d.Pos() + n; d.Pos() < end; d.Pad(8) {
+		out = append(out, inhibitor{d.String(), d.String(), d.String(), d.String()})
+		d.Uint32() // uid
+		d.Uint32() // pid
+		if d.Failed() {
+			t.Fatal("short reply")
 		}
-		pos = (pos+3)&^3 + 8 // uid, pid
-		out = append(out, inhibitor{f[0], f[1], f[2], f[3]})
 	}
 	return out
 }
