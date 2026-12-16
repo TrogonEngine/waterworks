@@ -177,6 +177,53 @@ class Files {
   }
 }
 
+// Pads puts the state of the gamepads in one buffer, which the game copies
+// once a frame. cmd/internal/gamepad/web.go has the other half of the
+// layout and gives the numbers their meaning.
+const padSlots = 8, padButtons = 17, padAxes = 4;
+
+class Pads {
+  constructor(pressed) {
+    this.state = new Float32Array(padSlots * (1 + 2 * padButtons + padAxes));
+    this.bytes = new Uint8Array(this.state.buffer);
+    this.list = [];
+    this.onpress = pressed;
+    this.down = 0;
+  }
+
+  // read returns false where there can be no pads: the browser has no
+  // Gamepad API, or the page that embeds this one does not allow it.
+  read() {
+    try {
+      this.list = navigator.getGamepads() ?? [];
+    } catch {
+      return false;
+    }
+    let at = 0;
+    let down = 0;
+    for (let i = 0; i < padSlots; i++) {
+      const pad = this.list[i];
+      const connected = pad?.connected;
+      this.state[at++] = !connected ? 0 : pad.mapping === "standard" ? 2 : 1;
+      for (let j = 0; j < padButtons; j++) {
+        const button = connected ? pad.buttons[j] : undefined;
+        this.state[at++] = button?.pressed ? 1 : 0;
+        this.state[at++] = button?.value ?? 0;
+        if (button?.pressed) down++;
+      }
+      for (let j = 0; j < padAxes; j++) this.state[at++] = connected ? (pad.axes[j] ?? 0) : 0;
+    }
+    // The game is in the middle of a frame; report the press after it.
+    if (down > this.down) queueMicrotask(this.onpress);
+    this.down = down;
+    return true;
+  }
+
+  id(i) {
+    return String(this.list[i]?.id);
+  }
+}
+
 const settingsKey = "waterworks.settings";
 
 // start loads and runs the game a build describes.
@@ -190,6 +237,7 @@ export async function start(build) {
   const host = (globalThis.waterworks = {
     pak: new Pak(build),
     files: new Files(),
+    pads: new Pads(() => host.pressed()),
     silent: true,
     onchange: () => {},
     loadSettings() {
@@ -266,14 +314,17 @@ function followTab(host) {
       host.onchange("silent");
     }
   };
+  const acted = (unknown) => {
+    // Escape alone, for one, is no gesture. A touch is when it ends.
+    gesture ||= navigator.userActivation ? navigator.userActivation.hasBeenActive : unknown;
+    update();
+    if (gesture) host.onchange("gesture");
+  };
   for (const type of ["pointerdown", "pointerup", "keydown"]) {
-    addEventListener(type, () => {
-      // Escape alone, for one, is no gesture. A touch is when it ends.
-      gesture ||= navigator.userActivation ? navigator.userActivation.hasBeenActive : true;
-      update();
-      if (gesture) host.onchange("gesture");
-    }, { capture: true });
+    addEventListener(type, () => acted(true), { capture: true });
   }
+  // A pad's button sends no event, and is a gesture in some browsers only.
+  host.pressed = () => acted(false);
   document.addEventListener("visibilitychange", () => {
     update();
     if (document.hidden) host.onchange("hidden");

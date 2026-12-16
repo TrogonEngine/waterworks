@@ -27,6 +27,12 @@ type Source interface {
 	Run(ctx context.Context, emit func(Event)) error
 }
 
+// sampler is a [Source] whose pads have a state to look at instead of events
+// to wait for. The plugin calls sample once a frame, so Run must not emit.
+type sampler interface {
+	sample(emit func(Event))
+}
+
 // Config configures the plugin. The zero Config is the default.
 type Config struct {
 	Logger *slog.Logger // nil discards
@@ -44,6 +50,8 @@ type Plugin struct {
 	cfg  Config
 	log  *slog.Logger
 	feed feeder // frame goroutine only
+
+	sample func() // nil if the source sends events by itself
 
 	mu       sync.Mutex
 	queue    []Event
@@ -71,6 +79,10 @@ func New(cfg Config) *Plugin {
 		cfg.Source = newSystemSource(cfg.Logger, func(d *Device) bool { return db.Find(d) != nil })
 	}
 	p := &Plugin{cfg: cfg, log: cfg.Logger}
+	if s, ok := cfg.Source.(sampler); ok {
+		emit := p.enqueue // once: a method value allocates
+		p.sample = func() { s.sample(emit) }
+	}
 	p.SetDeadzone(DefaultDeadzone)
 	p.feed = feeder{db: db, deadzone: DefaultDeadzone}
 	return p
@@ -135,6 +147,9 @@ func (p *Plugin) enqueue(e Event) {
 
 // poll runs on the frame, before its ticks.
 func (p *Plugin) poll(app *core.App) {
+	if p.sample != nil {
+		p.sample()
+	}
 	p.mu.Lock()
 	q, overflow := p.queue, p.overflow
 	p.queue, p.overflow = p.spare[:0], false

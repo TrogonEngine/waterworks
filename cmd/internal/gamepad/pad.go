@@ -70,6 +70,9 @@ const (
 	// Hidden is a pad that is still there but no longer read, because
 	// Steam Input now shows a virtual one for it.
 	Hidden
+	// Resumed is a pad that was not read for a while, as in a hidden tab.
+	// Axes holds the axes. Whatever is held gives nothing until let go.
+	Resumed
 	// Disconnected is a pad that is gone.
 	Disconnected
 )
@@ -287,6 +290,9 @@ func (f *feeder) handle(e Event) (disconnected bool) {
 			p.axes = e.Axes
 		}
 		p.reset(e.Axes)
+	case e.Kind == Resumed:
+		p.reset(e.Axes)
+		f.hold(p.state(f.deadzone))
 	case e.Kind == Hidden, e.Kind == Disconnected:
 		f.pads = slices.Delete(f.pads, i, i+1)
 		used := p == f.last

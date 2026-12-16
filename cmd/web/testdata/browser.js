@@ -91,6 +91,38 @@ const hide = (page, hidden) => run(page, (hidden) => {
   document.dispatchEvent(new Event("visibilitychange"));
 }, hidden);
 
+// plug gives the page a fake pad: navigator.getGamepads answers with a new
+// object each time, as Chromium does, from what hold last set. No pad, or
+// one that cannot be read, is null or "refused".
+const plug = (page, pad) => run(page, (pad) => {
+  globalThis.fakePad = pad;
+  navigator.getGamepads = () => {
+    const p = globalThis.fakePad;
+    if (p === "refused") throw new DOMException("not allowed here", "SecurityError");
+    if (!p) return [null, null, null, null];
+    return [null, {
+      id: p.id, index: 1, connected: true, mapping: p.mapping, timestamp: performance.now(),
+      buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: p.down.includes(i), touched: false, value: p.down.includes(i) ? 1 : 0 })),
+      axes: [...p.axes],
+    }, null, null];
+  };
+}, pad && pad !== "refused" ? { mapping: "standard", down: [], axes: [0, 0, 0, 0], ...pad } : pad);
+const hold = (page, down, axes = [0, 0, 0, 0]) => run(page, ([down, axes]) => {
+  Object.assign(globalThis.fakePad, { down, axes });
+}, [down, axes]);
+
+// ticks waits for the game to run a few, and returns its state.
+async function ticks(page) {
+  const { clock } = await until(page, "state", () => true);
+  return until(page, "ticks", (s) => s.clock >= clock + 10, 20);
+}
+async function tap(page, button) {
+  await hold(page, [button]);
+  await ticks(page);
+  await hold(page, []);
+  return ticks(page);
+}
+
 // damage cuts each named save short. It closes the game first, from
 // an empty page of the same origin: a closing game may save once more.
 async function damage(context, page, url, names) {
@@ -267,6 +299,106 @@ async function damage(context, page, url, names) {
     await page.waitForTimeout(500);
     await page.keyboard.press("Enter");
     assert.equal(await message(page), "ended");
+    await context.close();
+
+    step("a gamepad alone, with no gesture on the page");
+    context = await browser.newContext({ viewport });
+    page = await open(context, dev);
+    const ignored = [];
+    page.on("console", (m) => { if (m.text().includes("gamepad: ignored")) ignored.push(m.text()); });
+    await ready(page);
+    await run(page, () => {
+      waterworks.steady();
+      // A headless browser grants the lock without a gesture. Others refuse.
+      HTMLCanvasElement.prototype.requestPointerLock = () => {
+        globalThis.refused = true;
+        return Promise.reject(new DOMException("no gesture", "NotAllowedError"));
+      };
+    });
+    const south = 0, start = 9, down = 13;
+    const dualSense = { id: "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)" };
+    await plug(page, { id: "Flight Stick (Vendor: 044f Product: b10a)", mapping: "", down: [down] });
+    s = await ticks(page);
+    assert.equal(ignored.length, 1, "a pad that is not standard is logged once");
+    const first = s.focus;
+    await plug(page, null);
+    await ticks(page);
+    await plug(page, { ...dualSense, down: [south] });
+    s = await ticks(page);
+    assert.equal(s.screen, main, "the press that shows the pad started a game");
+    assert.equal(s.south, "\u00d7", "the prompts of a DualSense");
+    await hold(page, []);
+    await ticks(page);
+    s = await tap(page, down);
+    assert.notEqual(s.focus, first, "the d-pad moves the focus");
+    await hold(page, [], [0, -1, 0, 0]);
+    s = await until(page, "the stick to move the focus back", (s) => s.focus === first, 20);
+    await hold(page, []);
+    await ticks(page);
+    await tap(page, south); // New game
+    await until(page, "play", (s) => s.screen === play, 120);
+    let from = await ticks(page);
+    await hold(page, [], [0, -1, 0, 0]);
+    await until(page, "the Keeper to walk", (s) => Math.hypot(s.x - from.x, s.z - from.z) > 0.3, 60);
+    await hold(page, []);
+    s = await ticks(page);
+    assert.equal(s.screen, play);
+    assert(await run(page, () => globalThis.refused && !document.pointerLockElement), "the pointer was not asked for");
+    assert.equal(await run(page, () => navigator.userActivation.hasBeenActive), false);
+    assert.equal(s.starts, 0, "audio started without a gesture");
+    // Where a pad's button is a gesture it sends no event either.
+    await page.cdp.send("Runtime.evaluate", { expression: "0", userGesture: true });
+    assert.equal((await ticks(page)).starts, 0);
+    await tap(page, start);
+    await until(page, "pause menu and sound", (s) => s.screen === paused && s.starts === 1, 20);
+    await tap(page, south); // Resume
+    await until(page, "play", (s) => s.screen === play, 20);
+
+    step("a gamepad is ignored while the page is not in use, and until let go");
+    await run(page, () => document.querySelector("canvas").blur());
+    await until(page, "the pause menu without the focus", (s) => s.screen === paused, 20);
+    await ticks(page);
+    await hold(page, [start], [1, 0, 0, 0]);
+    s = await ticks(page);
+    assert.deepEqual([s.screen, s.axis], [paused, 0], "input without the focus");
+    await run(page, () => document.querySelector("canvas").focus());
+    s = await ticks(page);
+    assert.deepEqual([s.screen, s.axis], [paused, 0], "input held from before the focus");
+    await hold(page, []);
+    await ticks(page);
+    await hold(page, [], [1, 0, 0, 0]);
+    await until(page, "the stick to count again", (s) => s.axis === 1, 20);
+    await hold(page, []);
+    await ticks(page);
+    await tap(page, start); // Resume
+    await until(page, "play", (s) => s.screen === play, 20);
+    await hide(page, true);
+    await hold(page, [south], [0, 1, 0, 0]);
+    await page.waitForTimeout(200);
+    await hide(page, false);
+    await until(page, "pause", (s) => s.screen === paused, 20);
+    const entered = (await ticks(page)).focus;
+    s = await ticks(page);
+    assert.deepEqual([s.screen, s.focus], [paused, entered], "input held from a hidden tab");
+    await hold(page, []);
+    await ticks(page);
+    await tap(page, south);
+    await until(page, "play", (s) => s.screen === play, 20);
+
+    step("a gamepad that goes away pauses");
+    for (const [how, away] of [
+      ["unplugged", () => plug(page, null)],
+      ["replaced between two frames", () => run(page, () => dispatchEvent(Object.assign(new Event("gamepaddisconnected"), { gamepad: { index: 1 } })))],
+      ["refused", () => plug(page, "refused")],
+    ]) {
+      await away();
+      await until(page, `the notice of a pad ${how}`, (s) => s.screen === notice, 20);
+      await plug(page, dualSense);
+      await ticks(page);
+      await tap(page, south);
+      await until(page, "play", (s) => s.screen === play, 20);
+    }
+    await page.screenshot({ path: path.join(shots, "gamepad.png") });
     await context.close();
 
     step("a canvas wider than a texture may be");
