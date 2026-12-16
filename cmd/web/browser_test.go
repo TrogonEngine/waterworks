@@ -22,7 +22,8 @@ const (
 
 // TestBrowser plays rooms 1 to 3 in Chromium: sound after the first
 // gesture, the route with real frames, a save that survives a reload, the
-// previous save when that one is damaged, and the gates above.
+// previous save when that one is damaged, a fake gamepad from the menu to
+// its disconnect, and the gates above.
 //
 // It needs node and Playwright with its Chromium (NODE_PATH names the
 // directory Playwright is in), so it runs on request only:

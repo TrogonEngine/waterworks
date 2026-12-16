@@ -12,6 +12,7 @@ import (
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
@@ -28,8 +29,9 @@ func (d *development) open() error {
 	return err
 }
 
-// page gives the page's tests the game's state, and play, which starts the
-// route with device events as the live benchmark does.
+// page gives the page's tests the game's state, play, which starts the route
+// with device events as the live benchmark does, and steady, which keeps the
+// notice about a slow machine from pausing a game played by hand.
 func (d *development) page(app *core.App, c *client) error {
 	var planned, playing atomic.Pointer[traversal]
 	var failed atomic.Pointer[string]
@@ -45,6 +47,10 @@ func (d *development) page(app *core.App, c *client) error {
 		}()
 		return nil
 	}))
+	hostPage.Set("steady", js.FuncOf(func(js.Value, []js.Value) any {
+		c.slow.done = true
+		return nil
+	}))
 	hostPage.Set("state", js.FuncOf(func(js.Value, []js.Value) any {
 		var m runtime.MemStats
 		runtime.ReadMemStats(&m)
@@ -54,6 +60,10 @@ func (d *development) page(app *core.App, c *client) error {
 			"x": at[0], "z": at[2], "hash": fmt.Sprintf("%016x", c.sim.Hash()),
 			"heap": m.HeapAlloc, "sys": m.Sys, "gcs": m.NumGC, "frames": c.window.Stats().Images,
 			"saves": c.saves.count(), "saved": int(c.menu.Saved),
+			"focus": c.menu.Panel(c.locale, c.prefs).Focus, "axis": c.app.Input().Snapshot().Axis(0),
+		}
+		if label := c.prompts.PadLabel; label != nil {
+			s["south"] = label(gamepad.ButtonSouth)
 		}
 		if c.output != nil {
 			a := c.output.Stats()
@@ -71,6 +81,8 @@ func (d *development) page(app *core.App, c *client) error {
 		}
 		for k, v := range s {
 			switch v := v.(type) {
+			case float32:
+				s[k] = float64(v)
 			case uint64:
 				s[k] = float64(v)
 			case uint32:

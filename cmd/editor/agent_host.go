@@ -88,6 +88,7 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
 		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios, Farm: cfg.Farm,
 		ReloadScene: cfg.ReloadScene, ReloadAssets: cfg.ReloadAssets,
+		Screen: agentScreen(cfg.Root),
 	}), nil
 }
 

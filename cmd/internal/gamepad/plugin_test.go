@@ -320,6 +320,29 @@ func TestDisconnectReleases(t *testing.T) {
 	}
 }
 
+// TestDisconnectIdle: a pad that lies unused beside another one goes away
+// unreported, and the prompts keep the symbols of the one in use.
+func TestDisconnectIdle(t *testing.T) {
+	r := newRig(t)
+	r.connect("idle", Xbox)
+	r.connect("used", PlayStation)
+	r.connect("other", Xbox)
+	r.key("used", btnSouth, 1)
+	r.tick()
+	for _, id := range []string{"other", "idle"} {
+		r.emit(Event{Kind: Disconnected, Pad: id})
+		r.tick()
+		if r.p.TakeDisconnect() || r.p.Family() != PlayStation {
+			t.Errorf("%s gone: reported, or family %s", id, r.p.Family())
+		}
+	}
+	r.emit(Event{Kind: Disconnected, Pad: "used"})
+	r.tick()
+	if !r.p.TakeDisconnect() {
+		t.Error("the pad in use went away unreported")
+	}
+}
+
 func TestFamilyFollowsLastUsed(t *testing.T) {
 	r := newRig(t)
 	want := func(f Family) {

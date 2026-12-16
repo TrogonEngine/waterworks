@@ -151,7 +151,7 @@ func (c *client) followPage(app *core.App) error {
 	// Escape releases the pointer, and the browser keeps that key press to
 	// itself. Pause as the key would have, and for a tab that was hidden.
 	return app.AddSystem(core.FixedUpdate, core.System{
-		Name: "client.page_pause", After: []string{"input.actions"}, Before: []string{"client.controls"},
+		Name: "client.page_pause", After: []string{"client.device_pause"}, Before: []string{"client.controls"},
 		ReadsRes:  core.Types(core.T[*core.ActionMap]()),
 		WritesRes: core.Types(core.T[*core.ActionSnapshot]()),
 		Run: func(ctx *core.SystemCtx) {
