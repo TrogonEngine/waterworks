@@ -6,6 +6,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"time"
 
@@ -29,7 +30,7 @@ type development struct {
 	route                    *autopilot.Scenario
 	record, replay, scenario string
 	measureUI, stretch, demo bool
-	testLocale               string
+	testLocale, screenDir    string
 	seconds                  time.Duration
 	file                     *os.File
 	recorder                 *session.Recorder
@@ -50,8 +51,19 @@ func (d *development) flags(fs *flag.FlagSet) {
 	fs.BoolVar(&d.demo, "demo", false, "exercise entry hall movement, pause, audio and resume with scripted input")
 	fs.BoolVar(&d.stretch, "pseudo", false, "expand and bracket UI labels")
 	fs.StringVar(&d.testLocale, "test-locale", "", "use a test-only catalogue from testdata/loc over English (ar, he)")
+	fs.StringVar(&d.screenDir, "screens", "", "read the menus and the HUD from a folder, such as cmd/game/screens, and show changes when it is saved")
 	fs.DurationVar(&d.seconds, "duration", 0, "stop after a duration (e.g. 10s)")
 }
+
+// screens returns the folder with the screen files, and how often to look for
+// changes.
+func (d *development) screens() (files fs.FS, every time.Duration) {
+	if d.screenDir == "" {
+		return ownScreens(), 0
+	}
+	return os.DirFS(d.screenDir), 250 * time.Millisecond
+}
+
 func (d *development) playback() (bool, error) {
 	if d.musicPath != "" && (d.scenario != "" || d.replay != "") {
 		return true, errors.New("-music requires a windowed session")

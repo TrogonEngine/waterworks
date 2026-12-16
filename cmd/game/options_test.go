@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"image"
 	"strings"
 	"testing"
@@ -14,7 +15,7 @@ import (
 )
 
 func useGameHUD(g *nullGame) *gameHUD {
-	h := &gameHUD{}
+	h := &gameHUD{hudScreen: newHUD(g.t)}
 	g.hud = h
 	g.loadHUD(g.app.MustResource[*core.ActionMap](), nil)
 	g.shown = g.prefs
@@ -25,7 +26,10 @@ func useGameHUD(g *nullGame) *gameHUD {
 func TestLanguageSwitchRelayout(t *testing.T) {
 	g := newNullGame(t, "en")
 	h := useGameHUD(g)
-	english := h.Image(h.ID("hud.north"))
+	line := func(h *gameHUD) *image.RGBA {
+		return h.Composite(&ui.Packet{Objective: h.ID("hud.north"), Subtitle: h.ID("dialogue.greeting")})
+	}
+	english := line(h)
 	g.step()
 	g.row("menu.settings")
 	g.row("settings.language")
@@ -34,8 +38,9 @@ func TestLanguageSwitchRelayout(t *testing.T) {
 	if g.prefs.Language != "pt-BR" || g.host.Panel.Title != "Idioma" || g.host.Panel.Items[1].Value != 1 {
 		t.Fatal(g.host.Panel)
 	}
-	if now := h.Image(h.ID("hud.north")); now == english || now.Rect == english.Rect {
-		t.Fatal("the HUD kept the English texts or their width")
+	// The HUD is the one of a game that started in Portuguese.
+	if now := line(h); bytes.Equal(now.Pix, english.Pix) || !bytes.Equal(now.Pix, line(useGameHUD(newNullGame(t, "pt-BR"))).Pix) {
+		t.Fatal("the HUD kept the English texts or their layout")
 	}
 	g.row("language.en")
 	if g.host.Panel.Title != "Language" {
@@ -131,6 +136,37 @@ func TestSubtitleStyle(t *testing.T) {
 	}
 	if inkRows(h.Composite(&subtitle)) == 0 {
 		t.Fatal("no text")
+	}
+}
+
+// Texts that have to be shaped go to the toolkit's HUD, with the same
+// subtitle style and the pictures of the screen file.
+func TestHUDShapedText(t *testing.T) {
+	h := &gameHUD{hudScreen: newHUD(t)}
+	keys := []string{"hud.socket", "dialogue.greeting"}
+	load := func(text string) {
+		h.Load(keys, func(string, int, map[string]string) string { return text }, nil)
+	}
+	load("\u0627\u0628\u062f\u0623")
+	if h.shaped == nil || h.ID("hud.socket") == 0 {
+		t.Fatal("Arabic is not from the HUD that shapes it")
+	}
+	packet := ui.Packet{Objective: h.ID("hud.socket")}
+	empty := bytes.Clone(h.Composite(&packet).Pix)
+	if !bytes.Equal(empty, h.shaped.Composite(&packet).Pix) {
+		t.Fatal("not the picture of that HUD")
+	}
+	packet.Carried = menu.FuseIcon
+	if bytes.Equal(h.Composite(&packet).Pix, empty) {
+		t.Fatal("what is carried does not show")
+	}
+	h.style(settings.Access{SubtitleSize: 2, SubtitleBackground: true}, func(string, int, map[string]string) string { return "\u0627\u0628\u062f\u0623" })
+	if img := h.Composite(&ui.Packet{Subtitle: h.ID("dialogue.greeting")}); img == nil || inkRows(img) == 0 {
+		t.Fatal("no large subtitle")
+	}
+	load("Start")
+	if h.shaped != nil || h.Composite(&ui.Packet{Objective: h.ID("hud.socket")}).Rect.Dx() != hudWidth {
+		t.Fatal("the screen file does not come back")
 	}
 }
 

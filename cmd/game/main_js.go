@@ -38,7 +38,7 @@ const heapBudget = 256 << 20
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "game:", err)
-		page.Call("failed", err.Error())
+		hostPage.Call("failed", err.Error())
 		os.Exit(1)
 	}
 }
@@ -46,7 +46,7 @@ func main() {
 func run() (err error) {
 	debug.SetMemoryLimit(heapBudget)
 	log := slog.New(core.NewRedactHandler(slog.NewTextHandler(os.Stderr, nil)))
-	pak := page.Get("pak")
+	pak := hostPage.Get("pak")
 	content.Use(pagePak{pak}, pak.Get("size").Int())
 
 	var dev development
@@ -93,17 +93,28 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
+	files, every := dev.screens()
+	menus, err := newScreenHost(newPanelHost(), files, every)
+	if err != nil {
+		return err
+	}
+	defer menus.Close()
+	hud, err := newHUDScreen(files, every)
+	if err != nil {
+		return err
+	}
+	defer hud.Close()
 	c := &client{
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  "stereo", loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
-		locale: cat, dev: &dev, panel: newPanelHost(), hud: &gameHUD{}, monitor: sim.ScriptMonitor(),
+		locale: cat, dev: &dev, panel: menus, hud: &gameHUD{hudScreen: hud}, monitor: sim.ScriptMonitor(),
 	}
 	live = func() *session.Session { return c.sim }
 	if c.menu.Licences, err = creditLines(); err != nil {
 		return err
 	}
 	c.saves = newSaver(journal, "", c.buildLabel, log)
-	c.saves.slot.Store = pageFiles{page.Get("files")}
+	c.saves.slot.Store = pageFiles{hostPage.Get("files")}
 	c.refreshSaves()
 	c.menu.ShowMain()
 	// No reports: there is no directory for them, and the one thread that
@@ -131,7 +142,7 @@ func (c *client) watchPage(app *core.App, log *slog.Logger) error {
 		}
 		if !ready {
 			ready = true
-			page.Call("ready")
+			hostPage.Call("ready")
 		}
 		if frame++; over || frame%600 != 0 {
 			return

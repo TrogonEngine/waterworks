@@ -5,6 +5,7 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"slices"
 
 	"github.com/trogonengine/ui/offscreen"
 	"github.com/trogonengine/ui/primitives"
@@ -19,10 +20,13 @@ import (
 // speechKeys are the HUD texts shown as subtitles.
 var speechKeys = []string{"dialogue.greeting", "hud.store"}
 
-// gameHUD is the toolkit's HUD with the player's subtitle size and
-// background. At the default setting it adds nothing.
+// gameHUD is the HUD from hud.screen with the player's subtitle size and
+// background. At the default setting it adds nothing. Texts that have to be
+// shaped, such as Arabic, go to the toolkit's HUD.
 type gameHUD struct {
-	toolkit.Prompt
+	*hudScreen
+	shaped *toolkit.Prompt // nil while the screen file shows the texts
+
 	size       float32
 	background bool
 	lines      map[ui.StringID]*image.RGBA
@@ -30,6 +34,33 @@ type gameHUD struct {
 	front, back *image.RGBA
 	base, line  *image.RGBA // what front shows
 	width       int
+}
+
+// Load sets the texts, and chooses what draws them.
+func (h *gameHUD) Load(keys []string, format func(string, int, map[string]string) string, _ []*image.RGBA, variants ...map[string]string) {
+	h.hudScreen.Load(keys, format, nil, variants...)
+	h.shaped = nil
+	if slices.ContainsFunc(h.texts, shape.NeedsShaping) {
+		h.shaped = new(toolkit.Prompt)
+		h.shaped.SetShaper(new(shape.Shaper))
+		h.shaped.Load(keys, format, carryIcons(), variants...)
+	}
+}
+
+func (h *gameHUD) ID(key string) ui.StringID { return h.Variant(key, 0) }
+
+func (h *gameHUD) Variant(key string, i int) ui.StringID {
+	if h.shaped != nil {
+		return h.shaped.Variant(key, i)
+	}
+	return h.hudScreen.Variant(key, i)
+}
+
+func (h *gameHUD) plain(p *ui.Packet) *image.RGBA {
+	if h.shaped != nil {
+		return h.shaped.Composite(p)
+	}
+	return h.hudScreen.Composite(p)
 }
 
 // style renders the subtitles again. Call it after Load.
@@ -100,16 +131,16 @@ func rgba(c widget.Color) color.RGBA {
 }
 
 // Composite puts a styled subtitle under the other lines. Like the
-// toolkit's, it keeps two buffers, because the renderer caches uploads by
+// toolkit's HUD, it keeps two buffers, because the renderer caches uploads by
 // image.
 func (h *gameHUD) Composite(p *ui.Packet) *image.RGBA {
 	if p == nil || h.lines[p.Subtitle] == nil {
-		return h.Prompt.Composite(p)
+		return h.plain(p)
 	}
 	line := h.lines[p.Subtitle]
 	rest := *p
 	rest.Subtitle = 0
-	base := h.Prompt.Composite(&rest)
+	base := h.plain(&rest)
 	if base == h.base && line == h.line && h.front != nil {
 		return h.front
 	}

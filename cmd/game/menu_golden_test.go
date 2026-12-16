@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/trogonengine/core"
 	contract "github.com/trogonengine/core/contracts/ui"
@@ -85,7 +86,7 @@ func TestMenuGoldens(t *testing.T) {
 			t.Fatal(err)
 		}
 		prefs := settings.Defaults(lang)
-		h := newPanelHost()
+		h := newMenus(t)
 		fresh := menu.Menu{
 			Saved: menu.GoodSave, Monitors: []string{"DP-1", "HDMI-A-1"}, Licences: []string{"library one · MIT", "library two · BSD-3-Clause"},
 			Has: menu.Available{Effects: true, Resolution: true, Brightness: true, Fullscreen: true, VSync: true, FrameCap: true},
@@ -100,6 +101,12 @@ func TestMenuGoldens(t *testing.T) {
 				t.Fatalf("%s: screen %d, want %d", name, m.Screen(), screen)
 			}
 			h.Show(m.Panel(c, prefs))
+			if h.now == nil {
+				t.Fatalf("%s %s is not from a screen file", lang, name)
+			}
+			for end := time.Now().Add(5 * time.Second); h.now.window.Changed() && time.Now().Before(end); time.Sleep(time.Millisecond) {
+				h.now.draw() // an animation
+			}
 			if size := h.Image().Rect.Size(); size.X > 1280 || size.Y > 720 {
 				t.Errorf("%s %s is %v", lang, name, size)
 			}
