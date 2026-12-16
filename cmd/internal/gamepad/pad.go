@@ -204,7 +204,7 @@ type feeder struct {
 	push     func(core.InputEvent, time.Time)
 
 	pads      []*pad // in the order they connected
-	family    Family // of the pad last used
+	last      *pad   // the pad last used, or the first to connect
 	unfocused bool
 
 	waitButtons uint32 // down, and to be ignored until released
@@ -259,14 +259,15 @@ func (f *feeder) setFocused(focused bool) {
 	f.refresh(time.Time{})
 }
 
-// handle applies one event and reports whether it was a pad going away.
+// handle applies one event and reports whether it was the pad last used
+// going away.
 func (f *feeder) handle(e Event) (disconnected bool) {
 	i, p := f.pad(e.Pad)
 	switch {
 	case e.Kind == Connected && p == nil && e.Device != nil:
 		p = newPad(e, f.db)
 		if len(f.pads) == 0 {
-			f.family = p.family
+			f.last = p
 		}
 		f.pads = append(f.pads, p)
 		f.hold(p.state(f.deadzone))
@@ -278,7 +279,7 @@ func (f *feeder) handle(e Event) (disconnected bool) {
 		p.change(e.Type, e.Code, e.Value)
 		f.refresh(e.At)
 		if f.out&^before != 0 || f.axes != axes && f.axes != [4]float32{} {
-			f.family = p.family
+			f.last = p
 		}
 		return false
 	case e.Kind == Resynced:
@@ -288,11 +289,12 @@ func (f *feeder) handle(e Event) (disconnected bool) {
 		p.reset(e.Axes)
 	case e.Kind == Hidden, e.Kind == Disconnected:
 		f.pads = slices.Delete(f.pads, i, i+1)
-		if len(f.pads) > 0 {
-			f.family = f.pads[0].family
+		used := p == f.last
+		if used && len(f.pads) > 0 {
+			f.last = f.pads[0]
 		}
 		f.refresh(e.At)
-		return e.Kind == Disconnected
+		return used && e.Kind == Disconnected
 	}
 	f.refresh(e.At)
 	return false

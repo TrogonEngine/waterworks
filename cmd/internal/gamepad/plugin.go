@@ -101,8 +101,8 @@ func (p *Plugin) Init(app *core.App) error {
 	})
 }
 
-// TakeDisconnect reports, once, that a pad in use has gone away. The game
-// pauses on it. It is set before the frame's ticks run, so the first tick
+// TakeDisconnect reports, once, that the pad last used has gone away, not
+// one that lay idle beside it. The game pauses on it. It is set before the frame's ticks run, so the first tick
 // after the disconnect can act on it.
 func (p *Plugin) TakeDisconnect() bool { return p.lost.Swap(false) }
 
@@ -163,7 +163,9 @@ func (p *Plugin) poll(app *core.App) {
 		}
 	}
 	f.flush()
-	p.family.Store(uint32(f.family))
+	if f.last != nil { // kept after the last pad is gone
+		p.family.Store(uint32(f.last.family))
+	}
 	p.count.Store(int32(len(f.pads)))
 
 	clear(q)

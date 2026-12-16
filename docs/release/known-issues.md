@@ -9,7 +9,6 @@
 | A controller is not found | Users without access to `/dev/input/event*` | Install the distribution's `steam-devices` package, or a udev rule with `TAG+="uaccess"` |
 | A controller shows wrong buttons | Pads missing from the [small mapping list](../../cmd/internal/gamepad/mappings.txt) | Rebind them in Settings → Controls → Gamepad |
 | With Steam running, its virtual pad hides the physical one | Steam users | Configure the pad in Steam, or quit Steam |
-| Unplugging any pad pauses, also one that is not in use | Several pads | Resume |
 | Suspend and lid events are not seen without logind | Systems without systemd or elogind | Pause before closing the lid |
 | Small integrated GPUs such as Intel UHD Graphics draw the Default preset at 21 to 59 frames a second | Laptops and desktops without a graphics card | Use the Low preset, which a first launch picks on them |
 | Without a graphics card the game is slow | Virtual machines, missing drivers | Install the Vulkan driver. The game names the driver it found |
