@@ -31,9 +31,14 @@ func (*development) screens() (files fs.FS, every time.Duration) { return ownScr
 func (*development) seed() uint64 { return 1 }
 
 func (*development) window(*window.Config, *settings.Preferences) {}
-func (*development) observe(*diag.Config, *window.Plugin)         {}
+
+// observe turns hitch reports off: they are a developer's files, and
+// nothing would ever remove a player's.
+func (*development) observe(c *diag.Config, _ *window.Plugin) { c.HitchThreshold = -1 }
 
 func (*development) benchmarking() bool { return false }
+func (*development) scripted() bool     { return false }
+func (*development) swapped() error     { return nil }
 
 func (*development) startMusic(*core.TaskGroup) error { return nil }
 func (*development) playMusic(*audio.Mixer)           {}

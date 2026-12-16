@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/gogpu/ui/widget"
+	"github.com/trogonengine/ui/widget"
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
@@ -51,7 +51,8 @@ func shoot(t *testing.T, img image.Image, name string) {
 }
 
 // Every menu shows its rows from the screen file, and a point in a row is
-// that row for the menu's own state.
+// that row for the menu's own state. Disabled rows and lines to read take
+// none.
 func TestMenuScreens(t *testing.T) {
 	g := newNullGame(t, "pt-BR")
 	h := newMenus(t)
@@ -63,20 +64,18 @@ func TestMenuScreens(t *testing.T) {
 			t.Fatalf("%s does not show", name)
 		}
 		p := g.screen.Panel()
-		rows, next := h.menu.screen.Widget("rows").Children(), 0
+		rows := h.menu.screen.Widget("rows").Children()
+		var want []int
+		for i := range p.Count {
+			if p.Action(i) != "" {
+				want = append(want, i)
+			}
+		}
 		if len(rows) != p.Count {
 			t.Fatalf("%s has %d rows, not %d", name, len(rows), p.Count)
 		}
-		for i := range screenHeight {
-			y := float32(i)
-			if row := h.Hit(screenWidth/2, y); row == next {
-				next++
-			} else if row != -1 && row != next-1 {
-				t.Fatalf("%s: row %d at %v after row %d", name, row, y, next-1)
-			}
-		}
-		if next != p.Count || h.Hit(5, screenHeight/2) != -1 {
-			t.Errorf("%s: %d of %d rows take a click", name, next, p.Count)
+		if got := rowsAt(h, screenWidth/2, true); !slices.Equal(got, want) || h.Hit(5, screenHeight/2) != -1 {
+			t.Errorf("%s: rows %v take a click, not %v", name, got, want)
 		}
 		h.Hit(-1, -1)
 		h.ShowPacket(&g.screen)
@@ -103,6 +102,21 @@ func TestMenuScreens(t *testing.T) {
 	g.clickRow(1)
 	show("video")
 	g.key(platform.KeyEscape)
+	g.row("settings.controls")
+	show("controls")
+	g.row("controls.keys")
+	show("keys")
+	g.row("bind.interact")
+	show("rebind")
+	g.key(platform.KeyEscape)
+	g.key(platform.KeyEscape)
+	g.key(platform.KeyEscape)
+	g.row("settings.display")
+	show("display")
+	g.key(platform.KeyEscape)
+	g.key(platform.KeyEscape)
+	g.row("menu.credits")
+	show("credits")
 	g.key(platform.KeyEscape)
 	g.clickRow(0)
 	g.key(platform.KeyEscape)

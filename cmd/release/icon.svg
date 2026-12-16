@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A valve wheel over water, in the colours of the game's map room. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#102d37"/>
+  <path d="M8 168c30-16 60-16 90 0s60 16 90 0q30-16 60-4v36a48 48 0 0 1-48 48H56a48 48 0 0 1-48-48z" fill="#1c7180"/>
+  <g fill="none" stroke="#d19d4f" stroke-linecap="round">
+    <circle cx="128" cy="124" r="78" stroke-width="20"/>
+    <path d="M128 100V52M148.800 136l41.600 24M107.200 136l-41.600 24" stroke-width="16"/>
+  </g>
+  <circle cx="128" cy="124" r="32" fill="#d19d4f"/>
+  <path d="M128 104c10 13 15 20 15 27a15 15 0 0 1-30 0c0-7 5-14 15-27z" fill="#102d37"/>
+</svg>

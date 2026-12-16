@@ -7,15 +7,15 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/gogpu/ui/event"
-	"github.com/gogpu/ui/geometry"
-	"github.com/gogpu/ui/offscreen"
-	"github.com/gogpu/ui/screen"
-	"github.com/gogpu/ui/state"
-	"github.com/gogpu/ui/theme/material3"
-	"github.com/gogpu/ui/widget"
 	viewui "github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/text/shape"
+	"github.com/trogonengine/ui/event"
+	"github.com/trogonengine/ui/geometry"
+	"github.com/trogonengine/ui/offscreen"
+	"github.com/trogonengine/ui/screen"
+	"github.com/trogonengine/ui/state"
+	"github.com/trogonengine/ui/theme/material3"
+	"github.com/trogonengine/ui/widget"
 )
 
 // The menus, the dialogue and the keeper's log are the files in screens. With
@@ -125,6 +125,7 @@ type menuRow struct {
 	text, percent                   state.Signal[string]
 	part                            state.Signal[float64]
 	on, button, idle, field, chosen state.Signal[bool]
+	enabled                         state.Signal[bool]
 }
 
 // newScreenHost draws the files of a folder. With every, it looks for changes
@@ -208,19 +209,22 @@ func (h *screenHost) Show(p viewui.Panel) {
 }
 
 // pageFor returns the file for a panel: the book has a document, dialogue
-// starts with speech, and every row of a menu is something to choose or
-// progress.
+// starts with speech, and every row of a menu is something to choose, progress
+// or a line to read.
 func (h *screenHost) pageFor(p viewui.Panel) *page {
 	if p.Count == 0 || shape.NeedsShaping(p.Title) || shape.NeedsShaping(p.Subtitle) {
 		return nil
 	}
-	labels := 0
+	labels, speech := 0, 0
 	for _, item := range p.Items[:p.Count] {
 		if shape.NeedsShaping(item.Text) {
 			return nil
 		}
 		if item.Kind == viewui.Label || item.Kind == viewui.RichText {
 			labels++
+		}
+		if item.Kind == viewui.RichText {
+			speech++
 		}
 	}
 	switch {
@@ -232,7 +236,7 @@ func (h *screenHost) pageFor(p viewui.Panel) *page {
 		if labels == p.Count-1 && labels <= 2 {
 			return &h.dialogue
 		}
-	case labels == 0:
+	case speech == 0:
 		return &h.menu
 	}
 	return nil
@@ -302,21 +306,31 @@ func newMenuRow(kind viewui.Kind) (menuRow, map[string]any) {
 	no := func() state.Signal[bool] { return state.NewSignal(false) }
 	r := menuRow{
 		kind: kind, text: state.NewSignal(""), percent: state.NewSignal(""), part: state.NewSignal(0.0),
-		on: no(), button: no(), idle: no(), field: no(), chosen: no(),
+		on: no(), button: no(), idle: no(), field: no(), chosen: no(), enabled: no(),
 	}
 	return r, map[string]any{
 		"text": r.text, "percent": r.percent, "part": r.part, "on": r.on,
-		"button": r.button, "idleButton": r.idle, "field": r.field, "chosenField": r.chosen,
+		"button": r.button, "idleButton": r.idle, "field": r.field, "chosenField": r.chosen, "enabled": r.enabled,
 		"toggle": kind == viewui.Toggle, "slider": kind == viewui.Slider, "progress": kind == viewui.Progress,
+		"label": kind == viewui.Label,
 	}
+}
+
+// sliderRanges has the least and the most of the sliders that do not go from
+// 0 to 1.
+var sliderRanges = map[string][2]float64{
+	"video.scale":          {1, 1.5},
+	"controls.sensitivity": {.1, 3},
+	"controls.deadzone":    {.04, .48},
 }
 
 func (r *menuRow) set(item viewui.Item, chosen bool) {
 	button := item.Kind == viewui.Button
 	field := item.Kind == viewui.Toggle || item.Kind == viewui.Slider
+	chosen = chosen && !item.Disabled
 	part := float64(item.Value)
-	if item.Key == "video.scale" {
-		part = (part - 1) / .5 // it goes from 100% to 150%
+	if r, ok := sliderRanges[item.Key]; ok {
+		part = (part - r[0]) / (r[1] - r[0])
 	}
 	r.text.Set(item.Text)
 	r.percent.Set(strconv.Itoa(int(item.Value*100+.5)) + "%")
@@ -326,6 +340,7 @@ func (r *menuRow) set(item viewui.Item, chosen bool) {
 	r.idle.Set(button && !chosen)
 	r.field.Set(field)
 	r.chosen.Set(field && chosen)
+	r.enabled.Set(!item.Disabled)
 }
 
 // Hit returns the row at a point, which also lights up what is there.

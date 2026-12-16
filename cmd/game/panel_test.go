@@ -2,9 +2,11 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -13,6 +15,7 @@ import (
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
+	"github.com/trogonengine/waterworks/game/settings"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
@@ -24,6 +27,58 @@ func newHUD(t testing.TB) *hudScreen {
 	}
 	t.Cleanup(h.Close)
 	return h
+}
+
+// A menu draws its whole panel again when a row changes. These caps are
+// what that cost when the toolkit's host drew the menus, and not what it
+// should cost: the proposal is 256 KiB a scrolling frame. No menu is open
+// while the game plays, and a frame that changes nothing allocates nothing.
+const (
+	capMenuRowBytes = 4 << 20
+	capScrollBytes  = 18 << 20
+)
+
+func TestMenuRedrawCaps(t *testing.T) {
+	c, err := text.Load(loc.Files, "en", false, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	row := func(i int) viewui.Panel {
+		p := new(menu.Menu).Panel(c, settings.Defaults("en"))
+		p.Focus = i % 3
+		return p
+	}
+	credits := func(i int) viewui.Panel {
+		p := viewui.Panel{Title: "Credits", Focus: 12}
+		for n := range 12 {
+			p.Add(viewui.Item{Kind: viewui.Label, Text: fmt.Sprintf("Line %d of the licences of this game", i+n), Disabled: true})
+		}
+		return p
+	}
+	for _, tc := range []struct {
+		name  string
+		limit uint64
+		panel func(int) viewui.Panel
+	}{{"menu row", capMenuRowBytes, row}, {"credits scroll", capScrollBytes, credits}} {
+		h := newMenus(t)
+		h.Show(tc.panel(0)) // loads the fonts
+		const frames = 30
+		panels := make([]viewui.Panel, frames)
+		for i := range panels {
+			panels[i] = tc.panel(i + 1)
+		}
+		var a, b runtime.MemStats
+		runtime.ReadMemStats(&a)
+		for _, p := range panels {
+			h.Show(p)
+		}
+		runtime.ReadMemStats(&b)
+		n := (b.TotalAlloc - a.TotalAlloc) / frames
+		t.Logf("%s: %d KiB and %d allocations a redraw of %v", tc.name, n>>10, (b.Mallocs-a.Mallocs)/frames, h.Image().Bounds().Size())
+		if n > tc.limit {
+			t.Errorf("%s allocates %d bytes a redraw, cap %d", tc.name, n, tc.limit)
+		}
+	}
 }
 
 // A frame without changes costs nothing, and neither does text that comes

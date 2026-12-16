@@ -2,6 +2,8 @@ package main
 
 import (
 	"image"
+	"image/draw"
+	"image/png"
 	"io/fs"
 	"slices"
 	"time"
@@ -14,6 +16,31 @@ const hudWidth, hudHeight = 1000, 220
 
 // hudPictures is how many pictures a hudScreen keeps. One has 0.9 MB.
 const hudPictures = 32
+
+// carryFiles are the pictures of what is in the player's hands, by icon.
+var carryFiles = [...]string{menu.FuseIcon: "fuse.png", menu.SampleIcon: "bottle.png"}
+
+// carryIcons reads them for a HUD that is not from a file.
+func carryIcons() []*image.RGBA {
+	icons := make([]*image.RGBA, len(carryFiles))
+	for i, name := range carryFiles {
+		if name == "" {
+			continue
+		}
+		f, err := ownScreens().Open(name)
+		if err != nil {
+			panic(err) // it is part of the program
+		}
+		img, err := png.Decode(f)
+		if err != nil {
+			panic(err)
+		}
+		icons[i] = image.NewRGBA(img.Bounds())
+		draw.Draw(icons[i], icons[i].Rect, img, img.Bounds().Min, draw.Src)
+		_ = f.Close()
+	}
+	return icons
+}
 
 // hudScreen draws the HUD from hud.screen. It keeps what it has drawn, so
 // that text that comes back costs nothing, and a picture never changes.
@@ -84,7 +111,7 @@ func (h *hudScreen) set(s hudState) {
 		put(&h.page, name[0], h.texts[s.lines[i]])
 		put(&h.page, name[1], s.lines[i] != 0)
 	}
-	icon := [...]string{menu.FuseIcon: "fuse.png", menu.SampleIcon: "bottle.png"}[s.carried]
+	icon := carryFiles[s.carried]
 	put(&h.page, "hud.carried", icon)
 	put(&h.page, "hud.carrying", icon != "")
 }

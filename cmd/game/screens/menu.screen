@@ -1,6 +1,6 @@
 // Every menu of the game: the title, then one row for each thing to choose.
-// A row has one of button, toggle, slider and progress. The canvas is
-// 1200 × 676.
+// A row has one of button, toggle, slider, progress and a line to read. The
+// canvas is 1200 × 676, which has room for ten rows.
 Stack {
     Column {
         anchor: center
@@ -21,52 +21,65 @@ Stack {
             gap: 9
             align: stretch
 
-            Stack {
-                Button { text: item.text; width: fill; height: 45; visible: item.button }
+            // Each is as wide as the widest one.
+            Column {
+                align: stretch
+
+                Button { text: item.text; height: 45; visible: item.button }
                 Button {
                     text: item.text
-                    width: fill
                     height: 45
                     variant: tonal
+                    enabled: item.enabled
                     visible: item.idleButton
                 }
-
-                // What is chosen has a brass edge.
-                Column {
-                    width: fill
-                    height: 45
-                    radius: 5
-                    background: "#1f4949"
-                    visible: item.field
-                }
-                Column {
-                    width: fill
-                    height: 45
-                    radius: 5
-                    border: 2
-                    borderColor: primary
-                    visible: item.chosenField
-                }
                 Row {
-                    width: fill
                     height: 45
                     padding: [16, 0]
                     align: center
-                    visible: item.toggle
-                    Checkbox { text: item.text; checked: item.on }
-                }
-                Row {
-                    width: fill
-                    height: 45
-                    padding: [16, 0]
-                    gap: 16
-                    align: center
-                    visible: item.slider
-                    Text { text: item.text; size: 16; width: fill; maxLines: 1 }
-                    Slider { value: item.part; width: 200 }
-                    Text { text: item.percent; size: 16; width: 52; align: right }
+                    visible: item.label
+                    Text { text: item.text; size: 16; maxLines: 1 }
                 }
                 ProgressBar { value: item.part; width: fill; height: 16; visible: item.progress }
+
+                Stack {
+                    height: 45
+                    visible: item.field
+
+                    // What is chosen has a brass edge.
+                    Column {
+                        width: fill
+                        height: fill
+                        radius: 5
+                        background: "#1f4949"
+                    }
+                    Column {
+                        width: fill
+                        height: fill
+                        radius: 5
+                        border: 2
+                        borderColor: primary
+                        visible: item.chosenField
+                    }
+                    Row {
+                        height: 45
+                        padding: [16, 0]
+                        align: center
+                        visible: item.toggle
+                        Checkbox { text: item.text; checked: item.on; enabled: item.enabled }
+                    }
+                    Row {
+                        width: fill
+                        height: 45
+                        padding: [16, 0]
+                        gap: 16
+                        align: center
+                        visible: item.slider
+                        Text { text: item.text; size: 16; width: fill; maxLines: 1 }
+                        Slider { value: item.part; width: 200 }
+                        Text { text: item.percent; size: 16; width: 52; align: right }
+                    }
+                }
             }
         }
     }

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"path/filepath"
+	"sync"
 	"uuid"
 
 	loader "github.com/trogonengine/assets"
@@ -19,14 +20,31 @@ import (
 type meshLibrary struct {
 	root   string
 	source *loader.MemSource
+	mu     sync.Mutex // resolve and load: the asset loader calls Open on its own goroutine
 	items  map[uuid.UUID]browser.Item
 	bounds map[uuid.UUID]assets.AABB
+}
+
+// Open implements the asset registry's source: the built-in assets, and the
+// project's meshes the first time anything asks for one. An agent's capture
+// of the open document can ask before the editor's own viewport does.
+func (m *meshLibrary) Open(ctx context.Context, id assets.GUID) ([]byte, error) {
+	b, err := m.source.Open(ctx, id)
+	if err == nil {
+		return b, nil
+	}
+	if _, ok := m.resolve(id.UUID()); !ok {
+		return nil, err
+	}
+	return m.source.Open(ctx, id)
 }
 
 func (m *meshLibrary) resolve(id uuid.UUID) (assets.AABB, bool) {
 	if m == nil {
 		return assets.AABB{}, false
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	if bounds, ok := m.bounds[id]; ok {
 		return bounds, true
 	}
@@ -52,7 +70,7 @@ func (m *meshLibrary) resolve(id uuid.UUID) (assets.AABB, bool) {
 		return assets.AABB{}, false
 	}
 	delete(m.items, id)
-	bounds, err := m.load(item)
+	bounds, err := m.loadLocked(item)
 	return bounds, err == nil
 }
 
@@ -60,7 +78,20 @@ func meshID(item browser.Item) uuid.UUID {
 	return assets.DeriveGUID(item.ID, assets.KindMesh, "mesh/0").UUID()
 }
 
+// forget lists the project's files again on the next resolve.
+func (m *meshLibrary) forget() {
+	m.mu.Lock()
+	m.items = nil
+	m.mu.Unlock()
+}
+
 func (m *meshLibrary) load(item browser.Item) (assets.AABB, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.loadLocked(item)
+}
+
+func (m *meshLibrary) loadLocked(item browser.Item) (assets.AABB, error) {
 	root, err := assetRoot(m.root)
 	if err != nil {
 		return assets.AABB{}, err

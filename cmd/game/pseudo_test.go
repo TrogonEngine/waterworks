@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/gogpu/ui/widget"
+	"github.com/trogonengine/ui/widget"
 
 	"github.com/trogonengine/core"
 	viewui "github.com/trogonengine/core/contracts/ui"
@@ -67,7 +67,7 @@ func TestPseudoScreens(t *testing.T) {
 			translated(loading.Subtitle)
 			show("loading", loading)
 			open("main", menu.Main)
-			press("menu.click", 1)
+			press("menu.click", 2)
 			open("settings", menu.Settings)
 			press("menu.click", 0)
 			open("audio", menu.Audio)
@@ -75,6 +75,26 @@ func TestPseudoScreens(t *testing.T) {
 			press("menu.click", 1)
 			open("video", menu.Video)
 			press("resume", -1)
+			for row, page := range []menu.Screen{2: menu.Display, 3: menu.Controls, 4: menu.Language, 5: menu.Access} {
+				if page == 0 {
+					continue
+				}
+				press("menu.click", row)
+				open(fmt.Sprint("page", row), page)
+				if page == menu.Controls {
+					for i, column := range []menu.Screen{menu.Keys, menu.Pads} {
+						press("menu.click", i)
+						open(fmt.Sprint("bindings", i), column)
+						press("menu.click", 0)
+						open(fmt.Sprint("rebind", i), menu.Rebind)
+						translated(m.Panel(cat, prefs).Subtitle)
+						m = menu.Menu{}
+						press("menu.click", 2)
+						press("menu.click", row)
+					}
+				}
+				press("resume", -1)
+			}
 			press("resume", -1)
 			press("menu.click", 0)
 			press("pause", -1)
@@ -105,9 +125,16 @@ func TestPseudoScreens(t *testing.T) {
 			for _, s := range hud.texts[1:] {
 				translated(s)
 			}
-			for device := range hud.ids {
+			for device, label := range []string{"E", "M1", "A"} {
+				drop := "Q"
+				if label == "A" {
+					drop = "X"
+				}
 				for _, key := range objectives {
 					id := hud.Variant(key, device)
+					if want := cat.Format(key, 0, map[string]string{"key": label, "drop": drop}); hud.texts[id] != want {
+						t.Errorf("%s is %q for device %d, not %q", key, hud.texts[id], device, want)
+					}
 					if id == 0 || hud.Composite(&viewui.Packet{Objective: id, Prompt: id, Subtitle: id, Caption: id, Carried: menu.FuseIcon}) == nil {
 						t.Fatal("missing HUD", key)
 					}
