@@ -51,7 +51,10 @@ func (p *Plugin) watchLogind(ctx context.Context) error {
 	p.stats.Logind = true
 	p.mu.Unlock()
 
-	hint := false // the last LockedHint read
+	// A property read returns the current value, even for an older signal.
+	// Keep the last state reported by either source so a quick unlock can
+	// clear a Lock even when no Get ever saw LockedHint set to true.
+	locked := false
 	for {
 		if err := c.SetDeadline(time.Time{}); err != nil {
 			return err
@@ -70,8 +73,10 @@ func (p *Plugin) watchLogind(ctx context.Context) error {
 			p.setAsleep(start)
 		case session == "" || m.Path != session:
 		case m.Member == "Lock":
+			locked = true
 			p.setLocked(true)
 		case m.Member == "Unlock":
+			locked = false
 			p.setLocked(false)
 		case m.Member == "PropertiesChanged":
 			// Desktops lock and unlock by themselves and only set this
@@ -82,8 +87,8 @@ func (p *Plugin) watchLogind(ctx context.Context) error {
 			if err != nil {
 				return err
 			}
-			if now != hint {
-				hint = now
+			if now != locked {
+				locked = now
 				p.setLocked(now)
 			}
 		}

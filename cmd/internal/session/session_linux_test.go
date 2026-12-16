@@ -141,6 +141,11 @@ func TestLockPauses(t *testing.T) {
 		{"password typed at the lock screen",
 			func(l *dbustest.Logind, _ *host) { l.Lock(dbustest.SessionPath); l.SetLockedHint(true) },
 			func(l *dbustest.Logind, h *host) { l.SetLockedHint(false) }},
+		// A Get issued after both property changes sees only the final
+		// false value, even if the Lock signal arrived in an earlier frame.
+		{"lock cleared before first hint read",
+			func(l *dbustest.Logind, _ *host) { l.Lock(dbustest.SessionPath) },
+			func(l *dbustest.Logind, _ *host) { l.SetLockedHint(false) }},
 		{"locked by the desktop itself",
 			func(l *dbustest.Logind, _ *host) { l.SetLockedHint(true) },
 			func(l *dbustest.Logind, h *host) { l.SetLockedHint(false) }},
