@@ -36,6 +36,43 @@ func slowWrite(d time.Duration, started chan<- struct{}) func(save.Slot, []byte)
 	}
 }
 
+func TestSavesFollowCaptureOrder(t *testing.T) {
+	g := newNullGame(t, "en")
+	j, err := save.NewJournal(g.sim, true, g.prefs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newSaver(j, t.TempDir(), "test", slog.New(slog.DiscardHandler))
+	s.inhibit = nil
+	var ticks []uint64
+	s.write = func(_ save.Slot, data []byte) error {
+		f, err := save.Decode(data, save.DefaultLimits())
+		if err != nil {
+			return err
+		}
+		ticks = append(ticks, f.Tick)
+		return nil
+	}
+	const count = 24
+	for tick := uint64(1); tick <= count; tick++ {
+		if err := j.Step(session.Frame{Tick: tick}); err != nil {
+			t.Fatal(err)
+		}
+		s.save()
+	}
+	if !s.wait(shutdownSaveWait) || s.Err() != nil {
+		t.Fatal("writes did not finish cleanly", s.Err())
+	}
+	if len(ticks) != count {
+		t.Fatalf("wrote %d saves, want %d", len(ticks), count)
+	}
+	for i, tick := range ticks {
+		if tick != uint64(i+1) {
+			t.Fatalf("saves reached storage out of order: %v", ticks)
+		}
+	}
+}
+
 // TestCloseDuringSave: closing the window (the app's quit, then the
 // client's Shutdown) while an autosave is being written waits for it,
 // saves the final state and leaves a save that restores to the tick the
