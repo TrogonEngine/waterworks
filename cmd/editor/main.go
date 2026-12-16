@@ -203,6 +203,7 @@ type editor struct {
 	drag                  *drag
 	presses               []press
 	core.BasePlugin
+	app                   *core.App // set by Build
 	root, file            string
 	recovery              document.Recovery
 	win                   *window.Plugin
@@ -247,6 +248,7 @@ func (*editor) Requires() []core.Capability {
 func (*editor) OptionalAfter() []core.Capability { return []core.Capability{physics.Capability} }
 
 func (e *editor) Build(a *core.App) error {
+	e.app = a
 	if !agentPhysics {
 		if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
 			return err

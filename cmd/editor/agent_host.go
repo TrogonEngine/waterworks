@@ -19,6 +19,7 @@ package main
 // its own and is not touched.
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"io"
@@ -29,6 +30,7 @@ import (
 
 	"github.com/trogonengine/agents/agentapi"
 	"github.com/trogonengine/core"
+	"github.com/trogonengine/editor/document"
 	collision "github.com/trogonengine/physics"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
@@ -65,6 +67,8 @@ type agentHostConfig struct {
 	Logger            *slog.Logger
 	PrefabRoot        func(*core.World, uuid.UUID) (uuid.UUID, bool) // agent_prefab.go
 	Scenarios         *agentapi.Scenarios                            // agent_scenarios.go
+	ReloadScene       func(*document.Document, [32]byte) error       // agent_reload.go
+	ReloadAssets      func(context.Context, []string) ([]uuid.UUID, error)
 }
 
 // newAgentAPI returns the editor's agent API plugin.
@@ -77,6 +81,7 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
 		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios,
+		ReloadScene: cfg.ReloadScene, ReloadAssets: cfg.ReloadAssets,
 	}), nil
 }
 
@@ -106,7 +111,10 @@ func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 	}
 	api, err := newAgentAPI(agentHostConfig{Socket: *agentFlags.socket, TokenFile: *agentFlags.tokens,
 		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot,
-		Scenarios: e.agentScenarios()})
+		Scenarios: e.agentScenarios(), ReloadScene: e.reloadScene,
+		ReloadAssets: func(ctx context.Context, paths []string) ([]uuid.UUID, error) {
+			return e.reloadAssets(ctx, e.app, paths)
+		}})
 	if err != nil {
 		return nil, err
 	}

@@ -78,6 +78,11 @@ func meshID(item browser.Item) uuid.UUID {
 	return assets.DeriveGUID(item.ID, assets.KindMesh, "mesh/0").UUID()
 }
 
+// drawn reports whether an output of item is one the scene renderer uses.
+func drawn(item browser.Item, id assets.GUID, kind assets.Kind) bool {
+	return id.UUID() == meshID(item) || kind == assets.KindMaterial || kind == assets.KindTexture
+}
+
 // forget lists the project's files again on the next resolve.
 func (m *meshLibrary) forget() {
 	m.mu.Lock()
@@ -103,7 +108,7 @@ func (m *meshLibrary) loadLocked(item browser.Item) (assets.AABB, error) {
 	}
 	// Provide embedded materials and textures to the scene renderer too.
 	for _, out := range outputs {
-		if out.GUID.UUID() != meshID(item) && out.Kind != assets.KindMaterial && out.Kind != assets.KindTexture {
+		if !drawn(item, out.GUID, out.Kind) {
 			continue
 		}
 		if err = m.source.Put(out.Data); err != nil {
