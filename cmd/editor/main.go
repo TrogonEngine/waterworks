@@ -71,6 +71,9 @@ func run() error {
 	replay := addReplayFlags(flag.CommandLine)
 	addAgentFlags(flag.CommandLine)
 	flag.Parse()
+	if handled, err := serveAgentFarm(*root, *file); handled {
+		return err
+	}
 	if *src != "" || *assetFrom != "" || *to != "" {
 		item, err := assetCommand(context.Background(), *root, *src, *assetFrom, *to)
 		if err != nil {
