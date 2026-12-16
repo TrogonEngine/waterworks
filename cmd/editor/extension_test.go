@@ -22,7 +22,7 @@ func (*raise) ID() string { return "test.raise" }
 func (p *raise) Build(a *core.App) error {
 	return extension.Commands(a).Register(extension.Command{ID: "test.raise", Label: "Raise", Run: func(c extension.Context) error {
 		p.got = c.Selection
-		if len(c.Selection) > 1 {
+		if len(c.Selection) != 1 {
 			return errors.New("raise: select one entity")
 		}
 		st, _ := world.StoreOf(c.Document.World())

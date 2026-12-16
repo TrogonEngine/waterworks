@@ -96,4 +96,7 @@ func TestMapPreflight(t *testing.T) {
 	if _, err := mapLevels(gfx.MemoryStats{Budget: 256 << 20, Total: 256 << 20}, 0, 0, true); err == nil {
 		t.Fatal("accepted a full heap")
 	}
+	if _, err := mapLevels(gfx.MemoryStats{}, 1<<30, ^uint64(0), true); err == nil {
+		t.Fatal("usage plus reserve wrapped and made a full heap appear empty")
+	}
 }

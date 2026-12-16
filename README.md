@@ -51,6 +51,10 @@ go run -tags dev ./cmd/game -screens cmd/game/screens
 
 `uiscreen edit` of the UI module opens any of them in a visual editor.
 
+## Run an editor extension
+
+Press **Ctrl+Shift+P** and type the command name. Studio lists commands registered by plugins under **Extensions**. They run on the active room and its current selection. Stop Play before running a command. If the command fails, read the status line for the reason.
+
 ## Test a scene
 
 In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. A route that passed earlier in the session opens on its first changed tick: leaving the fuse behind in [this copy of the slice route](testdata/lab/slice-without-fuse.json) changes tick 529, and the pumps fail at 729. Without an earlier pass the view names the last check that held and the nearest checkpoint. To share a failure, [export it as a regression bundle](cmd/playtest/README.md#report-and-reproduce-a-failure) that another checkout replays. **Sweep step height** checks whether movement changes open shortcuts.
@@ -68,6 +72,18 @@ go run -tags agentapi ./cmd/editor -agent-socket /tmp/agent.sock -token-file tok
 Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "…", "scopes": ["read", "capture", "edit:game/rooms/waterworks.scene"]}]}`, the last scope naming the open scene. Point the client at [`mcp-bridge`](https://github.com/TrogonEngine/agents/tree/main/cmd/mcp-bridge) with the same socket and token file.
 
 What the agent selects gets a halo with its name, and a change glows for a moment. While it works the viewport's border lights up, a bar says what it last did, and the agent trace lists each change. **Pause** on the bar holds every agent in the scene until you press **Resume**. The agent also sees what you selected, so you can say "make this bigger". Moves, turns and resizes are saved with the scene. Ctrl+Z takes back only your own edits; ask the agent to undo its own.
+
+### Check a room before merging
+
+Use `test.run` with `world` set to the workspace ID (for example, `ws:depot`) to check a proposed room. Omit `world` to check the level saved on disk. The [depot transcript](cmd/editor/testdata/agent_loop_room7.jsonl) shows the same walk on each, followed by a merge and two independent undo operations.
+
+On Linux with Xvfb, Python 3, libX11 and libXtst, run the sequence in a temporary project and keep the screenshot and transcript.
+
+```sh
+out=$(mktemp -d)
+AGENT_LOOP_OUT="$out" CGO_ENABLED=0 go test -tags agentapi -count=1 -v -run '^TestEditorAgentLoopRoom7$' ./cmd/editor
+ls "$out"
+```
 
 ## Build a release
 
