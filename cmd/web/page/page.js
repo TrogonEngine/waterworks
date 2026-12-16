@@ -243,14 +243,15 @@ export async function start(build) {
 }
 
 // onlyTab takes the lock that keeps two tabs from writing the same saves.
-// The browser releases it with the tab.
+// The browser releases it with the tab, but a tab just closed or reloaded
+// may hold it a moment longer, so a new one waits before it gives up.
 function onlyTab() {
   if (!navigator.locks) return true;
   return new Promise((resolve) => {
-    navigator.locks.request("waterworks", { ifAvailable: true }, (lock) => {
-      resolve(Boolean(lock));
-      return lock && new Promise(() => {});
-    });
+    navigator.locks.request("waterworks", { signal: AbortSignal.timeout(3000) }, () => {
+      resolve(true);
+      return new Promise(() => {});
+    }).catch(() => resolve(false));
   });
 }
 

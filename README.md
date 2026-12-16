@@ -61,8 +61,6 @@ The game logs to `waterworks.log` and leaves a folder in `crashes` for each cras
 
 `CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. `-out DIR` writes the site for another server, which must use https and answer range requests.
 
-With the engine versions in `go.mod` the demo builds but stops at startup. It needs two fixes to the forks, on the branch `fix/browser-game` of the GPU and platform forks. Until they are released, put local checkouts of both in a `go.work` beside this one.
-
 `GOD3_TEST_BROWSER=1 go test ./cmd/web` plays the demo in Playwright's Chromium, with `NODE_PATH` set to the directory Playwright is in.
 
 ## Run checks

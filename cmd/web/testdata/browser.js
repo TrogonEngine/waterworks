@@ -69,8 +69,9 @@ async function until(page, what, test, seconds = 60) {
   for (;;) {
     const s = await run(page, () => {
       const w = globalThis.waterworks;
-      if (!w) return {};
-      return { ready: w.readyAt, code: w.code, error: w.error, memory: w.memory?.buffer.byteLength, ...(w.readyAt && w.code === undefined && w.state?.()) };
+      const message = document.querySelector("#message:not([hidden])")?.dataset.state;
+      if (!w) return { message };
+      return { message, started: w.startedAt, ready: w.readyAt, code: w.code, error: w.error, memory: w.memory?.buffer.byteLength, ...(w.readyAt && w.code === undefined && w.state?.()) };
     });
     assert.equal(s.code, undefined, `game ended while waiting for ${what}: ${s.error}`);
     assert.equal(s.error, undefined, `${what}: ${s.error}`);
@@ -221,8 +222,11 @@ async function damage(context, page, url, names) {
 
     step("reload: the save and the pak come from the browser");
     pak.length = 0;
+    // The new tab loads while the old one still has the saves.
+    const next = await open(context, dev);
+    await next.waitForTimeout(1000);
     await page.close();
-    page = await open(context, dev);
+    page = next;
     s = await ready(page);
     assert.equal(s.saved, goodSave);
     await page.keyboard.press("Enter"); // Continue has the focus
