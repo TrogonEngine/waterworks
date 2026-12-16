@@ -152,13 +152,25 @@ func (v *checkoutView) packet() *ui.CheckoutPanel {
 	return p
 }
 
-func (e *editor) reviewExternal(changes []diskChange) error {
+// readyForExternal returns checkout.ErrBusy while the human is in the middle
+// of something that a reloaded document would pull away.
+func (e *editor) readyForExternal() error {
 	// A passive start screen must not defer checkout review indefinitely.
-	if l := e.lab; l != nil && l.mission && !l.focus && !l.editing && l.done == nil && !e.viewportGesture() && e.pendingPick == nil && len(changes) > 0 {
+	if l := e.lab; l != nil && l.mission && !l.focus && !l.editing && l.done == nil && !e.viewportGesture() && e.pendingPick == nil {
 		e.closeLab()
 	}
 	if e.lab != nil || e.drag != nil || e.browser.drag != nil || e.box != nil || e.navigation != nil || e.rowDrag != nil || e.number != nil || e.fields != nil || e.mat != nil || e.play != nil || e.split.part != 0 || e.menu.group != "" || e.conflict != nil || e.checkout != nil || len(e.reports) > 0 {
 		return checkout.ErrBusy
+	}
+	return nil
+}
+
+func (e *editor) reviewExternal(changes []diskChange) error {
+	if len(changes) == 0 {
+		return nil
+	}
+	if err := e.readyForExternal(); err != nil {
+		return err
 	}
 	open := map[document.Source]*document.Document{}
 	for _, d := range e.sceneDocuments() {

@@ -19,6 +19,7 @@ package main
 // its own and is not touched.
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"io"
@@ -29,6 +30,7 @@ import (
 
 	"github.com/trogonengine/agents/agentapi"
 	"github.com/trogonengine/core"
+	"github.com/trogonengine/editor/document"
 	collision "github.com/trogonengine/physics"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
@@ -41,6 +43,8 @@ const agentPhysics = true
 type agentHostFlags struct {
 	socket, tokens, audit *string
 	readOnly              *bool
+	farm                  *int // agent_farm.go
+	farmWorker            *bool
 }
 
 var agentFlags *agentHostFlags
@@ -52,6 +56,9 @@ func addAgentFlags(fs *flag.FlagSet) {
 		tokens:   fs.String("token-file", "", "with -agent-socket: the agent token file (0600), {\"tokens\": [{\"agent_id\", \"token\", \"scopes\"}]}"),
 		audit:    fs.String("agent-audit", "", "with -agent-socket: append the audit log (one JSON line per call) to this file instead of <project>/.engine/audit/"),
 		readOnly: fs.Bool("agent-read-only", false, "with -agent-socket: start with every agent call that changes a world refused"),
+		farm:     fs.Int("agent-farm", 0, "with -agent-socket: most worker processes of the agent API's sim.farm (0: one per two CPUs)"),
+
+		farmWorker: fs.Bool("agent-farm-worker", false, "internal: run as a sim.farm worker process, serving jobs on stdin and stdout"),
 	}
 }
 
@@ -65,6 +72,9 @@ type agentHostConfig struct {
 	Logger            *slog.Logger
 	PrefabRoot        func(*core.World, uuid.UUID) (uuid.UUID, bool) // agent_prefab.go
 	Scenarios         *agentapi.Scenarios                            // agent_scenarios.go
+	Farm              *agentapi.Farm                                 // agent_farm.go
+	ReloadScene       func(*document.Document, [32]byte) error       // agent_reload.go
+	ReloadAssets      func(context.Context, []string) ([]uuid.UUID, error)
 }
 
 // newAgentAPI returns the editor's agent API plugin.
@@ -76,7 +86,8 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 	return agentapi.NewPlugin(agentapi.Config{
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
-		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios,
+		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios, Farm: cfg.Farm,
+		ReloadScene: cfg.ReloadScene, ReloadAssets: cfg.ReloadAssets,
 		Screen: agentScreen(cfg.Root),
 	}), nil
 }
@@ -107,7 +118,10 @@ func (e *editor) agentPlugins(log *slog.Logger) ([]core.Plugin, error) {
 	}
 	api, err := newAgentAPI(agentHostConfig{Socket: *agentFlags.socket, TokenFile: *agentFlags.tokens,
 		Audit: audit, ReadOnly: *agentFlags.readOnly, Root: e.root, Logger: log, PrefabRoot: e.prefabRoot,
-		Scenarios: e.agentScenarios()})
+		Scenarios: e.agentScenarios(), Farm: e.agentFarm(), ReloadScene: e.reloadScene,
+		ReloadAssets: func(ctx context.Context, paths []string) ([]uuid.UUID, error) {
+			return e.reloadAssets(ctx, e.app, paths)
+		}})
 	if err != nil {
 		return nil, err
 	}

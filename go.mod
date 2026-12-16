@@ -26,13 +26,13 @@ require (
 
 require (
 	github.com/go-gl/mathgl v1.2.0
-	github.com/trogonengine/agents v0.1.0-alpha.6.0.20261216085406-3c821a556f77
+	github.com/trogonengine/agents v0.1.0-alpha.6.0.20261216103425-1561a540615a
 	github.com/trogonengine/animation v0.1.0-alpha.1
-	github.com/trogonengine/assets v0.1.0-alpha.3.0.20261214171710-e0baa20e9301
+	github.com/trogonengine/assets v0.1.0-alpha.4.0.20261216072143-c4474cc1075f
 	github.com/trogonengine/audio v0.1.1-0.20261215015809-de044d08afac
-	github.com/trogonengine/core v0.1.0-alpha.4.0.20261216084112-7958bffb00a0
+	github.com/trogonengine/core v0.1.0-alpha.4.0.20261216103311-e9e5defc2ba4
 	github.com/trogonengine/diagnostics v0.1.0-alpha.1.0.20261214164311-8188017d648e
-	github.com/trogonengine/editor v0.1.0-alpha.5.0.20261216084317-97c127ffa33e
+	github.com/trogonengine/editor v0.1.0-alpha.5.0.20261216103311-35ca0e516534
 	github.com/trogonengine/effects v0.1.0-alpha.1
 	github.com/trogonengine/mixer v0.1.0-alpha.5
 	github.com/trogonengine/navigation v0.1.0-alpha.1
