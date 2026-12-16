@@ -80,6 +80,16 @@ func Changes(last, h session.Hall) Cues {
 				c.Click = "hud.sealShut"
 			}
 		}
+	case last.Depot.Thrown() != h.Depot.Thrown():
+		c.Click = "hud.depotSwitch"
+	case last.Depot.Crank != h.Depot.Crank:
+		c.Click = "hud.crankTaken"
+	case last.Yard.Turned() != h.Yard.Turned():
+		c.Click = "hud.waterRises"
+	case last.Yard.Full() != h.Yard.Full():
+		c.Click = "hud.waterFull"
+	case last.Depot.Wave != h.Depot.Wave && last.Depot.Awake() < session.DepotTenders && h.Depot.Awake() == session.DepotTenders:
+		c.Click = "hud.tendersAwake"
 	}
 	return c
 }

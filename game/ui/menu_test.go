@@ -41,9 +41,10 @@ func TestPauseFocusNavigation(t *testing.T) {
 		t.Fatal("pause")
 	}
 	press("menu.up")
-	if h.Panel.Focus != 2 {
+	if h.Panel.Focus != 4 {
 		t.Fatal(h.Panel)
 	}
+	press("menu.up")
 	press("menu.up")
 	press("activate")
 	if m.Screen() != ui.Settings {
@@ -72,7 +73,7 @@ func TestPauseFocusNavigation(t *testing.T) {
 		t.Fatal("audio back")
 	}
 	press("resume")
-	if h.Panel.Focus != 1 || m.Screen() != ui.Paused {
+	if h.Panel.Focus != 2 || m.Screen() != ui.Paused {
 		t.Fatal("back")
 	}
 	if press("resume").Command != session.Resume || m.Screen() != ui.Play {
@@ -96,7 +97,7 @@ func TestVideoPresets(t *testing.T) {
 		press := func(name string, row int) ui.Result {
 			return m.Tick(core.ActionSnapshot{Pressed: a.Action(name)}, a, &p, false, row)
 		}
-		press("menu.click", 1)
+		press("menu.click", 2)
 		press("menu.click", 1)
 		if m.Screen() != ui.Video || m.Panel(c, p).Focus != 1 {
 			t.Fatal(m.Panel(c, p))
@@ -116,23 +117,11 @@ func TestVideoPresets(t *testing.T) {
 				t.Fatal("unchanged preset")
 			}
 		}
-		for _, want := range []float32{1.25, 1.5, 1} {
-			if !press("menu.click", 3).Changed || p.UIScale != want || p.Preset != "High" || p.UI != 1 {
-				t.Fatal("scale", p)
-			}
-			item := m.Panel(c, p).Items[3]
-			if item.Text == item.Key || item.Value != want {
-				t.Fatal(item)
-			}
-		}
-		if press("menu.left", -1).Changed || !press("menu.right", -1).Changed || p.UIScale != 1.25 {
-			t.Fatal("directional scale", p)
-		}
 		for _, want := range []string{"off", "fxaa", "msaa4x", "auto"} {
-			if !press("menu.click", 4).Changed || p.AntiAliasing != want {
+			if !press("menu.click", 3).Changed || p.AntiAliasing != want {
 				t.Fatal("anti-aliasing", want, p)
 			}
-			item := m.Panel(c, p).Items[4]
+			item := m.Panel(c, p).Items[3]
 			if item.Key != "video.aa."+want || item.Text == "" || item.Text == item.Key {
 				t.Fatal(lang, item)
 			}
@@ -141,13 +130,29 @@ func TestVideoPresets(t *testing.T) {
 		if !press("menu.left", -1).Changed || p.AntiAliasing != "fxaa" || !press("menu.right", -1).Changed || p.AntiAliasing != "auto" {
 			t.Fatal("software AA modes", p)
 		}
+		press("menu.click", 8) // keep
 		press("resume", -1)
 		if m.Screen() != ui.Settings || m.Panel(c, p).Focus != 1 {
 			t.Fatal("lost video focus")
 		}
 		press("menu.click", 2)
-		if m.Screen() != ui.Main || m.Panel(c, p).Focus != 1 {
-			t.Fatal("lost main focus")
+		for _, want := range []float32{1.25, 1.5, 1} {
+			if !press("menu.click", 6).Changed || p.UIScale != want || p.Preset != "High" || p.UI != 1 {
+				t.Fatal("scale", p)
+			}
+			item := m.Panel(c, p).Items[6]
+			if item.Text == item.Key || item.Value != want {
+				t.Fatal(item)
+			}
+		}
+		if press("menu.left", -1).Changed || !press("menu.right", -1).Changed || p.UIScale != 1.25 {
+			t.Fatal("directional scale", p)
+		}
+		press("menu.click", 7)
+		press("menu.click", 8)
+		press("menu.click", 6)
+		if m.Screen() != ui.Main || m.Panel(c, p).Focus != 2 {
+			t.Fatal("lost main focus", m.Screen())
 		}
 	}
 }
@@ -166,12 +171,12 @@ func TestMenuRepeat(t *testing.T) {
 	var m ui.Menu
 	for i := range 31 {
 		m.Tick(core.ActionSnapshot{Tick: uint64(i + 1), Down: a.Action("menu.down")}, a, &p, false, -1)
-		want := 1
+		want := 2 // Continue is disabled without a save
 		if i >= 24 {
-			want = 2
+			want = 3
 		}
 		if i >= 30 {
-			want = 0
+			want = 4
 		}
 		if focus := m.Panel(c, p).Focus; focus != want {
 			t.Fatal(i, focus)
@@ -281,7 +286,7 @@ func TestAudioPreviewGain(t *testing.T) {
 	press := func(name string, row int) ui.Result {
 		return m.Tick(core.ActionSnapshot{Pressed: a.Action(name)}, a, &p, false, row)
 	}
-	press("menu.click", 1)
+	press("menu.click", 2)
 	press("menu.click", 0)
 	before := p
 	for i, want := range []float32{.5, .4, .3, .2, .1} {

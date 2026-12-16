@@ -43,6 +43,7 @@ func (b *benchRun) runs() int {
 type benchRun struct {
 	traversal          *traversal
 	hold               time.Duration
+	uncapped           bool // present without waiting, so intervals show the cost of a frame
 	preset             string
 	renderer           gfx.Renderer
 	animated, shadowed int64
@@ -139,11 +140,15 @@ func (d *development) window(w *window.Config, p *settings.Preferences) {
 	if d.bench.room == "" {
 		return
 	}
-	w.Width, w.Height, w.NoVSync = 1920, 1080, false
+	w.Width, w.Height, w.NoVSync = 1920, 1080, d.bench.uncapped
 	*p = settings.Defaults(p.Language)
+	p.VSync = !d.bench.uncapped
 }
 func (d *development) observe(c *diag.Config, w *window.Plugin) {
 	c.MeasureUI = d.measureUI
+	if d.soak.on() {
+		c.OnFrame = d.soak.frame
+	}
 	if d.bench.room == "" {
 		return
 	}
@@ -420,7 +425,7 @@ func (b *benchRun) report() error {
 		}
 	}
 	return json.NewEncoder(os.Stdout).Encode(map[string]any{
-		"room": b.room, "informal": true, "warmup_seconds": 10, "sample_seconds": 30,
+		"room": b.room, "informal": true, "warmup_seconds": 10, "sample_seconds": 30, "vsync": !b.uncapped,
 		"method": "post-present update intervals, individual fixed ticks, scripted motion, input upper bounds",
 		"gpu":    b.caps.Adapter, "driver": b.caps.Driver, "backend": b.caps.Backend, "preset": b.preset, "width": w.SurfaceW, "height": w.SurfaceH,
 		"governor": sysValue("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"), "power": powerSource(), "package_millidegrees_start_end": b.temps,
@@ -430,4 +435,4 @@ func (b *benchRun) report() error {
 
 // A timed camera sweep and a scripted input traversal have no reader.
 // Keep the same uninterrupted simulation as the offline planning session.
-func (d *development) benchmarking() bool { return d.bench.room != "" }
+func (d *development) benchmarking() bool { return d.bench.room != "" || d.soak.on() }

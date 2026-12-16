@@ -255,7 +255,7 @@ func renderGolden(t *testing.T, backend gfx.Backend, c goldenCase) *headless.Res
 	o := headless.Options{Backend: backend, Width: c.width, Height: c.height,
 		Debug: debug, Logger: slog.New(logs), Scene: c.scene, Frames: c.frames, Render: c.render, TargetBucket: c.bucket, ShadowSize: c.shadowSize}
 	o.Build = projectScenes()[c.scene]
-	if err := configureRoute(&o, c.route, c.probe); err != nil {
+	if err := configureRoute(&o, routeHost{file: c.route, probe: c.probe}); err != nil {
 		t.Fatal(err)
 	}
 	res, err := headless.RenderScene(o)

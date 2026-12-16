@@ -125,7 +125,7 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 	if aa == "" {
 		aa = render.AAAuto
 	}
-	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e}, agents...)...)
+	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: e.meshes, Log: log}), renderer, e}, agents...)...)
 	if err := input.Install(app); err != nil {
 		return nil, err
 	}

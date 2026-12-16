@@ -59,6 +59,7 @@ func TestPseudoLavapipe(t *testing.T) {
 		name   string
 		next   uint16
 	}{
+		{menu.Notice, "notice", platform.KeyEnter}, // lavapipe is slow
 		{menu.Main, "main", platform.KeyDown},
 		{menu.Main, "", platform.KeyEnter},
 		{menu.Settings, "settings", platform.KeyEnter},
@@ -81,7 +82,8 @@ func TestPseudoLavapipe(t *testing.T) {
 		// loading panel, before the main menu replaces it in Draw.
 		if after == 0 {
 			src := c.panel.Image()
-			if c.sim.Tick() != 0 || src == nil || src.Bounds().Dy() != 184 {
+			menus, ok := c.panel.(*screenHost)
+			if c.sim.Tick() != 0 || src == nil || !ok || menus.last.Items[0].Key != "loading.progress" {
 				c.fail(fmt.Errorf("expected a loading frame before the menu at tick zero"))
 				return
 			}
@@ -174,8 +176,8 @@ func comparePresented(ctx context.Context, src *image.RGBA, path string, hud boo
 	got := image.NewRGBA(src.Bounds())
 	draw.Draw(got, got.Bounds(), screen, origin, draw.Src)
 	for i, want := range src.Pix {
-		if hud && src.Pix[i/4*4+3] == 0 {
-			continue // the scene shows through unused HUD rows
+		if a := src.Pix[i/4*4+3]; hud && a == 0 || !hud && a < 255 {
+			continue // the scene shows through unused HUD rows, and around a menu
 		}
 		delta := int(want) - int(got.Pix[i])
 		// HUD goes through an sRGB texture and tone mapper, menus do not.

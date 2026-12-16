@@ -35,11 +35,35 @@ for mode in off fxaa msaa4x; do
 done
 ```
 
+### Change the menus
+
+The menus, the dialogue, the keeper’s log and the HUD are [screen files](cmd/game/screens). Run the game on the folder, and a saved change shows at once.
+
+```sh
+go run -tags dev ./cmd/game -screens cmd/game/screens
+```
+
+`uiscreen edit` of the UI module opens any of them in a visual editor.
+
 ## Test a scene
 
 In the editor, press Ctrl+G and choose **Run suite** to test a copy of the open level, including unsaved changes. Select a failure to inspect its action, tick, seed and hash. A route that passed earlier in the session opens on its first changed tick: leaving the fuse behind in [this copy of the slice route](testdata/lab/slice-without-fuse.json) changes tick 529, and the pumps fail at 729. Without an earlier pass the view names the last check that held and the nearest checkpoint. To share a failure, [export it as a regression bundle](cmd/playtest/README.md#report-and-reproduce-a-failure) that another checkout replays. **Sweep step height** checks whether movement changes open shortcuts.
 
 Simulations run locally without an account. **Ask Codex** or **Ask Claude Code** sends the selected record to the signed-in CLI. **Propose** sends the prompt, entity name, transform and any attached result. Requests can use account quota. Inspect **Copy brief** before sending, compare the preview, then choose **Apply edit** or **Discard**.
+
+## Build a release
+
+On a clean checkout, `CGO_ENABLED=0 go run ./cmd/release -out /tmp` writes the Linux amd64 archive and prints its SHA-256. The archive holds the game, a desktop entry and an icon. The same commit gives the same bytes in any directory.
+
+The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
+
+## Run the browser demo
+
+`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. `-out DIR` writes the site for another server, which must use https and answer range requests.
+
+With the engine versions in `go.mod` the demo builds but stops at startup. It needs two fixes to the forks, on the branch `fix/browser-game` of the GPU and platform forks. Until they are released, put local checkouts of both in a `go.work` beside this one.
+
+`GOD3_TEST_BROWSER=1 go test ./cmd/web` plays the demo in Playwright's Chromium, with `NODE_PATH` set to the directory Playwright is in.
 
 ## Run checks
 
@@ -53,10 +77,12 @@ bash tools/check.sh -short
 - [Replay a blocked fuse drop](docs/placement-replay.md) from a single seed.
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](docs/route-and-recovery.md).
 - [Trace a missing fuse](examples/pumps/) to its first changed tick on Linux.
-- Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`. Keep the [fork replacements](https://github.com/TrogonEngine/trogon/blob/main/docs/modules.md) in sync with the SDK.
+- Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`.
+- Before a release, work through the [release checklist](docs/release/). It links the [compatibility matrix](docs/release/compatibility.md) and the [known issues](docs/release/known-issues.md).
 - See [display tests and limits](docs/m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](docs/editor-motion.md).
 - [Verify localized HUD text and gamma](docs/text-rendering.md).
 - [Measure ten minutes of spatial audio on private PipeWire](docs/audio-soak.md).
+- [Compare the rooms with their budgets](docs/budgets.md).
 
 This project has no project-wide license. Check the [dependency](tools/lint/licences.txt) and [asset](assets/LICENCES.json) inventories.

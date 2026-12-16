@@ -53,7 +53,7 @@ func TestGoldenStoreMeshletCulling(t *testing.T) {
 					}
 					return nil
 				}}
-			if err := configureRoute(&o, "../../testdata/captures/aisle6.json", nil); err != nil {
+			if err := configureRoute(&o, routeHost{file: "../../testdata/captures/aisle6.json"}); err != nil {
 				t.Fatal(err)
 			}
 			_, err := headless.RenderScene(o)
@@ -131,7 +131,7 @@ func TestGoldenStoreFocus(t *testing.T) {
 					p.Views[0] = view
 					return headless.RenderSettled(r, p, img.Pix)
 				}}
-			if err := configureRoute(&o, route, nil); err != nil {
+			if err := configureRoute(&o, routeHost{file: route}); err != nil {
 				t.Fatal(err)
 			}
 			res, err := headless.RenderScene(o)

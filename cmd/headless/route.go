@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime/pprof"
 	"time"
 
 	"github.com/trogonengine/core"
@@ -29,6 +30,8 @@ type routeHost struct {
 	file            string
 	streaming       bool
 	probe           routeProbe
+	every           uint64 // draw the whole route, one tick in this many
+	profile         string // CPU profile of the route, for cmd/pgo
 	presentationErr error
 	sim             *session.Session
 	view            roomview.View
@@ -90,6 +93,16 @@ func (h *routeHost) capture(app *core.App, r *render.Renderer, _, _ uint32) (*gf
 		return nil, err
 	}
 	step := h.sim.Step
+	if h.every > 0 {
+		step = func(f session.Frame) error {
+			if err := h.sim.Step(f); err != nil || h.sim.Tick()%h.every != 0 {
+				return err
+			}
+			var streamErr error
+			h.view.Stream(wd, h.sim, func(err error) { streamErr = err })
+			return errors.Join(app.Frame(time.Second/60), h.presentationErr, streamErr)
+		}
+	}
 	if h.probe != nil {
 		step = func(f session.Frame) error {
 			if err := h.sim.Step(f); err != nil {
@@ -101,8 +114,22 @@ func (h *routeHost) capture(app *core.App, r *render.Renderer, _, _ uint32) (*gf
 			return nil
 		}
 	}
+	if h.profile != "" {
+		out, err := os.Create(h.profile)
+		if err != nil {
+			return nil, err
+		}
+		defer out.Close()
+		if err := pprof.StartCPUProfile(out); err != nil {
+			return nil, err
+		}
+	}
 	pilot := autopilot.Offline(h.sim, step)
-	if err = pilot.Run(sc, false); err != nil {
+	err = pilot.Run(sc, false)
+	if h.profile != "" {
+		pprof.StopCPUProfile()
+	}
+	if err != nil {
 		return nil, err
 	}
 	deadline := time.Now().Add(60 * time.Second)

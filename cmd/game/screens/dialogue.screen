@@ -1,0 +1,19 @@
+// What somebody says, a code to remember if there is one, and the button that
+// goes on. The canvas is 1200 × 676.
+Stack {
+    Column {
+        anchor: center
+        minWidth: 400
+        maxWidth: 640
+        padding: 24
+        gap: 14
+        align: stretch
+        radius: 10
+        background: surface
+
+        Text { text: dialogue.speaker; size: 32; bold: true; maxLines: 1 }
+        Text { text: dialogue.speech; size: 21 }
+        Text { text: dialogue.code; size: 19; color: primary; visible: dialogue.hasCode }
+        Button { id: continue; text: dialogue.continue; width: fill; height: 45 }
+    }
+}

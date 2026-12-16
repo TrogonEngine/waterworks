@@ -261,7 +261,7 @@ func (e *editor) recoverSidecar() {
 		if err == nil {
 			e.status = "Recovered " + item.Path
 			if e.meshes != nil {
-				e.meshes.items = nil
+				e.meshes.forget()
 			}
 			e.showAssets(0)
 			return

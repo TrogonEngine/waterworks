@@ -11,14 +11,15 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/editor/document"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
+	"github.com/trogonengine/waterworks/game/rooms"
 )
 
 // agentScenarios serves test.run and test.save in the editor (M5.4 and
 // the M5 exit gate, blueprint §16.8): the project's corpus,
 // testdata/scenarios/refgame under -project, run against the level as
 // saved on disk, or, with world "ws:<id>", against what the agent built
-// in that workspace before it merges. It returns nil when the project has
-// no corpus.
+// in that workspace before it merges. For a scene outside a level they play
+// the level in the build. It returns nil when the project has no corpus.
 func (e *editor) agentScenarios() *agentapi.Scenarios {
 	if filepath.Ext(e.file) != ".scene" {
 		return nil
@@ -26,6 +27,11 @@ func (e *editor) agentScenarios() *agentapi.Scenarios {
 	p := playtest.NewProject(e.root, e.file)
 	if info, err := os.Stat(p.Dir); err != nil || !info.IsDir() {
 		return nil
+	}
+	if _, err := p.Bundle(nil); err != nil {
+		// A scene outside a level: its checks play the level in the build.
+		h := playtest.NewHost(e.root, rooms.Sources)
+		return &agentapi.Scenarios{Dir: h.Dir, Run: h.Run}
 	}
 	return &agentapi.Scenarios{Dir: p.Dir, Run: p.Run, RunFiles: p.RunFiles, Snapshot: workspaceFiles}
 }
