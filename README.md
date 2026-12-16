@@ -4,7 +4,7 @@ A 3D puzzle game in six rooms, and the reference project for [Trogon](https://gi
 
 ![The keeper in the robot depot](docs/depot.jpg)
 
-[Guide](https://trogonengine.github.io/guide/) · [All modules](https://trogonengine.github.io/#modules) · [Known issues](docs/release/known-issues.md)
+[Guide](https://trogonengine.github.io/docs/guide/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Known issues](docs/release/known-issues.md)
 
 ## Play or edit
 
