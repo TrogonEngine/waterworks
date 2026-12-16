@@ -9,7 +9,7 @@ tracks work across modules.
 - M3-02. [Input to present in rooms 1–3](input-latency.md). On virtual KWin the p99 upper bound was 49.6 to 50.0 ms in every room on Wayland and XWayland. A physical display remains open.
 - M3-03. [Replay a blocked fuse drop](placement-replay.md). In the 1,000-seed run, all eight fallback placements matched fresh sessions.
 - M3-06. [Trace the gallery gate](../cmd/playtest/README.md#trace-the-gallery-gate). The closing edge invalidated the route at tick 101. Its replacement arrived at 104. Restoring tick 100 reproduced the trip to tick 903, hash `69be7bd4a894bcd1`.
-- M3-05. The [skinning test](../cmd/headless/skinning_limit_test.go) renders 64 walk phases on an 8×8 grid. It checks every tile, adds a 65th character and checks the overflow counter and the image again. Run both backends together for a direct comparison.
+- M3-05. The [skinning test](../cmd/headless/skinning_limit_test.go) renders 64 walk phases on an 8×8 grid. It checks every tile, fills the remaining joint buffer and adds one more character. The renderer should report one overflow and leave the image unchanged. The frame limit counts joints, so a scene can fit more than 64 characters. Run both backends together for a direct comparison.
 
 ```sh
 mkdir -p /tmp/skin-check

@@ -73,6 +73,16 @@ Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "â
 
 What the agent selects gets a halo with its name, and a change glows for a moment. While it works the viewport's border lights up, a bar says what it last did, and the agent trace lists each change. **Pause** on the bar holds every agent in the scene until you press **Resume**. The agent also sees what you selected, so you can say "make this bigger". Moves, turns and resizes are saved with the scene. Ctrl+Z takes back only your own edits; ask the agent to undo its own.
 
+### Capture, simulate and reload
+
+| Task | Agent API |
+| --- | --- |
+| Include the HUD in an editor capture | Set `screen` to `cmd/game/screens/hud.screen` in `viewport.capture`. Paths are relative to the project root. |
+| Run a scenario across seeds | Call `sim.farm` with `{"name":"slice","seeds":[1,42],"workers":2}`. Set `-agent-farm 2` when starting the editor to limit it to two worker processes. |
+| Refresh a file changed on disk | Use `scene.reload` for an open scene or `assets.reload` for changed model sources. Save local edits before reloading a scene. |
+
+The example token above permits captures and reads. Workspace edits need `sim`. Reloading a scene needs both `files` and permission to edit that scene. Saving a scenario or reloading assets also needs `files`.
+
 ### Check a room before merging
 
 Use `test.run` with `world` set to the workspace ID (for example, `ws:depot`) to check a proposed room. Omit `world` to check the level saved on disk. The [depot transcript](cmd/editor/testdata/agent_loop_room7.jsonl) shows the same walk on each, followed by a merge and two independent undo operations.
@@ -93,7 +103,11 @@ The game logs to `waterworks.log` and leaves a folder in `crashes` for each cras
 
 ## Run the browser demo
 
-`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 for the browser and serves them at http://127.0.0.1:8080/. It needs a browser with WebGPU. Saves stay in the browser. Controllers work if the browser knows their layout (the "standard" mapping). A browser plays sound only after a gesture on the page, and may not count a controller button as one: if the game is silent, click once or press a key. `-out DIR` writes the site for another server, which must use https and answer range requests.
+`CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 and serves them at http://127.0.0.1:8080/. Open that address in a browser with WebGPU. Saves stay in the browser.
+
+Controllers work when the browser reports the `standard` mapping. If the game is silent, click the page or press a key once. Some browsers require this gesture before playing audio.
+
+Use `-out DIR` to build a copy for another server. It must serve the site over HTTPS and support range requests.
 
 `GOD3_TEST_BROWSER=1 go test ./cmd/web` plays the demo in Playwright's Chromium, with `NODE_PATH` set to the directory Playwright is in.
 

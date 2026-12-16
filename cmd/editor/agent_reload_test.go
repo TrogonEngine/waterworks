@@ -167,7 +167,7 @@ func TestAgentReloadScene(t *testing.T) {
 // TestAgentReloadLive finds an entity, edits the open scene's file and
 // reloads it through the live editor's socket.
 func TestAgentReloadLive(t *testing.T) {
-	const scene = `{"schema_version": 1, "entities": [{"id": "00000000-0000-7000-8000-000000000001", 
+	const scene = `{"schema_version": 1, "entities": [{"id": "00000000-0000-7000-8000-000000000001",
 		"components": {"world.name": {"text": "NAME"}, "world.transform": {"position": [1, 2, 3]}}}]}`
 	before := []byte(strings.Replace(scene, "NAME", "old crate", 1))
 	after := []byte(strings.Replace(scene, "NAME", "new crate", 1))
