@@ -74,7 +74,9 @@ func TestDependencyGraph(t *testing.T) {
 		// lists with it on. The denylist reads the graph that actually
 		// ships, built with it off.
 		for _, cgo := range []bool{true, false} {
-			pkgs := listDeps(t, target, cgo, nil, mains...)
+			// goffi loads libraries through cgo where it is on, unless this
+			// tag keeps it on the loader that ships.
+			pkgs := listDeps(t, target, cgo, []string{"-tags=goffi_dynimport"}, mains...)
 			if len(pkgs) == 0 {
 				t.Fatalf("%s: go list found no packages", target)
 			}
