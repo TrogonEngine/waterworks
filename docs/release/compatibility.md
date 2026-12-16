@@ -38,7 +38,7 @@ The times are first runs on a software driver with other work on the machine. Th
 | XWayland | KWin 6, virtual outputs | Menu, play |
 | X11 | Xvfb, no window manager | Menu, play, key labels following `setxkbmap` |
 | Wayland | GNOME Shell, headless | Menu |
-| XWayland | GNOME Shell, Mutter 50.6 | Fails before the first frame. Use native Wayland, the default there |
+| XWayland | Mutter 50.6, headless | Menu |
 | Wayland | Sway, Hyprland, others on wlroots | **Untested** |
 | Any | A physical monitor, HiDPI, VRR or HDR | **Untested** |
 

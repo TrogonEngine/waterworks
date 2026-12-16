@@ -107,6 +107,7 @@ func TestEditorAgentHostEndToEnd(t *testing.T) {
 
 	c := agenthost.Dial(t, h.socket)
 	c.Open("builder", agenthost.Token)
+	captureScreen(t, c, h.root)
 	var worlds agent.WorldListResult
 	c.OK(agent.MethodWorldList, map[string]any{}, &worlds)
 	names := make([]string, 0, len(worlds.Worlds))

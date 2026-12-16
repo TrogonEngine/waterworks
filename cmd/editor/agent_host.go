@@ -77,6 +77,7 @@ func newAgentAPI(cfg agentHostConfig) (*agentapi.Plugin, error) {
 		SocketPath: cfg.Socket, TokenFile: cfg.TokenFile, Tokens: cfg.Tokens,
 		ReadOnly: cfg.ReadOnly, AssetRoot: cfg.Root, Audit: cfg.Audit, Logger: cfg.Logger,
 		LocalBounds: local, PrefabRoot: cfg.PrefabRoot, Scenarios: cfg.Scenarios,
+		Screen: agentScreen(cfg.Root),
 	}), nil
 }
 
