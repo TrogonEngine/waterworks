@@ -238,9 +238,13 @@ func TestCampaignSlowDisk(t *testing.T) {
 		}
 		return nil
 	}
-	a := files.startWriter(lock)
+	a, err := files.startWriter(lock)
+	if err != nil {
+		t.Fatal(err)
+	}
 	first := session.Progress{Powered: true}
-	a.schedule(first)
+	a.capture(first)
+	a.flush()
 	select {
 	case <-entered:
 	case <-time.After(5 * time.Second):
@@ -251,9 +255,11 @@ func TestCampaignSlowDisk(t *testing.T) {
 	sent := make(chan struct{})
 	go func() {
 		for i := range 100 {
-			a.schedule(session.Progress{Powered: true, Pumps: true, Valves: i % 3})
+			a.capture(session.Progress{Powered: true, Pumps: true, Valves: i % 3})
+			a.flush()
 		}
-		a.schedule(last)
+		a.capture(last)
+		a.flush()
 		close(sent)
 	}()
 	select {
@@ -282,14 +288,18 @@ func TestCampaignDiskFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	files := campaignFiles{dir: dir, beforeRename: func() error { return errors.New("simulated disk full") }}
-	g.autosave = files.startWriter(lock)
+	g.autosave, err = files.startWriter(lock)
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Cleanup(func() {
 		if err := g.closeCampaign(); err != nil {
 			t.Error(err)
 		}
 	})
 	want := session.Progress{Powered: true}
-	g.autosave.schedule(want)
+	g.autosave.capture(want)
+	g.autosave.flush()
 	g.refreshSaves()
 	g.menu.ShowMain()
 	deadline := time.Now().Add(5 * time.Second)
@@ -307,5 +317,20 @@ func TestCampaignDiskFailure(t *testing.T) {
 	}
 	if _, err := os.Stat(files.path(1)); !os.IsNotExist(err) {
 		t.Fatal("published failed save", err)
+	}
+}
+
+// Quit may arrive after a fixed tick but before the frame update flushes it.
+func TestCampaignCloseBeforeFrame(t *testing.T) {
+	dir := t.TempDir()
+	g := campaignClient(t, dir)
+	want := session.Progress{Powered: true}
+	g.autosave.capture(want)
+	if err := g.closeCampaign(); err != nil {
+		t.Fatal(err)
+	}
+	reopened := campaignClient(t, dir)
+	if reopened.autosave == nil || reopened.autosave.saved != want {
+		t.Fatal("last fixed tick was lost at shutdown")
 	}
 }

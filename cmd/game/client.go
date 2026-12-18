@@ -272,7 +272,6 @@ func (c *client) tick(ctx *core.SystemCtx) {
 			lost = true
 		}
 	}
-	c.pollAutosave()
 	before := c.menu.Screen()
 	if before != menu.Play {
 		a = c.menuActions
@@ -408,6 +407,7 @@ func (c *client) tick(ctx *core.SystemCtx) {
 }
 
 func (c *client) update(*core.SystemCtx) {
+	c.pollAutosave()
 	if c.loading != nil {
 		ready, err := c.loading.poll()
 		if err != nil {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/json"
 	"errors"
@@ -146,7 +147,9 @@ type autosave struct {
 	lock           *core.InstanceLock
 	saved, current session.Progress
 	pending        chan session.Progress
-	done           chan error
+	failed         chan struct{}
+	tasks          *core.TaskGroup
+	dirty          bool
 	stopped        bool
 }
 
@@ -160,29 +163,35 @@ func openAutosave(dir string, s *session.Session) (*autosave, bool, error) {
 	if err != nil {
 		return nil, false, errors.Join(err, lock.Unlock())
 	}
-	return files.startWriter(lock), recovered, nil
+	a, err := files.startWriter(lock)
+	return a, recovered, err
 }
 
-func (files *campaignFiles) startWriter(lock *core.InstanceLock) *autosave {
-	a := &autosave{lock: lock, saved: files.last.Game, pending: make(chan session.Progress, 1), done: make(chan error, 1)}
-	go func() {
+func (files *campaignFiles) startWriter(lock *core.InstanceLock) (*autosave, error) {
+	a := &autosave{lock: lock, saved: files.last.Game, pending: make(chan session.Progress, 1), failed: make(chan struct{})}
+	a.tasks = core.NewTaskGroup(context.Background(), "waterworks.campaign", func(*core.TaskError) { close(a.failed) })
+	if err := a.tasks.Go("write", func(context.Context) error {
 		for game := range a.pending {
 			if err := files.save(game); err != nil {
-				a.done <- err
-				return
+				return err
 			}
 		}
-		a.done <- nil
-	}()
-	return a
+		return nil
+	}); err != nil {
+		return nil, errors.Join(err, a.tasks.Shutdown(0), lock.Unlock())
+	}
+	return a, nil
 }
 
 func (a *autosave) close() error {
 	if a.stopped {
 		return nil
 	}
+	a.flush()
+	a.stopped = true
 	close(a.pending)
-	return errors.Join(<-a.done, a.lock.Unlock())
+	// Keep the instance lock until the last atomic write has completed.
+	return errors.Join(a.tasks.Shutdown(0), a.lock.Unlock())
 }
 
 func (c *client) openCampaign(dir string, log *slog.Logger) {
@@ -229,17 +238,17 @@ func (c *client) pollAutosave() {
 		return
 	}
 	select {
-	case err := <-a.done:
-		slog.Warn("autosave stopped", "error", errors.Join(err, a.lock.Unlock()))
+	case <-a.failed:
+		slog.Warn("autosave stopped", "error", a.close())
 		c.saveNotice = "save.unavailable"
-		a.stopped = true
 	default:
+		a.flush()
 	}
 }
 
 func (c *client) saveChanges() {
 	if a := c.autosave; a != nil {
-		a.schedule(c.sim.Progress())
+		a.capture(c.sim.Progress())
 		if a.saved != (session.Progress{}) {
 			c.menu.Saved = menu.GoodSave
 		} else {
@@ -250,17 +259,23 @@ func (c *client) saveChanges() {
 
 // Coalesce changes while the disk is busy. A fresh game leaves the old
 // campaign intact until the player actually earns something.
-func (a *autosave) schedule(next session.Progress) {
+func (a *autosave) capture(next session.Progress) {
 	if next == a.current {
 		return
 	}
-	a.current, a.saved = next, next
-	if a.stopped {
+	a.current, a.saved, a.dirty = next, next, true
+}
+
+// Only the frame update and shutdown communicate with the writer. Fixed
+// simulation ticks record a value on the client without touching channels.
+func (a *autosave) flush() {
+	if a.stopped || !a.dirty {
 		return
 	}
 	select {
 	case <-a.pending:
 	default:
 	}
-	a.pending <- next
+	a.pending <- a.saved
+	a.dirty = false
 }
