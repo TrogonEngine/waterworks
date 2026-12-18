@@ -134,7 +134,7 @@ func TestGameImportRulesCatchViolations(t *testing.T) {
 		{"denied match is by path element", gameFile{rel: "game/x/x.go", imports: []string{"network/x"}}, ""},
 		{"test-only module from production", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/text"}},
 			"only test files may import github.com/trogonengine/text"},
-		{"unlisted module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/gogpu/wgpu"}}, "not on the game/ import allowlist"},
+		{"unlisted module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/gpu"}}, "not on the game/ import allowlist"},
 		{"module prefix is not a module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/corex"}}, "not on the game/ import allowlist"},
 		{"exception for its file", gameFile{rel: "game/components/components_test.go", test: true, imports: []string{"os/exec"}}, ""},
 		{"exception is per file", gameFile{rel: "game/components/other_test.go", test: true, imports: []string{"os/exec"}}, `"os/exec"`},

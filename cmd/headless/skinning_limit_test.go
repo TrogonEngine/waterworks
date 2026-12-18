@@ -21,15 +21,20 @@ func renderSkinningLimit(r *render.Renderer, p *gfx.FramePacket, img *image.NRGB
 		return err
 	}
 	if s := r.Stats(); s.PoseSamples != 64 || s.JointOverflows != 0 {
-		return fmt.Errorf("at capacity: poses %d, overflows %d", s.PoseSamples, s.JointOverflows)
+		return fmt.Errorf("before overflow: poses %d, overflows %d", s.PoseSamples, s.JointOverflows)
 	}
 	p.Frame++
-	p.Palettes = append(p.Palettes, p.Palettes[0])
+	// Fill the remaining joint buffer, then give the next actor its
+	// own palette just beyond the frame limit.
+	p.Joints = append(p.Joints, make([]mgl32.Mat4, gfx.MaxFrameJoints-len(p.Joints))...)
+	first := p.Palettes[0]
+	overflow, joints := p.AddPalette(int(first.Count))
+	copy(joints, p.Joints[first.First:first.First+first.Count])
 	for _, inst := range p.Instances {
 		if inst.Palette != 1 {
 			continue
 		}
-		inst.Palette = 65
+		inst.Palette = overflow
 		inst.Transform = mgl32.Translate3D(0, -.86, 4)
 		p.Instances = append(p.Instances, inst)
 	}

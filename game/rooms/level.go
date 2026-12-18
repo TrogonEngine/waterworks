@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"strings"
@@ -17,20 +18,30 @@ var files embed.FS
 // stale reference or repeated room is an error, never an invisible floor.
 func Sources() (*Bundle, error) { return Resolve(Level(), files) }
 
+// SourceFiles is the directory Sources reads besides [Level]: the scene
+// and prefab files of game/rooms and their sidecars.
+func SourceFiles() fs.FS { return files }
+
+// ErrNotLevel means the scene has no waterworks.level component.
+// A declared level with invalid or missing rooms returns a different error.
+var ErrNotLevel = errors.New("scene has no waterworks.level component")
+
 // Resolve combines the open document with its neighbouring scene files.
 // Only fixed directory entries are read. GUIDs never become paths.
 func Resolve(data []byte, source fs.FS) (*Bundle, error) {
 	return ResolveEdits(data, source, nil)
 }
 
-// ResolveEdits applies editor snapshots before hashing prefab inputs for Play.
-// Only assets with an existing GUID sidecar participate.
+// ResolveEdits applies editor snapshots, by file name, in place of the
+// files of source: prefabs before hashing prefab inputs for Play, and
+// room scenes (an agent's workspace, run before it merges). Only assets
+// with an existing GUID sidecar participate.
 func ResolveEdits(data []byte, source fs.FS, edits map[string][]byte) (*Bundle, error) {
 	var level struct {
 		Entities []struct {
 			ID         uuid.UUID
 			Components struct {
-				Level *struct{ Rooms []uuid.UUID } `json:"waterworks.level"`
+				Level json.RawMessage `json:"waterworks.level"`
 			}
 		}
 	}
@@ -39,16 +50,24 @@ func ResolveEdits(data []byte, source fs.FS, edits map[string][]byte) (*Bundle, 
 		return nil, err
 	}
 	var root uuid.UUID
-	var ids []uuid.UUID
+	var component json.RawMessage
 	for _, e := range level.Entities {
 		if e.Components.Level != nil {
-			if ids != nil {
+			if component != nil {
 				return nil, fmt.Errorf("duplicate waterworks.level")
 			}
 			root = e.ID
-			ids = e.Components.Level.Rooms
+			component = e.Components.Level
 		}
 	}
+	if component == nil {
+		return nil, ErrNotLevel
+	}
+	var levelData struct{ Rooms []uuid.UUID }
+	if err := json.Unmarshal(component, &levelData); err != nil {
+		return nil, fmt.Errorf("waterworks.level: %w", err)
+	}
+	ids := levelData.Rooms
 	if len(ids) == 0 {
 		return nil, fmt.Errorf("level has no additive rooms")
 	}
@@ -63,7 +82,10 @@ func ResolveEdits(data []byte, source fs.FS, edits map[string][]byte) (*Bundle, 
 		if name == "" || bundle.prefabs[id] != nil {
 			return nil, fmt.Errorf("unknown or repeated scene %s", id)
 		}
-		b, err := fs.ReadFile(source, name)
+		b, edited := edits[name]
+		if !edited {
+			b, err = fs.ReadFile(source, name)
+		}
 		if err != nil {
 			return nil, err
 		}

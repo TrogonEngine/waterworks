@@ -71,6 +71,9 @@ func run() error {
 	replay := addReplayFlags(flag.CommandLine)
 	addAgentFlags(flag.CommandLine)
 	flag.Parse()
+	if handled, err := serveAgentFarm(*root, *file); handled {
+		return err
+	}
 	if *src != "" || *assetFrom != "" || *to != "" {
 		item, err := assetCommand(context.Background(), *root, *src, *assetFrom, *to)
 		if err != nil {
@@ -125,7 +128,7 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 	if aa == "" {
 		aa = render.AAAuto
 	}
-	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), renderer, e}, agents...)...)
+	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: e.meshes, Log: log}), renderer, e}, agents...)...)
 	if err := input.Install(app); err != nil {
 		return nil, err
 	}
@@ -165,6 +168,8 @@ type editor struct {
 	browser               assetPanel
 	meshes                *meshLibrary
 	drawnRevision         uint64
+	refreshed             uint64 // the document revision the proxies show
+	agents                agentView
 	uploadDirty           bool
 	beforeBottle          float32
 	drawnFirst            int
@@ -203,6 +208,7 @@ type editor struct {
 	drag                  *drag
 	presses               []press
 	core.BasePlugin
+	app                   *core.App // set by Build
 	root, file            string
 	recovery              document.Recovery
 	win                   *window.Plugin
@@ -247,6 +253,7 @@ func (*editor) Requires() []core.Capability {
 func (*editor) OptionalAfter() []core.Capability { return []core.Capability{physics.Capability} }
 
 func (e *editor) Build(a *core.App) error {
+	e.app = a
 	if !agentPhysics {
 		if err := world.Register(a, world.Define[physics.Collider](physics.DefaultCollider())); err != nil {
 			return err
@@ -321,6 +328,7 @@ func (e *editor) Build(a *core.App) error {
 			e.layer = nil
 		}
 		e.pollAssets()
+		e.pollAgents(time.Now())
 		if e.lab != nil && (len(e.lab.done) > 0 || len(e.lab.progress) > 0) {
 			if err := a.Post(e.pollLab); err != nil {
 				e.lab.notice = err.Error()
@@ -413,6 +421,9 @@ func (e *editor) Init(a *core.App) error {
 	if err := e.watchScenes(a); err != nil {
 		return err
 	}
+	if err := e.openAgentRooms(); err != nil {
+		return err
+	}
 	e.ready = true
 	if e.playNow {
 		return e.startPlay()
@@ -452,7 +463,7 @@ func (e *editor) packet() ui.Editor {
 	if e.play != nil {
 		mode = "PLAY    /    F8 eject    F6 pause"
 	}
-	p := ui.Editor{Shaper: &e.textShaper, Markers: e.markers(), Dock: e.dock, Empty: len(e.rows) == 0, Menu: e.menuPacket(), Tool: mode, Orientation: e.orientation(), Width: e.width, Height: e.height, Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis, Filter: e.ime.filterPreedit(e.filter, e.filterFocus), FilterFocus: e.filterFocus}
+	p := ui.Editor{Shaper: &e.textShaper, Halos: e.halos(), Agents: e.agents.bar, Markers: e.markers(), Dock: e.dock, Empty: len(e.rows) == 0, Menu: e.menuPacket(), Tool: mode, Orientation: e.orientation(), Width: e.width, Height: e.height, Document: filepath.Base(e.file), Dirty: e.doc.Dirty(), Revision: e.doc.Revision(), Playing: e.play != nil, ToolIndex: int(e.mode), LevelView: len(e.hierarchy) > 0, RowCount: e.rowCount(), Status: e.status, Selected: e.primaryRow() - e.first(), Axis: e.axis, Filter: e.ime.filterPreedit(e.filter, e.filterFocus), FilterFocus: e.filterFocus}
 	if len(e.reports) > 0 {
 		p.Recovery = &e.reports[0]
 	} else if e.checkout != nil {
@@ -570,6 +581,9 @@ func (e *editor) dispatchPress(input press) {
 }
 
 func (e *editor) handlePress(input press) {
+	if e.agentInput(input) {
+		return
+	}
 	if e.lab != nil && !e.viewportGesture() {
 		e.labInput(input)
 		return

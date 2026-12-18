@@ -33,7 +33,8 @@ func TestPlatformMenu(t *testing.T) {
 	var images uint64
 	err := runClient(ctx, []string{"-platform=" + backend}, func(c *client) {
 		n := c.window.Stats().Images
-		if n < 3 || c.menu.Screen() != menu.Main || c.panel.Image() == nil {
+		// A software driver's notice may already cover the main menu.
+		if screen := c.menu.Screen(); n < 3 || screen != menu.Main && screen != menu.Notice || c.panel.Image() == nil {
 			return
 		}
 		images = n
@@ -88,7 +89,7 @@ func TestScaledX11Menu(t *testing.T) {
 		}
 		switch stage {
 		case 0:
-			click(485)
+			click(436)
 		case 1:
 			if c.menu.Screen() != menu.Play {
 				return
@@ -98,15 +99,15 @@ func TestScaledX11Menu(t *testing.T) {
 			stage++
 			return
 		case 2:
-			if y, p := c.sim.Angles(); y != yaw || p != pitch || c.window.PointerLocked() {
-				t.Errorf("stationary look changed (%v,%v) to (%v,%v)", yaw, pitch, y, p)
+			if y, p := c.sim.Angles(); y != yaw || p != pitch || !c.window.PointerLocked() {
+				t.Errorf("stationary look changed (%v,%v) to (%v,%v), locked %v", yaw, pitch, y, p, c.window.PointerLocked())
 			}
 			key(platform.KeyEscape)
 		case 3:
 			if c.menu.Screen() != menu.Paused {
 				return
 			}
-			click(485)
+			click(415)
 		case 4:
 			if c.menu.Screen() != menu.Play {
 				return

@@ -13,6 +13,7 @@ import (
 const (
 	trickleID = 10
 	dripID    = 11
+	outflowID = 12
 )
 
 type water struct {
@@ -21,6 +22,8 @@ type water struct {
 	drip                      *a.Clip
 	lastDrip                  uint64
 	loaded, playing, dripping bool
+	outflow                   a.Sound // the sluice into the yard's basin
+	flowing                   bool
 }
 
 func newWater() water {
@@ -51,12 +54,36 @@ func newWater() water {
 		bubble(clip.PCM, r.IntN(clip.LoopEnd), 900+r.IntN(1800), r.Range(480, 2550), r.Range(.018, .055))
 	}
 	bubble(drip.PCM, 0, len(drip.PCM), 780, .19)
-	return water{drain: id, loop: a.Sound{Clip: clip, Bus: a.SFX, Spatial: true, Gain: 1, Near: 1, Far: 15}, drip: drip}
+	// The sluice's rush: noise through a one-pole low-pass at about 900 Hz,
+	// its first 50 ms blended with what would follow the loop's end.
+	const fade = 2400
+	noise := make([]float32, format.Rate+fade)
+	var low float32
+	for i := range noise {
+		low += .11 * (r.Float32()*2 - 1 - low)
+		noise[i] = .9 * low
+	}
+	rush := &a.Clip{Format: format, PCM: noise[:format.Rate:format.Rate], LoopEnd: format.Rate}
+	for i := range fade {
+		u := float32(i) / fade
+		rush.PCM[i] = rush.PCM[i]*u + noise[format.Rate+i]*(1-u)
+	}
+	outflow := a.Sound{Clip: rush, Bus: a.SFX, Spatial: true, Pose: a.Pose{Position: mgl32.Vec3{8.2, .2, 22}}, Gain: .6, Near: 2, Far: 30, Priority: 1}
+	return water{outflow: outflow, drain: id, loop: a.Sound{Clip: clip, Bus: a.SFX, Spatial: true, Gain: 1, Near: 1, Far: 15}, drip: drip}
 }
 
 // Resolve the authored top face once per activation. A missing platform
 // stays silent. Never keep a pointer into the streamed block slice.
 func (w *water) update(sim *session.Session, listener a.Pose, send func(a.Command) bool) {
+	if yard := sim.Hall().Yard; w.flowing != (yard.Turned() && !yard.Full()) {
+		c := a.Command{Kind: a.Stop, ID: outflowID}
+		if !w.flowing {
+			c.Kind, c.Sound = a.Play, w.outflow
+		}
+		if send(c) {
+			w.flowing = !w.flowing
+		}
+	}
 	if active := sim.SluiceActive(); w.loaded != active {
 		w.loaded = active
 		w.lastDrip = 0

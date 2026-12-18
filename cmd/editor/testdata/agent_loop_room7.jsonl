@@ -1,0 +1,20 @@
+{"step":"open a session","method":"session.open","code":"ok","facts":{"scopes":["read","sim","capture","files","edit:depot.scene"]}}
+{"step":"read the guide","method":"help.guide","code":"ok","facts":{"workspace_tests":true}}
+{"step":"read the components","method":"schema.components","code":"ok","facts":{"gfx.light":true,"gfx.mesh_instance":true}}
+{"step":"find the depot document","method":"world.list","code":"ok","facts":{"documents":["edit:depot.scene","edit:gallery.scene","edit:maps.scene","edit:pumps.scene","edit:sluice.scene","edit:store.scene","edit:waterworks.scene","edit:yard.scene"]}}
+{"step":"fork a workspace","method":"workspace.fork","world":"edit:depot.scene","code":"ok","facts":{"entities":0}}
+{"step":"build the depot","method":"cmd.batch","world":"ws:depot","code":"ok","facts":{"applied":true,"spawned":99}}
+{"step":"describe the view","method":"viewport.describe","world":"ws:depot","code":"ok","facts":{"boxes":true}}
+{"step":"capture with probes","method":"viewport.capture","world":"ws:depot","code":"ok","facts":{"boxes":true,"pending_loads":0,"probes":{"aisle_end":true,"ceiling":true,"detailed":true,"floor":true},"settled":true}}
+{"step":"walk120 on the saved depot","method":"test.run","code":"ok","facts":{"failed":true,"passed":false}}
+{"step":"walk120 in the workspace","method":"test.run","world":"ws:depot","code":"ok","facts":{"failed":false,"mutation":"detected","passed":true}}
+{"step":"save walk120","method":"test.save","world":"ws:depot","code":"ok","facts":{"same_as_repository":true,"saved":"walk120.json"}}
+{"step":"the human's edit is in","method":"world.list","code":"ok","facts":{"level_changed":true}}
+{"step":"the human nudges","method":"keys Right","code":"ok","facts":{"level_revision_up":true}}
+{"step":"merge the workspace","method":"workspace.merge","world":"ws:depot","code":"ok","facts":{"applied":true,"conflicts":0}}
+{"step":"the depot after the merge","method":"world.tree","world":"edit:depot.scene","code":"ok","facts":{"entities":99}}
+{"step":"the human presses Ctrl+Z","method":"keys Control_L+z","code":"ok"}
+{"step":"the depot after Ctrl+Z","method":"world.tree","world":"edit:depot.scene","code":"ok","facts":{"entities":99}}
+{"step":"the level after Ctrl+Z","method":"world.list","code":"ok","facts":{"level_changed_again":true}}
+{"step":"history.undo the merge","method":"history.undo","world":"edit:depot.scene","code":"ok","facts":{"conflicts":0,"reverted":1}}
+{"step":"the depot after history.undo","method":"world.tree","world":"edit:depot.scene","code":"ok","facts":{"entities":0}}

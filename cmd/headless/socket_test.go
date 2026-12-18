@@ -87,7 +87,7 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 			v := vp.Mul4x1(m.Col(3))
 			return mgl32.Vec2{(1 + v[0]/v[3]) * w / 2, (1 - v[1]/v[3]) * h / 2}
 		}
-		hand := project(p.Instances[keeper].Transform.Mul4(p.Palettes[0].Matrices[joint]).Mul4(bind))
+		hand := project(p.Instances[keeper].Transform.Mul4(p.Joints[int(p.Palettes[0].First)+joint]).Mul4(bind))
 		center := project(p.Instances[fuse].Transform)
 		delta := hand.Sub(center).Len()
 		if !(delta <= 1) {
@@ -105,7 +105,8 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 		n := 0
 		for y := int(hand[1]) - 16; y <= int(hand[1])+16; y++ {
 			for x := int(hand[0]) - 16; x <= int(hand[0])+16; x++ {
-				if int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
+				// The wall behind can be as red as the fuse, not as blue.
+				if int(ref.NRGBAAt(x, y).B)-int(img.NRGBAAt(x, y).B) > 20 || int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
 					n++
 				}
 			}

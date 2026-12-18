@@ -1,4 +1,4 @@
-//go:build !(windows || (android && arm64) || (((linux && !android) || darwin || (freebsd && gogpu_pulse)) && (amd64 || arm64)))
+//go:build !js && !(windows || (android && arm64) || (((linux && !android) || darwin || (freebsd && gogpu_pulse)) && (amd64 || arm64)))
 
 package main
 

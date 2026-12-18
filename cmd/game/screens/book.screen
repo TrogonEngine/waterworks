@@ -1,0 +1,53 @@
+// A page of the keeper's log, with a track that shows which of its lines are
+// in view. The canvas is 1200 × 676.
+Stack {
+    Column {
+        anchor: center
+        width: 744
+        padding: 28
+        gap: 24
+        align: stretch
+        background: surface
+
+        Column {
+            height: 68
+            gap: 8
+            Text { text: book.title; size: 32; bold: true; maxLines: 1 }
+            Text { text: book.page; size: 16; color: primary; maxLines: 1 }
+        }
+        Row {
+            height: 120
+            List {
+                width: fill
+                height: fill
+                items: book.lines
+                align: stretch
+                background: onSurface
+                Row {
+                    height: 40
+                    padding: [18, 0]
+                    align: center
+                    Text { text: item.text; size: 21; bold: true; color: surface; maxLines: 1; visible: item.heading }
+                    Text { text: item.text; size: 21; color: surface; maxLines: 1; visible: item.plain }
+                }
+            }
+            List {
+                width: 6
+                height: fill
+                items: book.track
+                align: stretch
+                background: "#366363"
+                Stack {
+                    height: 20
+                    Column { width: fill; height: fill; background: primary; visible: item.inView }
+                }
+            }
+        }
+        Row {
+            gap: 8
+            Button { id: previous; text: book.previous; enabled: book.hasPrevious; variant: tonal; width: fill; height: 46 }
+            Button { id: next; text: book.next; enabled: book.hasNext; variant: tonal; width: fill; height: 46 }
+            Button { id: close; text: book.close; variant: tonal; width: fill; height: 46 }
+        }
+    }
+}

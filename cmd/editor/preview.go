@@ -9,6 +9,7 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/trogonengine/core"
+	"github.com/trogonengine/core/contracts/assets"
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
@@ -103,6 +104,12 @@ func (e *editor) syncRows(selection map[uuid.UUID]uuid.UUID) error {
 	return nil
 }
 
+// frame fits the row's selection box to its mesh.
+func (r *entry) frame(bounds assets.AABB) {
+	r.center = vec(bounds.Min).Add(bounds.Max).Mul(.5)
+	r.half = vec(bounds.Max).Sub(bounds.Min).Mul(.5)
+}
+
 func (e *editor) patchRows(s, v world.Store, changed map[uuid.UUID]bool) error {
 	previous := detachRows(&e.rows, changed)
 	for id, r := range previous {
@@ -136,8 +143,7 @@ func (e *editor) patchRows(s, v world.Store, changed map[uuid.UUID]bool) error {
 			if bounds, ok := e.meshes.resolve(id); ok && !r.bottle {
 				r.shape = id
 				r.imported = true
-				r.center = vec(bounds.Min).Add(bounds.Max).Mul(.5)
-				r.half = vec(bounds.Max).Sub(bounds.Min).Mul(.5)
+				r.frame(bounds)
 			}
 			if !old.mesh {
 				proxy, mesh, err := e.addProxy(r.id, gfx.MeshInstanceComponentID)
@@ -164,6 +170,7 @@ func (e *editor) clearSelection() {
 
 func (e *editor) refresh() {
 	e.layer = nil
+	e.refreshed = e.doc.Revision()
 	st, _ := world.StoreOf(e.doc.World())
 	v, _ := world.StoreOf(e.view)
 	if changed := e.doc.HierarchyEvents(); len(changed) > 0 {

@@ -1,23 +1,61 @@
-// Package characters loads the baked Waterworks actors.
+// Package characters loads the baked Waterworks actors from the game's
+// embedded pak (game/content).
 package characters
 
 import (
-	"embed"
 	"fmt"
-	"io/fs"
-	"slices"
 
 	"github.com/go-gl/mathgl/mgl32"
 
 	"github.com/trogonengine/animation"
+	"github.com/trogonengine/assets/pak"
 	"github.com/trogonengine/core/contracts/assets"
 	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/waterworks/game/content"
 )
 
-//go:generate go run -C ../internal/characterbake .
+// modelGUID returns an actor's model GUID: the GUID in its source's .meta
+// file under assets/characters.
+func modelGUID(name string) (assets.GUID, bool) {
+	switch name {
+	case "keeper":
+		return assets.MustParseGUID("4c949a24-9da1-5350-8bc0-ad4fcf84e211"), true
+	case "tender":
+		return assets.MustParseGUID("f9c623fc-0e8d-5647-9bd2-641d94d41a7e"), true
+	}
+	return assets.GUID{}, false
+}
 
-//go:embed baked/*.bin
-var files embed.FS
+// decode reads and decodes the baked asset g from the pak.
+func decode(p *pak.Reader, g assets.GUID) (assets.Asset, []byte, error) {
+	b, err := p.Read(g)
+	if err != nil {
+		return nil, nil, err
+	}
+	_, obj, err := assets.Decode(b, assets.DefaultLimits())
+	return obj, b, err
+}
+
+// model opens the pak and decodes the named actor's model.
+func model(name string) (*pak.Reader, *assets.Model, []byte, error) {
+	g, ok := modelGUID(name)
+	if !ok {
+		return nil, nil, nil, fmt.Errorf("unknown actor %q", name)
+	}
+	p, err := content.Open()
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	obj, b, err := decode(p, g)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("%s: %w", name, err)
+	}
+	m, ok := obj.(*assets.Model)
+	if !ok {
+		return nil, nil, nil, fmt.Errorf("%s: expected a model", name)
+	}
+	return p, m, b, nil
+}
 
 type Actor struct {
 	Rig         *anim.Rig
@@ -30,30 +68,11 @@ type Actor struct {
 
 // Load uploads a single skinned mesh and resolves its baked material slots.
 func Load(r gfx.Renderer, name string) (*Actor, error) {
-	if name != "keeper" && name != "tender" {
-		return nil, fmt.Errorf("unknown actor %q", name)
-	}
-	paths, err := fs.Glob(files, "baked/"+name+"-*.bin")
+	p, model, _, err := model(name)
 	if err != nil {
 		return nil, err
 	}
-	objects := map[assets.GUID]assets.Asset{}
-	var model *assets.Model
-	for _, path := range paths {
-		b, err := files.ReadFile(path)
-		if err != nil {
-			return nil, err
-		}
-		id, obj, err := assets.Decode(b, assets.DefaultLimits())
-		if err != nil {
-			return nil, err
-		}
-		objects[id] = obj
-		if m, ok := obj.(*assets.Model); ok {
-			model = m
-		}
-	}
-	if model == nil || len(model.Bindings) != 1 {
+	if len(model.Bindings) != 1 {
 		return nil, fmt.Errorf("%s: expected one skin", name)
 	}
 	rig, err := anim.FromModel(model, 0)
@@ -61,7 +80,14 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 		return nil, err
 	}
 	binding := model.Bindings[0]
-	mesh, ok := objects[model.Nodes[binding.Node].Mesh].(*assets.Mesh)
+	if int(binding.Node) >= len(model.Nodes) {
+		return nil, fmt.Errorf("%s: invalid mesh binding", name)
+	}
+	obj, _, err := decode(p, model.Nodes[binding.Node].Mesh)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	mesh, ok := obj.(*assets.Mesh)
 	if !ok || int(mesh.VertexCount) != len(binding.Vertices) || len(binding.Joints) > gfx.MaxPaletteJoints {
 		return nil, fmt.Errorf("%s: invalid mesh binding", name)
 	}
@@ -79,8 +105,13 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 	}
 	a := &Actor{Rig: rig, Binding: binding, Nodes: model.Nodes, mesh: id, model: make([]mgl32.Mat4, len(rig.Joints)), skin: make([]mgl32.Mat4, len(rig.Joints))}
 	for _, sub := range mesh.Submeshes {
-		mat, ok := objects[mesh.Materials[sub.Material]].(*assets.Material)
-		if !ok {
+		var mat *assets.Material
+		if int(sub.Material) < len(mesh.Materials) {
+			if obj, _, err := decode(p, mesh.Materials[sub.Material]); err == nil {
+				mat, _ = obj.(*assets.Material)
+			}
+		}
+		if mat == nil {
 			a.Close(r)
 			return nil, fmt.Errorf("%s: missing material", name)
 		}
@@ -117,12 +148,9 @@ func (a *Actor) AppendPose(p *gfx.FramePacket, pose []mgl32.Mat4, transform mgl3
 }
 
 func (a *Actor) appendSkin(p *gfx.FramePacket, transform mgl32.Mat4) {
-	n := len(p.Palettes)
-	p.Palettes = slices.Grow(p.Palettes, 1)[:n+1]
-	pal := &p.Palettes[n]
-	pal.Count = uint32(len(a.Binding.Joints))
-	anim.GatherPalette(&a.Binding, a.skin, pal.Matrices[:])
+	palette, joints := p.AddPalette(len(a.Binding.Joints))
+	anim.GatherPalette(&a.Binding, a.skin, joints)
 	for i, mat := range a.materials {
-		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: uint32(n + 1), Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
+		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: palette, Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
 	}
 }
