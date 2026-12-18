@@ -30,10 +30,15 @@ func TestHUDPromptLabels(t *testing.T) {
 		if got := p.Label(m, nil, "interact"); got != tc.want {
 			t.Fatal(tc.dev, got)
 		}
-		if got := p.Label(m, nil, "drop"); got != "Q" {
-			t.Fatal("no default pad or mouse drop binding", tc.dev, got)
+		drop := "Q" // no default mouse button, so it names the key
+		if tc.dev == core.DeviceGamepad {
+			drop = "X"
+		}
+		if got := p.Label(m, nil, "drop"); got != drop {
+			t.Fatal("drop binding", tc.dev, got)
 		}
 	}
+	p.Device = core.DeviceKeyboard
 	w.keys[platform.KeyQ] = "A"
 	if got := p.Label(m, w, "drop"); got != "A" {
 		t.Fatal("AZERTY fallback", got)
@@ -42,6 +47,7 @@ func TestHUDPromptLabels(t *testing.T) {
 	if got := p.Label(m, w, "drop"); got != "Q" {
 		t.Fatal("US fallback", got)
 	}
+	p.Device = core.DeviceGamepad
 	m, err := core.ParseActionMap([]byte(`{"contexts":[{"name":"play","bindings":[
  {"device":"keyboard","code":26,"action":"interact"},
  {"device":"gamepad","code":2,"action":"drop"},
@@ -65,6 +71,25 @@ func TestHUDPromptLabels(t *testing.T) {
 	}
 	if got := p.Label(m, w, "unbound"); got != "" {
 		t.Fatal(got)
+	}
+}
+
+// TestPadPromptLabels: the pad's own names win over the Xbox letters, and
+// change nothing for the other devices.
+func TestPadPromptLabels(t *testing.T) {
+	_, m := start(t)
+	p := input.Prompts{Device: core.DeviceGamepad, PadLabel: func(code uint16) string { return map[uint16]string{0: "×"}[code] }}
+	if got := p.Label(m, nil, "interact"); got != "×" {
+		t.Error(got)
+	}
+	p.PadLabel = func(uint16) string { return "" }
+	if got := p.Label(m, nil, "interact"); got != "A" {
+		t.Error("no fallback", got)
+	}
+	p.PadLabel = func(uint16) string { return "×" }
+	p.Device = core.DeviceKeyboard
+	if got := p.Label(m, nil, "interact"); got != "E" {
+		t.Error("keyboard prompt", got)
 	}
 }
 
@@ -104,7 +129,7 @@ func TestPromptDeviceSwitch(t *testing.T) {
 	check(core.DeviceGamepad, core.InputEvent{Kind: core.InputReset}, pad)
 	if n := testing.AllocsPerRun(100, func() {
 		p.Observe(a.Input().Snapshot())
-		if p.Label(m, nil, "interact") != "A" || p.Label(m, nil, "drop") != "Q" {
+		if p.Label(m, nil, "interact") != "A" || p.Label(m, nil, "drop") != "X" {
 			panic("unexpected labels")
 		}
 	}); n != 0 {

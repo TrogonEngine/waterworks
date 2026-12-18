@@ -26,6 +26,10 @@ type record struct {
 	Hash  uint64
 }
 
+// maxReplayTicks is the replay entry of the limits table for shared files
+// (§15.15): about 310 hours at 60 ticks a second.
+const maxReplayTicks = 1 << 26
+
 // Result is comparable across all hosts that use this simulation.
 type Result struct {
 	Ticks, Hash uint64
@@ -149,6 +153,9 @@ func Replay(src io.Reader) (Result, error) {
 	var buf [64]byte
 	b := buf[:binary.Size(record{})]
 	for {
+		if s.Tick() >= maxReplayTicks {
+			return Result{}, fmt.Errorf("%w: over %d ticks", core.ErrReplayFormat, maxReplayTicks)
+		}
 		if _, err = io.ReadFull(in, b); err != nil {
 			return Result{}, fmt.Errorf("%w: action after tick %d: %w", core.ErrReplayFormat, s.Tick(), err)
 		}

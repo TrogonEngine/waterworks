@@ -88,7 +88,9 @@ func checkBoard(t *testing.T, board int, before, after *image.NRGBA) {
 			} // Keeper occludes the lower centre
 			x, y := int(160+(float64(col)-3.5)*spacing), 50+row*10
 			a, b := before.NRGBAAt(x, y), after.NRGBAAt(x, y)
-			if a.R > 175 || b.R < 220 || b.G < 190 || int(b.R)-int(b.B) < 60 || int(b.R)-int(a.R) < 65 {
+			// Off, a lamp is grey in the light of the room's lamps, at most
+			// 200 on board 2. On, it is bright and yellow.
+			if a.R > 210 || int(a.R)-int(a.B) > 25 || b.R < 240 || b.G < 190 || int(b.R)-int(b.B) < 40 || int(b.R)-int(a.R) < 45 {
 				t.Fatalf("board %d lamp (%d,%d) at (%d,%d): %v -> %v", board, row, col, x, y, a, b)
 			}
 		}

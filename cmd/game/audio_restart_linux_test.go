@@ -75,6 +75,46 @@ func runPrivatePlayback(t *testing.T, soak bool) {
 	}
 }
 
+// privateAudio starts a sound server of its own in dir, which must be the
+// runtime directory of this process. serve starts the PulseAudio side with
+// a null sink and returns what stops it; wait polls until ctx ends.
+func privateAudio(t *testing.T, ctx context.Context, dir string) (serve func() func(), wait func(func() bool)) {
+	t.Helper()
+	start := func(name string, args ...string) func() {
+		t.Helper()
+		cmd := exec.CommandContext(ctx, name, args...)
+		cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
+		if err := cmd.Start(); err != nil {
+			t.Fatal(err)
+		}
+		return func() {
+			_ = cmd.Process.Signal(syscall.SIGTERM)
+			_ = cmd.Wait()
+		}
+	}
+	wait = func(ok func() bool) {
+		t.Helper()
+		for !ok() {
+			select {
+			case <-ctx.Done():
+				t.Fatal("private server timeout")
+			case <-time.After(10 * time.Millisecond):
+			}
+		}
+	}
+	t.Cleanup(start("pipewire"))
+	wait(func() bool { _, err := os.Stat(filepath.Join(dir, "pipewire-0")); return err == nil })
+	t.Cleanup(start("wireplumber", "-p", "policy"))
+	return func() func() {
+		stop := start("pipewire-pulse")
+		wait(func() bool { return exec.CommandContext(ctx, "pactl", "info").Run() == nil })
+		if out, err := exec.CommandContext(ctx, "pactl", "load-module", "module-null-sink", "sink_name=god3test").CombinedOutput(); err != nil {
+			t.Fatalf("create virtual sink: %v %s", err, out)
+		}
+		return stop
+	}, wait
+}
+
 func TestPrivatePlayback(t *testing.T) {
 	dir := os.Getenv("GOD3_AUDIO_TEST_ROOT")
 	if dir == "" {
@@ -92,39 +132,7 @@ func TestPrivatePlayback(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), timeout)
 	defer cancel()
-	start := func(name string, args ...string) func() {
-		t.Helper()
-		cmd := exec.CommandContext(ctx, name, args...)
-		cmd.SysProcAttr = &syscall.SysProcAttr{Pdeathsig: syscall.SIGKILL}
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		return func() {
-			_ = cmd.Process.Signal(syscall.SIGTERM)
-			_ = cmd.Wait()
-		}
-	}
-	wait := func(ok func() bool) {
-		t.Helper()
-		for !ok() {
-			select {
-			case <-ctx.Done():
-				t.Fatal("private server timeout")
-			case <-time.After(10 * time.Millisecond):
-			}
-		}
-	}
-	defer start("pipewire")()
-	wait(func() bool { _, err := os.Stat("pipewire-0"); return err == nil })
-	defer start("wireplumber", "-p", "policy")()
-	serve := func() func() {
-		stop := start("pipewire-pulse")
-		wait(func() bool { return exec.CommandContext(ctx, "pactl", "info").Run() == nil })
-		if out, err := exec.CommandContext(ctx, "pactl", "load-module", "module-null-sink", "sink_name=god3test").CombinedOutput(); err != nil {
-			t.Fatalf("create virtual sink: %v %s", err, out)
-		}
-		return stop
-	}
+	serve, wait := privateAudio(t, ctx, dir)
 	stop := serve()
 	defer func() { stop() }()
 	d := playbackDevice()

@@ -3,6 +3,7 @@ package playtest
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	runner "github.com/trogonengine/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
@@ -116,17 +117,7 @@ func RunTraced(ctx context.Context, root string, level *rooms.Bundle, names []st
 	// The suite reports each case right after simulating it, so one
 	// trace at a time is enough.
 	var last *Trace
-	snapshot := *level
-	snapshot.Stock = nil
-	snapshot.Cache = nil
-	suite := runner.Suite[autopilot.Scenario]{
-		Parse: autopilot.Parse,
-		Simulate: func(ctx context.Context, sc autopilot.Scenario, c *Case) error {
-			last = &Trace{}
-			return play(ctx, &snapshot, sc, nil, c, last)
-		},
-	}
-	return suite.Run(ctx, directory(root), names, func(c Case, _ *Fault) {
+	return tracedSuite(level, &last).Run(ctx, directory(root), names, func(c Case, _ *Fault) {
 		t := last
 		if t == nil {
 			t = &Trace{}
@@ -134,4 +125,50 @@ func RunTraced(ctx context.Context, root string, level *rooms.Bundle, names []st
 		last = nil
 		report(c, t)
 	})
+}
+
+// TraceData is [RunTraced] for one scenario given as bytes, which it
+// runs as [runner.Suite.RunData] does. The error is for an invalid
+// request, a missing level or cancellation.
+func TraceData(ctx context.Context, level *rooms.Bundle, name string, data []byte) (Case, *Trace, error) {
+	if level == nil || len(level.Scenes) == 0 {
+		return Case{}, nil, errors.New("missing level")
+	}
+	var last *Trace
+	c, _, err := tracedSuite(level, &last).RunData(ctx, name, data)
+	if last == nil {
+		last = &Trace{}
+	}
+	return c, last, err
+}
+
+// tracedSuite captures each run into a new trace at *last.
+func tracedSuite(level *rooms.Bundle, last **Trace) runner.Suite[autopilot.Scenario] {
+	snapshot := snapshotOf(level)
+	return runner.Suite[autopilot.Scenario]{
+		Parse: autopilot.Parse,
+		Simulate: func(ctx context.Context, sc autopilot.Scenario, c *Case) error {
+			*last = &Trace{}
+			return play(ctx, snapshot, sc, nil, c, *last)
+		},
+	}
+}
+
+// departure describes where a run that failed at tick failed first left
+// its baseline, for the failure message.
+func departure(base, run *Trace, failed uint64) string {
+	change := FirstChange(base, run)
+	if change.Tick == 0 {
+		return fmt.Sprintf("matched the baseline through tick %d", change.Matched)
+	}
+	s := fmt.Sprintf("first changed tick %d, %d ticks before the failure", change.Tick, failed-min(failed, change.Tick))
+	step, action := run.Step(change.Tick)
+	_, was := base.Step(change.Tick)
+	switch {
+	case step == 0 || was == "":
+		return s
+	case action == was:
+		return fmt.Sprintf("%s, during step %d: %s", s, step, action)
+	}
+	return fmt.Sprintf("%s: step %d ran %s where the baseline ran %s", s, step, action, was)
 }

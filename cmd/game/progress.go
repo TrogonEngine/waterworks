@@ -14,6 +14,7 @@ import (
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/waterworks/game/session"
+	menu "github.com/trogonengine/waterworks/game/ui"
 )
 
 const progressSchema = 1
@@ -195,7 +196,8 @@ func (c *client) openCampaign(dir string, log *slog.Logger) {
 		return
 	}
 	c.autosave = a
-	c.menu.CanContinue = a.saved != (session.Progress{})
+	c.refreshSaves()
+	c.menu.ShowMain()
 	if recovered {
 		c.saveNotice = "save.recovered"
 	}
@@ -210,18 +212,12 @@ func (c *client) closeCampaign() error {
 	return a.close()
 }
 
-func (c *client) startCampaign(resume bool) error {
+func (c *client) startCampaign() error {
 	a := c.autosave
-	if a == nil {
-		return nil
+	if err := c.sim.Continue(a.saved); err != nil {
+		return err
 	}
-	a.current = session.Progress{}
-	if resume {
-		if err := c.sim.Continue(a.saved); err != nil {
-			return err
-		}
-		a.current = a.saved
-	}
+	a.current = a.saved
 	return nil
 }
 
@@ -244,7 +240,11 @@ func (c *client) pollAutosave() {
 func (c *client) saveChanges() {
 	if a := c.autosave; a != nil {
 		a.schedule(c.sim.Progress())
-		c.menu.CanContinue = a.saved != (session.Progress{})
+		if a.saved != (session.Progress{}) {
+			c.menu.Saved = menu.GoodSave
+		} else {
+			c.menu.Saved = menu.NoSave
+		}
 	}
 }
 

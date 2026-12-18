@@ -28,7 +28,14 @@ func Install(app *core.App) error {
 		WritesRes: core.Types(core.T[*core.ActionMap](), core.T[*core.InputCapture](), core.T[*core.ActionSnapshot]()),
 		Run: func(c *core.SystemCtx) {
 			capture := c.MustResource[*core.InputCapture]()
-			*c.MustResource[*core.ActionSnapshot]() = c.MustResource[*core.ActionMap]().Step(c.MustResource[*core.InputSnapshot](), *capture)
+			in := c.MustResource[*core.InputSnapshot]()
+			a := c.MustResource[*core.ActionMap]().Step(in, *capture)
+			if !capture.Gamepad {
+				x, y := StickLook(in)
+				a.LookX += x
+				a.LookY += y
+			}
+			*c.MustResource[*core.ActionSnapshot]() = a
 			*capture = core.InputCapture{}
 		},
 	})
@@ -39,6 +46,18 @@ func Install(app *core.App) error {
 	app.SetResource(new(core.InputCapture))
 	app.SetResource(new(core.ActionSnapshot))
 	return nil
+}
+
+// StickLook returns the right stick as mouse motion for one tick. Full
+// deflection turns 2.5 radians a second at the default sensitivity, and
+// the response is squared so small corrections stay precise.
+func StickLook(in *core.InputSnapshot) (x, y float32) {
+	if !in.Focused() {
+		return 0, 0
+	}
+	const unitsPerTick = 2.5 / 60 / .0025
+	curve := func(v float32) float32 { return v * max(v, -v) * unitsPerTick }
+	return curve(in.Axis(2)), curve(in.Axis(3))
 }
 
 // InstallMenu routes the same input snapshot to the modal UI before

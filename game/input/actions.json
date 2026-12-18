@@ -16,10 +16,15 @@
         {"device": "mouse", "code": 0, "action": "menu.click"},
         {"device": "gamepad", "code": 0, "action": "activate"},
         {"device": "gamepad", "code": 1, "action": "resume"},
+        {"device": "gamepad", "code": 9, "action": "resume"},
         {"device": "gamepad", "code": 12, "action": "menu.up"},
         {"device": "gamepad", "code": 13, "action": "menu.down"},
         {"device": "gamepad", "code": 14, "action": "menu.left"},
         {"device": "gamepad", "code": 15, "action": "menu.right"},
+        {"device": "gamepad", "code": 20, "action": "menu.up"},
+        {"device": "gamepad", "code": 21, "action": "menu.down"},
+        {"device": "gamepad", "code": 22, "action": "menu.left"},
+        {"device": "gamepad", "code": 23, "action": "menu.right"},
         {"device": "keyboard", "code": 40, "action": "activate"}
       ]
     },
@@ -35,8 +40,11 @@
         {"device": "keyboard", "code": 8, "action": "interact"},
         {"device": "keyboard", "code": 20, "action": "drop"},
         {"device": "mouse", "code": 0, "action": "interact"},
+        {"device": "gamepad", "code": 10, "action": "run"},
         {"device": "gamepad", "code": 0, "action": "interact"},
-        {"device": "keyboard", "code": 41, "action": "pause"}
+        {"device": "gamepad", "code": 2, "action": "drop"},
+        {"device": "keyboard", "code": 41, "action": "pause"},
+        {"device": "gamepad", "code": 9, "action": "pause"}
       ]
     }
   ]

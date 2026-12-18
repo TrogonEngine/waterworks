@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Waterworks</title>
+<link rel="icon" href="data:,">
+<style>
+html, body { margin: 0; height: 100%; background: #10151a; color: #e6ecef; overflow: hidden; }
+/* The game asks for a window of its own size. The page gives it the tab,
+   up to the largest canvas the adapter can draw (page.js sets the limit). */
+canvas { display: block; outline: none; width: min(100vw, var(--most, 8192px)) !important; height: min(100vh, var(--most, 8192px)) !important; }
+#message { position: fixed; inset: 0; display: grid; place-content: center; gap: 1rem; padding: 2rem; background: #10151a;
+  text-align: center; font: 1.1rem/1.5 system-ui, sans-serif; }
+#message[hidden] { display: none; }
+#message h1 { margin: 0; font-size: 1.6rem; font-weight: 600; }
+#message p { margin: 0 auto; max-width: 34rem; }
+#message button { justify-self: center; padding: .6rem 1.4rem; font: inherit; color: inherit; background: #24506b; border: 2px solid #7fb4d1; border-radius: .3rem; }
+</style>
+<canvas aria-label="The Waterworks"></canvas>
+<main id="message" role="status"><h1>The Waterworks</h1><p></p><button hidden></button></main>
+<script src="{{.Exec.Name}}"></script>
+<script type="module">
+import { start } from "./{{.Page.Name}}";
+start({{.}});
+</script>
+</html>

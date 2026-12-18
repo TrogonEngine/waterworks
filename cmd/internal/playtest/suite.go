@@ -53,27 +53,74 @@ func RunSuite(ctx context.Context, root string, level *rooms.Bundle, names []str
 	if level == nil || len(level.Scenes) == 0 {
 		return errors.New("missing level")
 	}
-	return newSuite(level, checkFaults).Run(ctx, directory(root), names, report)
+	return NewSuite(level, Options{CheckFaults: checkFaults}).Run(ctx, directory(root), names, report)
 }
 
-// newSuite binds the corpus to a snapshot of level.
-func newSuite(level *rooms.Bundle, checkFaults bool) runner.Suite[autopilot.Scenario] {
-	// Keep the editor's inventory cache independent from the worker.
-	snapshot := *level
-	snapshot.Stock = nil
-	snapshot.Cache = nil
+// Options change how a [NewSuite] runs each scenario.
+type Options struct {
+	// CheckFaults verifies each input-only fault after its route passes.
+	CheckFaults bool
+	// Fault applies the scenario's authored fault to the run itself, so
+	// a scenario whose fault matters fails on purpose at a known step,
+	// tick and hash.
+	Fault bool
+	// Baseline is the capture of a passing run of the same route. A
+	// failure then also names the first tick at which the run left it.
+	Baseline *Trace
+}
+
+// NewSuite binds the corpus to a snapshot of level, which must hold the
+// level's scenes.
+func NewSuite(level *rooms.Bundle, o Options) runner.Suite[autopilot.Scenario] {
+	snapshot := snapshotOf(level)
 	suite := runner.Suite[autopilot.Scenario]{
 		Parse: autopilot.Parse,
 		Simulate: func(ctx context.Context, sc autopilot.Scenario, c *Case) error {
-			return simulate(ctx, &snapshot, sc, c)
+			var fault *autopilot.Mutation
+			if o.Fault {
+				m := sc.Mutation
+				switch {
+				case m == nil:
+					return errors.New("scenario has no authored fault")
+				case m.Hook != "skip-interaction":
+					fault = m
+				default:
+					altered, err := sc.Mutated()
+					if err != nil {
+						return errors.New("cannot prepare input mutation")
+					}
+					sc = altered
+				}
+			}
+			if o.Baseline == nil {
+				return play(ctx, snapshot, sc, fault, c, nil)
+			}
+			var run Trace
+			err := play(ctx, snapshot, sc, fault, c, &run)
+			if err != nil {
+				err = fmt.Errorf("%w; %s", err, departure(o.Baseline, &run, c.Tick))
+			}
+			return err
 		},
 	}
-	if checkFaults {
+	if o.CheckFaults {
 		suite.CheckFault = func(ctx context.Context, sc autopilot.Scenario) Fault {
-			return *checkInteraction(ctx, &snapshot, sc)
+			return *checkInteraction(ctx, snapshot, sc)
 		}
 	}
 	return suite
+}
+
+// snapshotOf keeps the editor's inventory cache independent from the
+// worker.
+func snapshotOf(level *rooms.Bundle) *rooms.Bundle {
+	if level == nil {
+		return &rooms.Bundle{}
+	}
+	snapshot := *level
+	snapshot.Stock = nil
+	snapshot.Cache = nil
+	return &snapshot
 }
 
 func simulate(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, c *Case) error {

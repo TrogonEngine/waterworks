@@ -32,7 +32,7 @@ func campaignClient(t *testing.T, dir string) *nullGame {
 func TestCampaignMenu(t *testing.T) {
 	dir := t.TempDir()
 	first := campaignClient(t, dir)
-	first.expect(menu.Main, "menu.new", 3)
+	first.expect(menu.Main, "menu.new", 5)
 	first.key(platform.KeyEnter)
 	first.walkTo("pumps")
 	first.step()
@@ -45,12 +45,14 @@ func TestCampaignMenu(t *testing.T) {
 	}
 	// Starting over and immediately leaving must not erase progress.
 	fresh := campaignClient(t, dir)
-	fresh.expect(menu.Main, "menu.continue", 4)
+	fresh.expect(menu.Main, "menu.continue", 5)
 	fresh.clickRow(2)
-	fresh.expect(menu.Settings, "settings.audio", 3)
+	fresh.expect(menu.Settings, "settings.audio", 7)
 	fresh.key(platform.KeyEscape)
-	fresh.expect(menu.Main, "menu.settings", 4)
-	fresh.clickRow(1)
+	fresh.expect(menu.Main, "menu.settings", 5)
+	fresh.clickRow(0)
+	fresh.expect(menu.Confirm, "confirm.cancel", 2)
+	fresh.clickRow(0)
 	if fresh.menu.Screen() != menu.Play || fresh.sim.Hall().Powered {
 		t.Fatal("new game continued")
 	}
@@ -59,7 +61,7 @@ func TestCampaignMenu(t *testing.T) {
 		t.Fatal(err)
 	}
 	reopened := campaignClient(t, dir)
-	reopened.expect(menu.Main, "menu.continue", 4)
+	reopened.expect(menu.Main, "menu.continue", 5)
 	entry := reopened.sim.Position()
 	reopened.key(platform.KeyEnter)
 	if reopened.sim.Progress() != saved || reopened.sim.Position() != entry || reopened.sim.SimulationTick() != 0 ||
@@ -85,11 +87,11 @@ func TestCampaignLoadFailure(t *testing.T) {
 	g.step()
 	g.expect(menu.LoadError, "load.retry", 2)
 	g.clickRow(1)
-	g.expect(menu.Main, "menu.continue", 4)
+	g.expect(menu.Main, "menu.continue", 5)
 	if g.sim.Hall().Powered {
 		t.Fatal("reset failed")
 	}
-	g.clickRow(0)
+	g.clickRow(1)
 	if !g.sim.Hall().Powered || g.sim.Paused() {
 		t.Fatal("lost campaign during retry")
 	}
@@ -147,8 +149,8 @@ func TestCampaignInterruptedWrite(t *testing.T) {
 		t.Fatal("staged data", r, err)
 	}
 	g := campaignClient(t, dir)
-	g.expect(menu.Main, "menu.continue", 4)
-	g.clickRow(0)
+	g.expect(menu.Main, "menu.continue", 5)
+	g.clickRow(1)
 	if g.sim.Progress() != b {
 		t.Fatal("loaded uncommitted record")
 	}
@@ -159,7 +161,7 @@ func TestCampaignInterruptedWrite(t *testing.T) {
 		t.Fatal(err)
 	}
 	backup := campaignClient(t, dir)
-	backup.expect(menu.Main, "menu.continue", 4)
+	backup.expect(menu.Main, "menu.continue", 5)
 	if backup.saveNotice != "save.recovered" || backup.autosave.saved != a {
 		t.Fatal("lost backup")
 	}
@@ -181,7 +183,7 @@ func TestCampaignRejectFuture(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := campaignClient(t, dir)
-	g.expect(menu.Main, "menu.new", 3)
+	g.expect(menu.Main, "menu.new", 5)
 	if g.autosave != nil || g.saveNotice != "save.unsupported" {
 		t.Fatal("overwriting a future format")
 	}
@@ -288,13 +290,14 @@ func TestCampaignDiskFailure(t *testing.T) {
 	})
 	want := session.Progress{Powered: true}
 	g.autosave.schedule(want)
-	g.menu.CanContinue = true
+	g.refreshSaves()
+	g.menu.ShowMain()
 	deadline := time.Now().Add(5 * time.Second)
 	for !g.autosave.stopped && time.Now().Before(deadline) {
 		time.Sleep(time.Millisecond)
 		g.step()
 	}
-	g.expect(menu.Main, "menu.continue", 4)
+	g.expect(menu.Main, "menu.continue", 5)
 	if g.saveNotice != "save.unavailable" {
 		t.Fatal("missing warning")
 	}

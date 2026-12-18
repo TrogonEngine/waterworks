@@ -48,7 +48,7 @@ func TestCampaignWindow(t *testing.T) {
 	defer cancel()
 	var first uint64
 	var sent, resumed bool
-	err = runClient(ctx, []string{"-platform=x11", "-preset=Low"}, func(c *client) {
+	err = runClient(ctx, []string{"-platform=x11", "-preset=Low", "-campaign"}, func(c *client) {
 		n := c.window.Stats().Images
 		if sent {
 			if c.menu.Screen() == menu.Play && c.sim.SimulationTick() > 0 {
@@ -66,8 +66,8 @@ func TestCampaignWindow(t *testing.T) {
 			return
 		}
 		p := c.screen.Panel()
-		if c.menu.Screen() != menu.Main || p.Items[0].Key != "menu.continue" || p.Focus != 0 {
-			t.Error("Continue not selected", p.Items[0].Key, c.saveNotice)
+		if c.menu.Screen() != menu.Main || p.Action(1) != "menu.continue" || p.Focus != 1 {
+			t.Error("Continue not selected", p.Action(1), c.saveNotice)
 			c.app.RequestQuit()
 			return
 		}

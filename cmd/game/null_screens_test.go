@@ -7,11 +7,12 @@ import (
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/platform"
 	"github.com/trogonengine/core/contracts/ui"
-	toolkit "github.com/trogonengine/editor/ui"
 	"github.com/trogonengine/editor/ui/null"
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
 	"github.com/trogonengine/waterworks/assets/loc"
+	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
+	desktop "github.com/trogonengine/waterworks/cmd/internal/session"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
@@ -29,6 +30,12 @@ type nullGame struct {
 // supplies the unfocused state for prepareUI. No window driver is run.
 func newNullGame(t *testing.T, lang string) *nullGame {
 	t.Helper()
+	return newNullGameWith(t, lang, nil, nil)
+}
+
+// newNullGameWith also plugs in the device plugins that are not nil.
+func newNullGameWith(t *testing.T, lang string, pads *gamepad.Plugin, desk *desktop.Plugin) *nullGame {
+	t.Helper()
 	prefs := settings.Defaults(lang)
 	s, err := session.NewStreaming(42, prefs)
 	if err != nil {
@@ -43,7 +50,14 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a := core.NewApp()
+	var plugins []core.Plugin
+	if pads != nil {
+		plugins = append(plugins, pads)
+	}
+	if desk != nil {
+		plugins = append(plugins, desk)
+	}
+	a := core.NewApp(plugins...)
 	c := &client{sim: s, prefs: prefs, locale: cat, app: a, click: -1, dev: &development{}, window: window.New(window.Config{})}
 	if err := input.Install(a); err != nil {
 		t.Fatal(err)
@@ -58,6 +72,11 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 	}); err != nil {
 		t.Fatal(err)
 	}
+	if len(plugins) > 0 {
+		if err := installDevices(a, c, pads, desk); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if err := a.Start(); err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +86,7 @@ func newNullGame(t *testing.T, lang string) *nullGame {
 		}
 	})
 	g := &nullGame{client: c, t: t}
-	c.panel, c.hud = &g.host, &toolkit.Prompt{}
+	c.panel, c.hud = &g.host, newHUD(t)
 	c.loadHUD(a.MustResource[*core.ActionMap](), nil)
 	return g
 }
@@ -83,6 +102,7 @@ func (g *nullGame) step(events ...core.InputEvent) {
 	if err := (core.ManualDriver{}).Step(g.app); err != nil {
 		g.t.Fatal(err)
 	}
+	g.redrawTexts() // client.menu does this in a frame
 	g.prepareUI()
 	if g.err != nil {
 		g.t.Fatal(g.err)
@@ -153,32 +173,36 @@ func testNullMenus(t *testing.T, g *nullGame) {
 	}
 	g.loading = nil
 	g.step()
-	g.expect(menu.Main, "menu.new", 3)
+	g.expect(menu.Main, "menu.new", 5)
 	g.key(platform.KeyDown)
 	g.key(platform.KeyEnter)
-	g.expect(menu.Settings, "settings.audio", 3)
+	g.expect(menu.Settings, "settings.audio", 7)
 	g.pad(13)
 	g.pad(0)
-	g.expect(menu.Video, "video.Default", 6)
+	g.expect(menu.Video, "video.Default", 10)
 	for i, name := range []string{"Low", "Default", "High"} {
 		g.clickRow(i)
-		g.expect(menu.Video, "video."+name, 6)
+		g.expect(menu.Video, "video."+name, 10)
 		if g.prefs.Preset != name || g.host.Panel.Items[i].Value != 1 {
 			t.Fatal(name)
 		}
 	}
+	g.clickRow(3)
+	g.expect(menu.Video, "video.aa.off", 10)
+	g.clickRow(8)
+	g.clickRow(9)
+	g.expect(menu.Settings, "settings.video", 7)
+	g.clickRow(2)
 	for _, scale := range []float32{1.25, 1.5, 1} {
-		g.clickRow(3)
-		if g.prefs.UIScale != scale || g.host.Panel.Items[3].Value != scale {
+		g.clickRow(6)
+		if g.prefs.UIScale != scale || g.host.Panel.Items[6].Value != scale {
 			t.Fatal("scale", scale)
 		}
 	}
-	g.clickRow(4)
-	g.expect(menu.Video, "video.aa.off", 6)
-	g.clickRow(5)
-	g.expect(menu.Settings, "settings.video", 3)
+	g.clickRow(8) // the scale is back where it was, so nothing to keep
+	g.expect(menu.Settings, "settings.display", 7)
 	g.key(platform.KeyEscape)
-	g.expect(menu.Main, "menu.settings", 3)
+	g.expect(menu.Main, "menu.settings", 5)
 	g.clickRow(0)
 	g.expectHUD("hud.breaker", 0)
 	if g.sim.Tick() != 0 {
@@ -191,12 +215,12 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		t.Fatal("HUD captured movement")
 	}
 	g.key(platform.KeyEscape)
-	g.expect(menu.Paused, "pause.resume", 3)
+	g.expect(menu.Paused, "pause.resume", 5)
 	if !g.sim.Paused() {
 		t.Fatal("not paused")
 	}
 	frozen := g.sim.SimulationTick()
-	g.clickRow(1)
+	g.clickRow(2)
 	g.pad(0)
 	for i, key := range []string{"audio.master", "audio.music", "audio.sfx", "audio.ui", "audio.voice"} {
 		g.pad(14)
@@ -215,22 +239,27 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		t.Fatal("mute")
 	}
 	g.clickRow(6)
-	g.expect(menu.Settings, "settings.audio", 3)
-	g.clickRow(2)
-	g.expect(menu.Paused, "menu.settings", 3)
+	g.expect(menu.Settings, "settings.audio", 7)
+	g.clickRow(6)
+	g.expect(menu.Paused, "menu.settings", 5)
 	if !g.sim.Paused() || g.sim.SimulationTick() != frozen {
 		t.Fatal("simulation advanced in settings")
 	}
 	g.pad(1)
 	g.expectHUD("hud.breaker", 0)
 	g.step(core.InputEvent{Kind: core.InputFocus, X: 0})
-	g.expect(menu.Paused, "pause.resume", 3)
+	g.expect(menu.Paused, "pause.resume", 5)
 	g.step(core.InputEvent{Kind: core.InputFocus, X: 1})
 	g.key(platform.KeyEnter)
 	g.expectHUD("hud.breaker", 0)
 	g.key(platform.KeyEscape)
 	g.key(platform.KeyUp)
-	g.expect(menu.Paused, "menu.quit", 3)
+	g.expect(menu.Paused, "menu.quit", 5)
+	g.key(platform.KeyEnter)
+	g.expect(menu.Confirm, "confirm.quit.save", 3)
+	g.clickRow(2)
+	g.expect(menu.Paused, "menu.quit", 5)
+	g.key(platform.KeyEnter)
 	g.key(platform.KeyEnter)
 	if !g.app.QuitRequested() {
 		t.Fatal("pause quit")
@@ -292,13 +321,13 @@ func testNullRetry(t *testing.T, g *nullGame) {
 			}
 		} else {
 			g.clickRow(1)
-			g.expect(menu.Main, "menu.new", 3)
+			g.expect(menu.Main, "menu.new", 5)
 			if g.sim.RoomFailed() || g.sim.Paused() || g.sim.Hall().Powered {
 				t.Fatal("level reset")
 			}
 		}
 	}
-	g.clickRow(2)
+	g.clickRow(4)
 	if !g.app.QuitRequested() {
 		t.Fatal("main quit")
 	}
