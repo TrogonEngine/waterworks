@@ -1,12 +1,35 @@
-[
-  {"Name":"idle", "Duration":120, "Fade":8, "Loop":true},
-  {"Name":"walk", "Duration":44, "Fade":6, "Loop":true, "Events":[{"Tick":11,"ID":1},{"Tick":33,"ID":2}]},
-  {"Name":"run", "Duration":28, "Fade":4, "Loop":true, "Events":[{"Tick":7,"ID":1},{"Tick":21,"ID":2}]},
-  {"Name":"fall", "Duration":12, "Fade":4},
-  {"Name":"land", "Duration":8, "Fade":2},
-  {"Name":"idle_carry", "Duration":120, "Fade":5, "Loop":true},
-  {"Name":"walk_carry", "Duration":44, "Fade":5, "Loop":true, "Events":[{"Tick":11,"ID":1},{"Tick":33,"ID":2}]},
-  {"Name":"run_carry", "Duration":28, "Fade":4, "Loop":true, "Events":[{"Tick":7,"ID":1},{"Tick":21,"ID":2}]},
-  {"Name":"fall_carry", "Duration":12, "Fade":4},
-  {"Name":"land_carry", "Duration":8, "Fade":2}
-]
+{
+  "Clips": [
+    {"Name":"idle", "Duration":120, "Loop":true},
+    {"Name":"walk", "Duration":44, "Loop":true, "Events":[{"Tick":11,"ID":1},{"Tick":33,"ID":2}]},
+    {"Name":"run", "Duration":28, "Loop":true, "Events":[{"Tick":7,"ID":1},{"Tick":21,"ID":2}]},
+    {"Name":"fall", "Duration":12},
+    {"Name":"land", "Duration":8},
+    {"Name":"idle_carry", "Duration":120, "Loop":true}
+  ],
+  "Graph": {
+    "Parameters": [
+      {"Name":"grounded", "Kind":"bool"},
+      {"Name":"moving", "Kind":"bool"},
+      {"Name":"speed", "Kind":"float"}
+    ],
+    "Spaces": [
+      {"Name":"gait", "X":"speed", "Points":[{"Clip":"walk", "X":1.6},{"Clip":"run", "X":4.5}]}
+    ],
+    "States": [
+      {"Name":"idle", "Clip":"idle"},
+      {"Name":"move", "Space":"gait"},
+      {"Name":"fall", "Clip":"fall"},
+      {"Name":"land", "Clip":"land"}
+    ],
+    "Transitions": [
+      {"To":"fall", "Fade":4, "When":[{"Param":"grounded", "Op":"unset"}]},
+      {"From":"fall", "To":"land", "Fade":2, "When":[{"Param":"grounded", "Op":"set"}]},
+      {"From":"land", "To":"move", "Exit":8, "Fade":6, "When":[{"Param":"moving", "Op":"set"}]},
+      {"From":"land", "To":"idle", "Exit":8, "Fade":8},
+      {"From":"idle", "To":"move", "Fade":6, "When":[{"Param":"moving", "Op":"set"}]},
+      {"From":"move", "To":"idle", "Fade":8, "When":[{"Param":"moving", "Op":"unset"}]}
+    ],
+    "Entry": "idle"
+  }
+}
