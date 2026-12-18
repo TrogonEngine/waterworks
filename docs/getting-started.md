@@ -2,8 +2,6 @@
 
 A 3D puzzle game in six rooms, and the reference project for [Trogon](https://github.com/TrogonEngine/trogon). Play it, edit its rooms in Studio and replay its failures. The [module file](../go.mod) pins the engine and its forks.
 
-![The keeper in the robot depot](depot.jpg)
-
 [Guide](https://trogonengine.github.io/docs/guide/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Known issues](release/known-issues.md)
 
 ## Play or edit
