@@ -1,7 +1,7 @@
 # Reproduce the route and editor checks
 
 Run these commands from Waterworks with Go 1.27.1, `GOWORK=off` and `CGO_ENABLED=0`.
-The [milestone list](https://github.com/TrogonEngine/trogon/blob/main/docs/roadmap.md)
+The [milestone list](https://trogonengine.github.io/docs/trogon/roadmap/)
 tracks work across modules.
 
 ## Movement and rendering
