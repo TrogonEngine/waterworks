@@ -27,7 +27,7 @@ require (
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/trogonengine/agents v0.1.0-alpha.5.0.20261215172718-127e437278a2
-	github.com/trogonengine/animation v0.1.0-alpha.1
+	github.com/trogonengine/animation v0.1.0-alpha.2
 	github.com/trogonengine/assets v0.1.0-alpha.3.0.20261214171710-e0baa20e9301
 	github.com/trogonengine/audio v0.1.1-0.20261215015809-de044d08afac
 	github.com/trogonengine/core v0.1.0-alpha.2.0.20261215154100-75fffe33da9d

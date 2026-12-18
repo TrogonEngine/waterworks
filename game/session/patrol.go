@@ -30,6 +30,7 @@ type Patrol struct {
 	waypoint, next                  int
 	last                            mgl32.Vec3
 	path                            nav.Path
+	motion                          tenderMotion
 	// Diagnostic only. Like path, the joined cells stay immutable across checkpoints.
 	change PatrolChange
 }
@@ -111,6 +112,7 @@ func (s *Session) initPatrol(blocks []Block) error {
 		}
 		s.patrol.west = nav.Room{Origin: nav.Cell{X: -9, Z: hubCell(s.gate.Center).Z}, Grid: lane}
 	}
+	s.patrol.motion.now = s.tender.graph.Start()
 	e, err := s.spawn(uuid.MustParse(tenderID), hubPosition(waypoint(5)))
 	if err != nil {
 		return err
@@ -139,6 +141,7 @@ func (s *Session) initPatrol(blocks []Block) error {
 			h.Int64(int64(p.stops[p.waypoint].X))
 			h.Int64(int64(p.stops[p.waypoint].Z))
 		}
+		p.motion.now.Hash(h)
 		h.Int64(int64(p.Visits))
 		h.Int64(int64(p.Wait))
 		h.Int64(int64(p.Blocked))
