@@ -63,6 +63,7 @@ func addProjectFlags(fs *flag.FlagSet) func(*headless.Options) (bool, error) {
 			return true, serveFarmWorker()
 		}
 		scenarios(o)
+		drawScreens(o)
 		// An agent host's viewport.describe boxes store bottles by the
 		// shapes the store view draws, and other entities by their mesh.
 		o.LocalBounds = roomview.LocalBounds

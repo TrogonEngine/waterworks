@@ -14,8 +14,8 @@ import (
 	"github.com/trogonengine/ui/offscreen"
 	"github.com/trogonengine/ui/screen"
 	"github.com/trogonengine/ui/state"
-	"github.com/trogonengine/ui/theme/material3"
 	"github.com/trogonengine/ui/widget"
+	"github.com/trogonengine/waterworks/cmd/internal/gamelook"
 )
 
 // The menus, the dialogue and the keeper's log are the files in screens. With
@@ -50,14 +50,8 @@ func put[T any](p *page, name string, v T) {
 // open reads the file, whose values must all be there. With every, it looks
 // for changes that often.
 func (p *page) open(name string, files fs.FS, every time.Duration) error {
-	look := material3.NewDark(widget.Hex(0xf3be68))
-	c := &look.Colors
-	c.Primary, c.OnPrimary = widget.Hex(0xf3be68), widget.Hex(0x102f31)
-	c.Surface, c.OnSurface = widget.Hex(0x102f31), widget.Hex(0xfff5dd)
-	c.SurfaceVariant, c.OnSurfaceVariant = widget.Hex(0x3f706d), widget.Hex(0xfff5dd)
-	c.SecondaryContainer, c.OnSecondaryContainer = widget.Hex(0x1f4949), widget.Hex(0xfff5dd)
 	p.screen = screen.Open(name, screen.Options{
-		Files: files, Look: screen.MaterialLook(look), Data: screen.Data{Values: p.values},
+		Files: files, Look: gamelook.New(), Data: screen.Data{Values: p.values},
 	})
 	if err := p.screen.Err(); err != nil {
 		return err

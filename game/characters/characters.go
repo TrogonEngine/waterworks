@@ -4,7 +4,6 @@ package characters
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/go-gl/mathgl/mgl32"
 
@@ -149,12 +148,9 @@ func (a *Actor) AppendPose(p *gfx.FramePacket, pose []mgl32.Mat4, transform mgl3
 }
 
 func (a *Actor) appendSkin(p *gfx.FramePacket, transform mgl32.Mat4) {
-	n := len(p.Palettes)
-	p.Palettes = slices.Grow(p.Palettes, 1)[:n+1]
-	pal := &p.Palettes[n]
-	pal.Count = uint32(len(a.Binding.Joints))
-	anim.GatherPalette(&a.Binding, a.skin, pal.Matrices[:])
+	palette, joints := p.AddPalette(len(a.Binding.Joints))
+	anim.GatherPalette(&a.Binding, a.skin, joints)
 	for i, mat := range a.materials {
-		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: uint32(n + 1), Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
+		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: palette, Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
 	}
 }

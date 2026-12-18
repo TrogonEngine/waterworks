@@ -21,10 +21,9 @@ import (
 // back with history.undo, check that a Keeper can walk the aisle and save
 // the check as a scenario.
 //
-// Two steps differ from §16.8. The room is built in the edit world,
-// because workspace.merge lands changed fields but no new entities. And
-// test.run plays the project's baked level, so walk120 walks the shipped
-// depot, not the entities of this batch.
+// This test edits a standalone scene, so walk120 plays the shipped level.
+// TestEditorAgentLoopRoom7 builds a depot in a workspace of a full level
+// and checks the walk before merging the new entities.
 func TestAgentLoopDepot(t *testing.T) {
 	h := startEditorOn(t, "depot.scene", []byte(`{"schema_version": 1, "entities": []}`))
 	m := agenthost.StartBridge(t, agenthost.BuildBridge(t, t.TempDir()), h.socket, "depot", h.tokens)

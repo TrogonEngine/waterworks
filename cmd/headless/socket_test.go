@@ -87,7 +87,7 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 			v := vp.Mul4x1(m.Col(3))
 			return mgl32.Vec2{(1 + v[0]/v[3]) * w / 2, (1 - v[1]/v[3]) * h / 2}
 		}
-		hand := project(p.Instances[keeper].Transform.Mul4(p.Palettes[0].Matrices[joint]).Mul4(bind))
+		hand := project(p.Instances[keeper].Transform.Mul4(p.Joints[int(p.Palettes[0].First)+joint]).Mul4(bind))
 		center := project(p.Instances[fuse].Transform)
 		delta := hand.Sub(center).Len()
 		if !(delta <= 1) {

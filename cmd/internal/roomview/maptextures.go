@@ -90,7 +90,10 @@ func mapLevels(mem gfx.MemoryStats, heapBudget, heapUsage uint64, compressed boo
 	// Count decoded bytes too: an adopted window device can lack BC
 	// even when the physical adapter advertises the feature.
 	const textureLimit = 400 << 20
-	free := func(budget, used uint64) uint64 { return budget - min(used+budget/16, budget) }
+	free := func(budget, used uint64) uint64 {
+		limit := budget - budget/16
+		return limit - min(used, limit)
+	}
 	available := min(budget/2, free(budget, mem.Total), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
 	if heapBudget != 0 {
 		available = min(available, free(heapBudget, heapUsage))

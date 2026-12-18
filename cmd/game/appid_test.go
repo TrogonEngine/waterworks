@@ -17,6 +17,11 @@ func TestWaylandAppID(t *testing.T) {
 	if wc.AppID != settings.AppID {
 		t.Fatalf("window app ID %q, want %q", wc.AppID, settings.AppID)
 	}
+	// The launcher matches the window even when the title is translated.
+	localized := windowConfig("As Águas", false, slog.New(slog.DiscardHandler))
+	if localized.AppID != wc.AppID {
+		t.Fatalf("localized window app ID %q, want %q", localized.AppID, wc.AppID)
+	}
 	parts := strings.Split(wc.AppID, ".")
 	if len(parts) < 3 {
 		t.Fatalf("app ID %q is not reverse-DNS", wc.AppID)
