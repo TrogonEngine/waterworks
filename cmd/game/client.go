@@ -38,15 +38,17 @@ var objectives = []string{
 }
 
 type client struct {
-	audioMode string
-	loading   *startupLoad
-	loader    roomLoader
-	metrics   *diag.Plugin
-	screen    viewui.Packet
-	speech    hudCue
-	caption   hudCue
-	exit      hudExit
-	view      *core.World
+	autosave   *autosave
+	saveNotice string
+	audioMode  string
+	loading    *startupLoad
+	loader     roomLoader
+	metrics    *diag.Plugin
+	screen     viewui.Packet
+	speech     hudCue
+	caption    hudCue
+	exit       hudExit
+	view       *core.World
 	core.BasePlugin
 	buildLabel   string
 	sound        *sound.Scene
@@ -240,6 +242,7 @@ func (c *client) tick(ctx *core.SystemCtx) {
 			lost = true
 		}
 	}
+	c.pollAutosave()
 	before := c.menu.Screen()
 	if before != menu.Play {
 		a = c.menuActions
@@ -262,7 +265,13 @@ func (c *client) tick(ctx *core.SystemCtx) {
 		return
 	}
 
-	if before == menu.Main || result.Start || ((before == menu.Video || before == menu.Settings || before == menu.Audio) && !c.sim.Paused()) {
+	if result.Start {
+		if err := c.startCampaign(result.Continue); err != nil {
+			c.fail(err)
+		}
+		return
+	}
+	if before == menu.Main || ((before == menu.Video || before == menu.Settings || before == menu.Audio) && !c.sim.Paused()) {
 		return
 	}
 	f := session.Actions(m, a, c.prefs, lost)
@@ -284,6 +293,9 @@ func (c *client) tick(ctx *core.SystemCtx) {
 	if err := c.dev.step(c.sim, f); err != nil {
 		c.fail(err)
 		return
+	}
+	if f.Command != session.ResetLevel {
+		c.saveChanges()
 	}
 	if before == menu.Dialogue && f.Command == session.Resume {
 		c.continueSpeech(line)
@@ -373,6 +385,9 @@ func (c *client) prepareUI() {
 	p := c.menu.Panel(c.locale, c.prefs)
 	if c.menu.Screen() == menu.Main {
 		p.Subtitle = c.buildLabel
+	}
+	if c.saveNotice != "" && (c.menu.Screen() == menu.Main || c.menu.Screen() == menu.Paused) {
+		p.Subtitle = c.locale.Format(c.saveNotice, 0, nil)
 	}
 	if p.Count > 0 && c.window.Focused() {
 		x, y := c.app.Input().Snapshot().Pointer()

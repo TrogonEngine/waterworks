@@ -87,6 +87,17 @@ func TestBenchTraversal(t *testing.T) {
 				t.Fatal(metrics, s.Position())
 			}
 			verifySluiceRecording(t, s, dev.recorder, &recording)
+			dev.recorder = nil
+			// Reproduce two more fixed ticks in the last presentation frame.
+			tick, hash := s.Tick(), s.Hash()
+			for range 2 {
+				check((core.ManualDriver{}).Step(app))
+				check(c.err)
+			}
+			if s.Tick() != tick+2 || tr.routeTick != tick || tr.routeHash != hash || s.Hash() == hash {
+				t.Fatalf("route %d/%016x, want %d/%016x, shutdown %d/%016x", tr.routeTick, tr.routeHash, tick, hash, s.Tick(), s.Hash())
+			}
+			t.Logf("route %d/%016x, shutdown %d/%016x", tr.routeTick, tr.routeHash, s.Tick(), s.Hash())
 			t.Log(metrics)
 		})
 	}

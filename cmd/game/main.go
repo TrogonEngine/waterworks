@@ -48,7 +48,7 @@ func run(args []string) error {
 	return runClient(context.Background(), args, nil)
 }
 
-func runClient(ctx context.Context, args []string, observe func(*client)) error {
+func runClient(ctx context.Context, args []string, observe func(*client)) (runErr error) {
 	fs := flag.NewFlagSet("game", flag.ContinueOnError)
 	platform := fs.String("platform", os.Getenv("GOD3_PLATFORM"), "Linux window platform (x11 or wayland)")
 	soundMode := fs.String("audio-mode", "stereo", "spatial output (stereo, headphones, quad, 5.1, 7.1 or 7.1.4)")
@@ -152,6 +152,10 @@ func runClient(ctx context.Context, args []string, observe func(*client)) error 
 		buildLabel: buildinfo.Current().Label(),
 		audioMode:  *soundMode, loading: &startup, choosePreset: choosePreset, window: win, sim: sim, prefs: prefs,
 		locale: cat, dir: paths.Settings, dev: &dev, panel: newPanelHost(), hud: &ui.Prompt{},
+	}
+	if dev.campaignEnabled() {
+		client.openCampaign(paths.Saves, log)
+		defer func() { runErr = errors.Join(runErr, client.closeCampaign()) }()
 	}
 	dc := diagnosticConfig(paths.State, sim.ScriptMonitor())
 	dev.observe(&dc, win)

@@ -199,3 +199,41 @@ func TestFailureReportUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestCompareRoutes(t *testing.T) {
+	const failing = "../../testdata/lab/slice-without-fuse.json"
+	compare := func(path string) playtest.Comparison {
+		t.Helper()
+		var out bytes.Buffer
+		if err := run(t.Context(), "../..", []string{"-scenario", "slice", "-compare", path}, &out, io.Discard); err != nil {
+			t.Fatal(err)
+		}
+		var r playtest.Comparison
+		if err := json.Unmarshal(out.Bytes(), &r); err != nil {
+			t.Fatal(err)
+		}
+		if len(r.Content) != 64 || len(r.Baseline.ScenarioHash) != 64 || r.Incomplete {
+			t.Fatal(r)
+		}
+		return r
+	}
+	r := compare(failing)
+	if r.First != 529 || r.Matched != 528 || r.Variant.Tick != 729 || r.Variant.Predicate != "pumps" || len(r.Window) != 7 ||
+		r.Checkpoint == 0 || r.Checkpoint >= 529 || !r.Replayed || r.Control == nil || !r.Control.Matches ||
+		r.Control.ChangedTick != 529 || r.Control.Passed != "pumps" || r.Control.Hash != r.Baseline.Hash {
+		t.Fatalf("%+v", r)
+	}
+	d := r.Window[3]
+	if d.Tick != 529 || d.ExpectedHash == d.ActualHash || len(d.Fields) != 2 || d.Fields[1] != (playtest.FieldChange{Name: "hall.carrying", Expected: true}) {
+		t.Fatal(d)
+	}
+	same := compare("../../testdata/scenarios/refgame/slice.json")
+	if same.First != 0 || same.Matched != 729 || same.Control != nil || len(same.Window) != 0 {
+		t.Fatal(same)
+	}
+	for _, args := range [][]string{{"-compare", failing}, {"-scenario", "slice", "-compare", failing, "-fault"}, {"-scenario", "../slice", "-compare", failing}} {
+		if err := run(t.Context(), "../..", args, io.Discard, io.Discard); err == nil {
+			t.Fatalf("accepted %v", args)
+		}
+	}
+}

@@ -39,8 +39,9 @@ func TestGoldenSkinned(t *testing.T) {
 			// Reset all joints to their rest pose. Both the silhouette and
 			// the detached part of the floor shadow must move.
 			rest := renderGolden(t, backend, goldenCase{scene: "m3-skinned", width: 320, height: 180, render: func(renderer *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {
-				for i := range p.Palettes[0].Matrices {
-					p.Palettes[0].Matrices[i] = mgl32.Ident4()
+				pal := p.Palettes[0]
+				for i := range pal.Count {
+					p.Joints[pal.First+i] = mgl32.Ident4()
 				}
 				return headless.RenderSettled(renderer, p, img.Pix)
 			}})

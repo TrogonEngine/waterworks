@@ -243,9 +243,13 @@ func firstChange(c playtest.Case, base, run *playtest.Trace) []string {
 		if ch.Tick >= c.Tick {
 			head = fmt.Sprintf("First changed tick %d   ·   the failing tick", ch.Tick)
 		}
-		return []string{head,
+		lines := []string{head,
 			fmt.Sprintf("Last pass   ·   step %d   ·   %s", was, before),
 			fmt.Sprintf("This run    ·   step %d   ·   %s", step, action)}
+		for _, field := range playtest.ChangedFields(base, run, ch.Tick) {
+			lines = append(lines, fmt.Sprintf("%s    ·   expected %v    ·   got %v", field.Name, field.Expected, field.Actual))
+		}
+		return lines
 	}
 	var lines []string
 	switch {

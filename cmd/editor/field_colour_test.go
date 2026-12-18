@@ -165,3 +165,52 @@ func TestInspectorColourLight(t *testing.T) {
 		t.Fatal(got, e.status)
 	}
 }
+
+func TestInspectorColourGesture(t *testing.T) {
+	e, _ := newTestEditor(t)
+	before, err := e.doc.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	clean := func() {
+		t.Helper()
+		got, err := e.doc.Snapshot()
+		if err != nil || e.doc.Dirty() || !bytes.Equal(got, before) {
+			t.Fatal("unexpected colour edit", err)
+		}
+	}
+	for _, mode := range []string{"escape", "blur", "apply"} {
+		i := openColour(t, e, gfx.MeshInstanceComponentID)
+		p := e.fields
+		p.selected = i + 1
+		page := e.packet().Fields
+		shown := page.Rows[i-page.First]
+		bounds := page.Bounds(e.width, e.height)
+		send := func(kind core.InputKind, dx int) {
+			e.handle(core.InputEvent{Kind: kind, Device: core.DeviceMouse}, false, float32(bounds.Min.X+30+dx), float32(bounds.Min.Y+ui.FieldTop+ui.EditorRow*page.Selected+12))
+		}
+		send(core.InputPress, 0)
+		for j := range 100 {
+			send(core.InputPointer, j+1)
+		}
+		preview := e.packet().Fields.Rows[i-page.First]
+		if !preview.HasSwatch || shown == preview {
+			t.Fatal("missing swatch preview", shown, preview)
+		}
+		clean()
+		switch mode {
+		case "escape":
+			e.shortcut(key(platform.KeyEscape))
+		case "blur":
+			e.handle(core.InputEvent{Kind: core.InputFocus}, false, 0, 0)
+		}
+		send(core.InputRelease, 100)
+		if mode == "apply" {
+			if e.doc.Revision() != 1 || !e.doc.Dirty() {
+				t.Fatal("expected one colour edit")
+			}
+			e.shortcut(ctrl(platform.KeyZ))
+		}
+		clean()
+	}
+}

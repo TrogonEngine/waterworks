@@ -87,7 +87,7 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 			v := vp.Mul4x1(m.Col(3))
 			return mgl32.Vec2{(1 + v[0]/v[3]) * w / 2, (1 - v[1]/v[3]) * h / 2}
 		}
-		hand := project(p.Instances[keeper].Transform.Mul4(p.Palettes[0].Matrices[joint]).Mul4(bind))
+		hand := project(p.Instances[keeper].Transform.Mul4(p.Joints[int(p.Palettes[0].First)+joint]).Mul4(bind))
 		center := project(p.Instances[fuse].Transform)
 		delta := hand.Sub(center).Len()
 		if !(delta <= 1) {
@@ -102,10 +102,17 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 		without.Instances = slices.Delete(slices.Clone(p.Instances), fuse, fuse+1)
 		ref := image.NewNRGBA(img.Bounds())
 		check(headless.RenderSettled(r, &without, ref.Pix))
+		if dir := os.Getenv("GOD3_GOLDEN_OUT"); dir != "" {
+			writePNG(t, filepath.Join(dir, fmt.Sprintf("empty-hand-%d.png", i)), ref)
+		}
 		n := 0
 		for y := int(hand[1]) - 16; y <= int(hand[1])+16; y++ {
 			for x := int(hand[0]) - 16; x <= int(hand[0])+16; x++ {
-				if int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
+				// A shaded orange fuse can be darker than the illuminated
+				// floor behind it. Require a visible change AND the fuse hue.
+				c := img.NRGBAAt(x, y)
+				delta := int(c.R) - int(ref.NRGBAAt(x, y).R)
+				if (delta > 20 || delta < -20) && int(c.R)-int(c.G) > 20 && c.G > c.B {
 					n++
 				}
 			}

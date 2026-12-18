@@ -66,7 +66,7 @@ func describeBuild(root string) buildinfo.Report {
 func writeReport(root, path string, c playtest.Case, fault bool) error {
 	r := failureReport{Build: describeBuild(root), Backend: backend, Fault: fault, Case: c,
 		// The base name keeps home directories out of a shared report.
-		Command: "GOWORK=off CGO_ENABLED=0 go run ./cmd/playtest -reproduce " + filepath.Base(path)}
+		Command: "GOWORK=auto CGO_ENABLED=0 go run -buildvcs=false ./cmd/playtest -reproduce " + filepath.Base(path)}
 	data, err := json.MarshalIndent(r, "", "  ")
 	if err != nil {
 		return err

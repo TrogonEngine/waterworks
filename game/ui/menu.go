@@ -34,6 +34,7 @@ func videoPresets() [3]videoOption {
 type Menu struct {
 	// Software devices cannot attach multisampled depth.
 	NoMSAA       bool
+	CanContinue  bool
 	screen, back Screen
 	line         session.TenderLine
 	focus        int
@@ -44,9 +45,9 @@ type Menu struct {
 }
 
 type Result struct {
-	Start, Quit, Changed bool
-	Command              session.Command
-	Value                float32
+	Start, Continue, Quit, Changed bool
+	Command                        session.Command
+	Value                          float32
 	// Preview is local feedback. Listening at the current level does not
 	// issue a simulation command or dirty the settings file.
 	Preview     bool
@@ -83,6 +84,9 @@ func (m *Menu) Panel(c Translator, p settings.Preferences) ui.Panel {
 		return m.bookPanel(c)
 	case Main:
 		panel.Title = c.Format("game.title", 0, nil)
+		if m.CanContinue {
+			add("menu.continue", ui.Button, 0)
+		}
 		add("menu.new", ui.Button, 0)
 		add("menu.settings", ui.Button, 0)
 		add("menu.quit", ui.Button, 0)
@@ -125,6 +129,14 @@ func (m *Menu) Panel(c Translator, p settings.Preferences) ui.Panel {
 	return panel
 }
 
+func (m *Menu) backToSettingsRow() {
+	m.open(m.back)
+	m.focus = 1
+	if m.back == Main && m.CanContinue {
+		m.focus++
+	}
+}
+
 // Tick runs at 60 Hz. Click is a hit-tested row, or -1. Pointer hover
 // alone never overrides the keyboard selection.
 func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings.Preferences, focusLost bool, click int) Result {
@@ -152,8 +164,7 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 				m.focus = 1
 			}
 		case Settings:
-			m.open(m.back)
-			m.focus = 1
+			m.backToSettingsRow()
 		case Book, Paused:
 			m.open(Play)
 			return Result{Command: session.Resume}
@@ -161,6 +172,9 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 		return Result{}
 	}
 	count := 3
+	if m.screen == Main && m.CanContinue {
+		count++
+	}
 	if m.screen == Video {
 		count = len(videoPresets()) + 3
 	}
@@ -233,8 +247,7 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 					}
 				}
 			case 2:
-				m.open(m.back)
-				m.focus = 1
+				m.backToSettingsRow()
 			}
 		}
 		return Result{}
@@ -321,7 +334,15 @@ func (m *Menu) Tick(a core.ActionSnapshot, bindings *core.ActionMap, p *settings
 		return Result{}
 	}
 	if activate {
-		switch m.focus {
+		row := m.focus
+		if m.screen == Main && m.CanContinue {
+			if row == 0 {
+				m.open(Play)
+				return Result{Start: true, Continue: true}
+			}
+			row--
+		}
+		switch row {
 		case 0:
 			if m.screen == Main {
 				m.open(Play)

@@ -124,7 +124,9 @@ func interruptRoomSession(t *testing.T, mode string) {
 	}
 	e := launchWorkspace(t, root, true)
 	store := e.opened["store.scene"]
-	if e.file != "maps.scene" || store == nil || !store.Dirty() || !e.doc.Dirty() || len(e.hierarchy) != len(e.opened) {
+	// Recovery seals the save marker when the published bytes already
+	// match the replayed draft. Only the other room is still dirty.
+	if e.file != "maps.scene" || store == nil || !store.Dirty() || e.doc.Dirty() != (mode != "published") || len(e.hierarchy) != len(e.opened) {
 		t.Fatalf("lost room or history: %s, %d groups, %d documents", e.file, len(e.hierarchy), len(e.opened))
 	}
 	for e.buildingHierarchy() {
@@ -147,6 +149,18 @@ func interruptRoomSession(t *testing.T, mode string) {
 		check(err)
 		if bytes.Equal(mapBase, disk) || !bytes.Equal(replayed, disk) {
 			t.Fatal("already-published map edit was lost or applied twice")
+		}
+		check(e.doc.Undo())
+		undone, err := e.doc.Snapshot()
+		check(err)
+		if !bytes.Equal(undone, mapBase) || !e.doc.Dirty() || !bytes.Equal(disk, read(root, e.file)) {
+			t.Fatal("partial publication lost its undo history")
+		}
+		check(e.doc.Redo())
+		redone, err := e.doc.Snapshot()
+		check(err)
+		if !bytes.Equal(redone, disk) || e.doc.Dirty() || !store.Dirty() {
+			t.Fatal("redo changed the recovered save boundary")
 		}
 		e.shortcut(chord{platform.KeyA, true, true})
 		if e.conflict != nil || e.doc.Dirty() || store.Dirty() || !bytes.Equal(disk, read(root, e.file)) || !bytes.Equal(override, read(root, "store.scene")) {
