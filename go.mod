@@ -37,7 +37,7 @@ require (
 	github.com/trogonengine/mixer v0.1.0-alpha.5
 	github.com/trogonengine/navigation v0.1.0-alpha.2.0.20261216130858-b894db24da7d
 	github.com/trogonengine/physics v0.1.0-alpha.4.0.20261216125131-e5721a9dcb80
-	github.com/trogonengine/playtest v0.1.0-alpha.2.0.20261214100555-165e14c422f0
+	github.com/trogonengine/playtest v0.1.0-alpha.4.0.20261218140422-70bf7a554013
 	github.com/trogonengine/render v0.1.0-alpha.8.0.20261218141409-3f6ae1cb7a94
 	github.com/trogonengine/text v0.1.0-alpha.7.0.20261216083830-ee78df1525bd
 	github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261216145156-28c64455ab33

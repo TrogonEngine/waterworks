@@ -37,6 +37,21 @@ func encode(t testing.TB, f *save.File) []byte {
 	return b
 }
 
+func TestEncodeRejectsInvalidRecording(t *testing.T) {
+	for name, change := range map[string]func(*save.File){
+		"audio":      func(f *save.File) { f.Audio[0] = 2 },
+		"yaw":        func(f *save.File) { f.Frames[0].Yaw = float32(math.NaN()) },
+		"command":    func(f *save.File) { f.Frames[0].Command = 255 },
+		"gap in run": func(f *save.File) { f.Frames[2].Tick++ },
+	} {
+		f := synthetic(1, 3)
+		change(f)
+		if data, err := save.Encode(f); err == nil || data != nil {
+			t.Errorf("encoded %s", name)
+		}
+	}
+}
+
 func TestEncodeDecodeRoundTrip(t *testing.T) {
 	f := synthetic(9, 500)
 	f.Frames[10].Command, f.Frames[10].Interact, f.Frames[11].Run, f.Frames[12].Hold = session.Pause, true, true, true
