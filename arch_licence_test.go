@@ -308,7 +308,38 @@ func parseLicences(text string) (map[string]string, error) {
 	return out, nil
 }
 
+func TestEngineModuleScope(t *testing.T) {
+	const prefix = "github.com/trogonengine/"
+	for _, name := range []string{"characters", "mods"} {
+		if !engineModule(prefix + name) {
+			t.Errorf("%s is a first-party SDK library", name)
+		}
+	}
+	for _, name := range []string{"audio3d", "gpu", "mods-extra", "characters/fork"} {
+		if engineModule(prefix + name) {
+			t.Errorf("%s must keep its own licence record", name)
+		}
+	}
+}
+
 // Only project source is exempt. Audio forks and Audio3D keep their own licence records.
 func engineModule(path string) bool {
-	return slices.Contains([]string{"github.com/trogonengine/core", "github.com/trogonengine/physics", "github.com/trogonengine/navigation", "github.com/trogonengine/animation", "github.com/trogonengine/assets", "github.com/trogonengine/render", "github.com/trogonengine/playtest", "github.com/trogonengine/editor", "github.com/trogonengine/agents", "github.com/trogonengine/trogon", "github.com/trogonengine/mixer", "github.com/trogonengine/diagnostics", "github.com/trogonengine/effects", "github.com/trogonengine/text"}, path)
+	return slices.Contains([]string{
+		"github.com/trogonengine/core",
+		"github.com/trogonengine/physics",
+		"github.com/trogonengine/navigation",
+		"github.com/trogonengine/animation",
+		"github.com/trogonengine/assets",
+		"github.com/trogonengine/render",
+		"github.com/trogonengine/playtest",
+		"github.com/trogonengine/editor",
+		"github.com/trogonengine/agents",
+		"github.com/trogonengine/trogon",
+		"github.com/trogonengine/mixer",
+		"github.com/trogonengine/diagnostics",
+		"github.com/trogonengine/effects",
+		"github.com/trogonengine/text",
+		"github.com/trogonengine/characters",
+		"github.com/trogonengine/mods",
+	}, path)
 }
