@@ -1,5 +1,8 @@
 {
   "game.title": "The Waterworks",
+  "save.recovered": "Recovered the last intact save",
+  "save.unavailable": "Saving unavailable",
+  "save.unsupported": "Unsupported save format. Saving disabled.",
   "menu.new": "New game",
   "menu.continue": "Continue",
   "menu.settings": "Settings",

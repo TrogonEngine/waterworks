@@ -155,7 +155,7 @@ func play(ctx context.Context, level *rooms.Bundle, sc autopilot.Scenario, fault
 			return err
 		}
 		if trace != nil {
-			trace.record(s.Tick(), s.Hash())
+			trace.observe(s, frame)
 		}
 		return nil
 	}}

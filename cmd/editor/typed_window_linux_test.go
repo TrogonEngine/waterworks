@@ -23,12 +23,13 @@ import (
 	"github.com/trogonengine/core/contracts/ui"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/core/contracts/world/worldtest"
+	"github.com/trogonengine/editor/browser"
 	"github.com/trogonengine/editor/inspector"
 	"github.com/trogonengine/editor/material"
 )
 
 // Run only on an isolated 1440x900 Xvfb display. The capture includes
-// the root window. Use GOD3_SCHEMA_CAPTURE_DIR to retain the four PNGs.
+// the root window. Use GOD3_SCHEMA_CAPTURE_DIR to retain the five PNGs.
 func TestInspectorSchemaWindow(t *testing.T) {
 	if os.Getenv("GOD3_TEST_SCHEMA_WINDOW") != "1" {
 		t.Skip("requires an isolated Xvfb display")
@@ -56,6 +57,9 @@ func TestInspectorSchemaWindow(t *testing.T) {
 	var failure error
 	var after uint64
 	var before []byte
+	const done = 5
+	var card browser.Item
+	var target image.Point
 	stage := -1
 	step := func() error {
 		switch stage {
@@ -161,12 +165,61 @@ func TestInspectorSchemaWindow(t *testing.T) {
 				return fmt.Errorf("array undo did not restore scene: %v", err)
 			}
 			t.Log("array.png matched overlay; two lists edited from [10,20] to [10,30,20] and undone")
+			if err := os.MkdirAll(filepath.Join(e.root, "assets"), 0755); err != nil {
+				return err
+			}
+			card, err = assetCommand(ctx, e.root, "../../assets/rooms/room1/crate.material", "", "Crate.material")
+			if err != nil {
+				return err
+			}
+			e.browser.open = true
+			e.browser.page.items = []browser.Item{card}
+			e.browser.page.cards = []ui.AssetCard{{Name: card.Path, Kind: card.Importer}}
+			e.shortcut(ctrl(platform.KeyI))
+			if e.fields == nil {
+				return fmt.Errorf("cannot reopen fields")
+			}
+			for i, f := range e.fields.rows {
+				if f.Component == gfx.MeshInstanceComponentID && f.Schema.ID == 2 {
+					e.fields.selected = i
+					break
+				}
+			}
+			page := e.fields.packet(e.width, e.height)
+			target = page.Bounds(e.width, e.height).Min.Add(image.Pt(140, ui.FieldTop+page.Selected*ui.EditorRow+10))
+			_, _, bottom := e.dock.Sizes(e.width, e.height)
+			e.handle(core.InputEvent{Device: core.DeviceMouse, Kind: core.InputPress}, false, 30, float32(e.height-bottom+50))
+			e.handle(core.InputEvent{Device: core.DeviceMouse, Kind: core.InputPointer}, false, float32(target.X), float32(target.Y))
+			if e.fields == nil || e.fields.drop == nil || e.fields.drop.hover < 0 {
+				return fmt.Errorf("card missed material field")
+			}
+		case 4:
+			if err := captureSchemaPanel(ctx, e, filepath.Join(out, "reference.png"), false); err != nil {
+				return err
+			}
+			e.handle(core.InputEvent{Device: core.DeviceMouse, Kind: core.InputRelease}, false, float32(target.X), float32(target.Y))
+			if e.fields != nil || !e.doc.Dirty() || len(e.selectedIDs()) != 2 {
+				return fmt.Errorf("material drop did not edit both objects")
+			}
+			st, _ := world.StoreOf(e.doc.World())
+			for _, id := range e.selectedIDs() {
+				obj, _ := st.Lookup(id)
+				if st.Get(obj, gfx.MeshInstanceComponentID).(*gfx.MeshInstance).Material != card.ID.UUID() {
+					return fmt.Errorf("incorrect material on %s", id)
+				}
+			}
+			e.shortcut(ctrl(platform.KeyZ))
+			got, err := e.doc.Snapshot()
+			if err != nil || e.doc.Dirty() || !bytes.Equal(before, got) {
+				return fmt.Errorf("material undo: %v", err)
+			}
+			t.Log("reference.png matched overlay; both material assignments undone in one step")
 		}
 		return nil
 	}
 	err = app.AddSystem(core.Update, core.System{Name: "test.schema", After: []string{"editor.dispatch"}, Run: func(*core.SystemCtx) {
 		images := e.win.Stats().Images
-		if images <= after || e.layer == nil || failure != nil || stage >= 4 {
+		if images <= after || e.layer == nil || failure != nil || stage >= done {
 			return
 		}
 		if err := app.Post(func() {
@@ -181,7 +234,7 @@ func TestInspectorSchemaWindow(t *testing.T) {
 				t.Logf("stage %d image %d, output %s", stage, images, out)
 				stage++
 			}
-			if failure != nil || stage == 4 {
+			if failure != nil || stage == done {
 				app.RequestQuit()
 			}
 		}); err != nil {
@@ -193,7 +246,7 @@ func TestInspectorSchemaWindow(t *testing.T) {
 		t.Fatal(err)
 	}
 	err = e.win.Drive(ctx, app)
-	if err != nil || failure != nil || e.err != nil || stage != 4 {
+	if err != nil || failure != nil || e.err != nil || stage != done {
 		t.Errorf("stage %d: drive=%v editor=%v check=%v status=%s", stage, err, e.err, failure, e.status)
 	}
 }
@@ -269,6 +322,12 @@ func captureSchemaPanel(ctx context.Context, e *editor, path string, colour bool
 		}
 	}
 	panel := e.fields.packet(e.width, e.height)
+	if d := e.fields.drop; d != nil {
+		if panel.Rows[panel.Selected].Value != d.item.Path {
+			return fmt.Errorf("missing reference preview")
+		}
+		return nil
+	}
 	if e.fields.array != nil {
 		if len(panel.Rows) != 5 || panel.Selected != 2 || panel.Rows[1].Value != "10" || panel.Rows[2].Value != "30" || panel.Rows[3].Value != "20" {
 			return fmt.Errorf("unexpected list panel %+v", panel)

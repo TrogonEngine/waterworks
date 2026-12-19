@@ -1,5 +1,8 @@
 {
   "game.title": "The Waterworks",
+  "save.recovered": "Último jogo salvo recuperado",
+  "save.unavailable": "Não é possível salvar",
+  "save.unsupported": "Formato incompatível. Gravação desativada.",
   "menu.new": "Novo jogo",
   "menu.continue": "Continuar",
   "menu.settings": "Configurações",

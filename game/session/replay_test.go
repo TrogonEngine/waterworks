@@ -36,6 +36,28 @@ func verify(t *testing.T, p settings.Preferences, frames ...session.Frame) (*ses
 	return s, data.Bytes()
 }
 
+func TestRecordingUsesFinalStart(t *testing.T) {
+	for _, name := range []string{"yard-crank", "gate", "depot-door"} {
+		s := start(t, settings.Defaults("en"))
+		var data bytes.Buffer
+		r, err := s.Record(&data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, at := range []string{"yard-crank", name} {
+			if err := s.PlaceKeeper(at); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := r.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := session.Replay(&data); err != nil || got.Hash != s.Hash() {
+			t.Errorf("%s at tick zero: %+v, %v", name, got, err)
+		}
+	}
+}
+
 func TestReplayWithMenus(t *testing.T) {
 	p := settings.Defaults("en")
 	p.Music = .6

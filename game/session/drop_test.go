@@ -258,3 +258,42 @@ func TestCarriedEntityChangesScope(t *testing.T) {
 		t.Fatal("restored ownership")
 	}
 }
+
+// TestDropOrder repeats the blocked placement after each possible history.
+// Each order shares one session and one checkpoint, so leaked state from
+// previous trials is observable. The isolated result uses its own session.
+func TestDropOrder(t *testing.T) {
+	if testing.Short() {
+		t.Skip("full placement sweeps in both directions")
+	}
+	want := newDropTrial(t).run(t, blockedSeed)
+	t.Logf("isolated seed %d: %+v", blockedSeed, want)
+	checkDropReplay(t, blockedSeed, want)
+	for _, order := range []string{"ascending", "neighbours", "descending"} {
+		t.Run(order, func(t *testing.T) {
+			trial := newDropTrial(t)
+			var got dropResult
+			count := 1000
+			if order == "neighbours" {
+				count = 3
+			}
+			for i := range count {
+				seed := i
+				switch order {
+				case "neighbours":
+					seed = []int{blockedSeed - 1, blockedSeed + 1, blockedSeed}[i]
+				case "descending":
+					seed = 999 - i
+				}
+				r := trial.run(t, uint64(seed))
+				if seed == blockedSeed {
+					got = r
+				}
+			}
+			t.Logf("%s seed %d: %+v", order, blockedSeed, got)
+			if got != want {
+				t.Fatalf("placement depends on trial order: isolated %+v, %s %+v", want, order, got)
+			}
+		})
+	}
+}

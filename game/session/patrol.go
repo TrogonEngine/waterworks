@@ -26,7 +26,8 @@ type Patrol struct {
 	west                            nav.Room
 	gateOpen, crossing, plannedOpen bool
 	Visits, Wait, Blocked, Replans  int
-	join                            uint64
+	join, revision, plannedRevision uint64
+	away                            bool
 	waypoint, next                  int
 	last                            mgl32.Vec3
 	path                            nav.Path
@@ -34,10 +35,13 @@ type Patrol struct {
 	change PatrolChange
 }
 
-// PatrolChange explains the most recent gallery door edge in shared grid
+// PatrolChange explains the most recent door or residency change in shared grid
 // coordinates. A zero invalidation tick means no crossing was discarded.
 // A zero ready tick means no replacement for that edge has joined yet.
 type PatrolChange struct {
+	Region      string     `json:"region"`
+	Revision    uint64     `json:"grid_revision"`
+	Resident    bool       `json:"resident"`
 	Cell        nav.Cell   `json:"cell"`
 	Open        bool       `json:"open"`
 	Changed     uint64     `json:"changed_tick"`
@@ -136,6 +140,9 @@ func (s *Session) initPatrol(blocks []Block) error {
 		}
 		if p.crossing {
 			h.Bool(p.plannedOpen)
+			h.Uint64(p.plannedRevision)
+			h.Uint64(p.revision)
+			h.Bool(p.away)
 			h.Int64(int64(p.stops[p.waypoint].X))
 			h.Int64(int64(p.stops[p.waypoint].Z))
 		}
@@ -210,13 +217,16 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 	p := &s.patrol
 	id := uuid.MustParse(tenderID)
 	tick := ctx.Time().Tick
-	if open := s.hall.Gallery.Gate == 60; s.gate.IsGalleryGate() && open != p.gateOpen {
+	open, away := s.hall.Gallery.Gate == 60, !s.GalleryResident()
+	if s.gate.IsGalleryGate() && (open != p.gateOpen || away != p.away) {
 		lane, err := p.west.Grid.WithDoor(tick, []nav.Cell{{X: galleryDoorX}}, open)
 		if err != nil {
 			panic(err)
 		}
-		p.west.Grid, p.gateOpen = lane, open
+		p.west.Grid, p.gateOpen, p.away = lane, open, away
+		p.revision++
 		p.change = PatrolChange{
+			Region: galleryGUID, Resident: !away, Revision: p.revision,
 			Cell: nav.Cell{X: p.west.Origin.X + galleryDoorX, Z: p.west.Origin.Z},
 			Open: open, Changed: tick,
 		}
@@ -249,12 +259,12 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 		return
 	}
 	// Check after joining as the leaf may have moved during the job.
-	if p.crossing && p.plannedOpen != p.gateOpen {
+	if p.crossing && (p.plannedOpen != p.gateOpen || p.plannedRevision != p.revision) {
 		p.change.Invalidated = tick
 		p.path = nav.Path{}
 		p.next = 0
 		p.Replans++
-	} else if p.crossing && p.path.Partial && p.next >= len(p.path.Cells) && !p.gateOpen {
+	} else if p.crossing && p.path.Partial && p.next >= len(p.path.Cells) && (!p.gateOpen || p.away) {
 		return
 	}
 	if p.next < len(p.path.Cells) {
@@ -305,12 +315,17 @@ func (s *Session) patrolTick(ctx *core.SystemCtx, st world.Store) {
 		grid, _ = grid.WithDoor(tick, cells, false)
 	}
 	p.crossing = s.gate.IsGalleryGate() && (start.X < 0) != (end.X < 0)
-	p.plannedOpen = p.gateOpen
+	p.plannedOpen, p.plannedRevision = p.gateOpen, p.revision
 	var seam nav.Seam
 	if p.crossing {
 		from, to := nav.Room{Grid: grid}, p.west
 		exit := nav.Cell{Z: to.Origin.Z}
 		entry := nav.Cell{X: -1, Z: exit.Z}
+		// Preserve the door location for a safe partial path. No
+		// gallery cells are walkable until their floor is resident.
+		if p.away {
+			to.Grid = nav.Grid{}
+		}
 		if start.X < 0 {
 			from, to = to, from
 			entry, exit = exit, entry

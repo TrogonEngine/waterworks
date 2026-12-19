@@ -15,6 +15,7 @@ import (
 	"github.com/trogonengine/core"
 	contract "github.com/trogonengine/core/contracts/assets"
 	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/waterworks/game/objective"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 
@@ -183,16 +184,14 @@ func (s *Session) yardTick(feet mgl32.Vec3) {
 		return
 	}
 	y := &s.hall.Yard
-	switch {
-	case y.Turned():
+	if y.Turned() {
 		y.Finale++
-	case s.frame.Hold && s.atWheel(feet):
-		y.Hold++
-		if y.Hold >= WheelHold {
+	} else {
+		var finished bool
+		y.Hold, finished = objective.Hold(y.Hold, WheelHold, s.atWheel(feet), s.frame.Hold)
+		if finished {
 			y.Finale = 1
 		}
-	default:
-		y.Hold = 0
 	}
 }
 

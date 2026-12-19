@@ -102,11 +102,17 @@ func TestGoldenCarriedFuse144Hz(t *testing.T) {
 		without.Instances = slices.Delete(slices.Clone(p.Instances), fuse, fuse+1)
 		ref := image.NewNRGBA(img.Bounds())
 		check(headless.RenderSettled(r, &without, ref.Pix))
+		if dir := os.Getenv("GOD3_GOLDEN_OUT"); dir != "" {
+			writePNG(t, filepath.Join(dir, fmt.Sprintf("empty-hand-%d.png", i)), ref)
+		}
 		n := 0
 		for y := int(hand[1]) - 16; y <= int(hand[1])+16; y++ {
 			for x := int(hand[0]) - 16; x <= int(hand[0])+16; x++ {
-				// The wall behind can be as red as the fuse, not as blue.
-				if int(ref.NRGBAAt(x, y).B)-int(img.NRGBAAt(x, y).B) > 20 || int(img.NRGBAAt(x, y).R)-int(ref.NRGBAAt(x, y).R) > 20 {
+				// A shaded orange fuse can be darker than the illuminated
+				// floor behind it. Require a visible change AND the fuse hue.
+				c := img.NRGBAAt(x, y)
+				delta := int(c.R) - int(ref.NRGBAAt(x, y).R)
+				if (delta > 20 || delta < -20) && int(c.R)-int(c.G) > 20 && c.G > c.B {
 					n++
 				}
 			}
