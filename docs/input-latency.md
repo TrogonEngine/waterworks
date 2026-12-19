@@ -1,6 +1,33 @@
 # Input to present in rooms 1–3
 
-Run this on an isolated Linux display with Go 1.27.1. `-bench` opens a 1920 × 1080 window with VSync and the default settings, replays the [slice route](../testdata/scenarios/refgame/slice.json) up to the room and orbits the camera with scripted mouse motion. Room 1 stays at the spawn. Room 2 plays until the door opens and walks on to Z = -13. Room 3 plays the whole route, which ends with the pumps running. Each room warms up for 10 seconds, then takes three 30-second samples. The table shows the middle sample.
+## Offline display checks
+
+From the Waterworks checkout, use Go 1.27.1 and Python 3.11 or newer to pack the Linux amd64 development binary, its scripted route and the runner.
+
+```sh
+python3 -B -m unittest discover -s tools/latency
+python3 tools/latency/latency.py build waterworks-latency-linux-amd64.zip
+```
+
+Compare the archive SHA-256 against the digest from the build machine before extraction. Use `unzip` to preserve the executable permission. The target needs Python 3.11 or newer, a Vulkan driver and a local desktop. No Go installation or network access is needed. Run commands from the extracted directory.
+
+1. Close other copies of Waterworks. Use an idle desktop on a single monitor. Record the monitor and refresh rate with your results. Keep the window visible and focused. Each session takes about six minutes.
+2. In a native Wayland login, run the first two commands below. Sign out and start a native X11 session with the same monitor and settings for the third command. The final command compares both captures offline.
+
+```sh
+python3 latency.py verify
+python3 latency.py collect wayland results-wayland --physical
+python3 latency.py collect x11 results-x11 --physical
+python3 latency.py compare results-wayland results-x11 > comparison.json
+```
+
+Use `--physical` only after confirming that the measured window is on the monitor. The runner checks the login type, a local display, an enabled physical DRM connector and the reported GPU type. An active connector alone cannot prove where the window appeared. Omit `--physical` on virtual, remote, nested or uncertain displays. These runs are labeled diagnostic and cannot satisfy the physical comparison.
+
+Use a new output directory for every capture. Each contains one JSON record and one stderr log per room, plus a summary when complete. The runner isolates game settings and saves in temporary XDG directories. Inspect logs for local paths before sharing. The comparison checks raw record digests, three complete samples per room, nonzero input counts, matching tick histograms, adapter, driver, preset, surface and internal resolution, scene samples and the exact bundle. Timing fields are medians of three per-run measurements in nanoseconds. Tick histograms sum image counts over all three runs.
+
+## Direct runs from source
+
+Run this on an isolated Linux display with Go 1.27.1. `-bench` opens a 1920 × 1080 window with VSync and the default settings, replays the [slice route](../testdata/scenarios/refgame/slice.json) up to the room and orbits the camera with scripted mouse motion. Room 1 stays at the spawn. Room 2 plays until the door opens and walks on to Z = -13. Room 3 plays the whole route, which ends with the pumps running. Each of the three 30-second samples has a 10-second warmup. The table shows the middle sample.
 
 ```sh
 export GOWORK=off CGO_ENABLED=0
