@@ -303,14 +303,13 @@ func gcHistogram() *metrics.Float64Histogram {
 }
 func (b *benchRun) finish() {
 	r := summarize(b.periods, b.ticks, b.draws)
+	r["span_ns"] = int64(b.previous - b.startSample)
 	if b.room == soakPBR {
-		r["span_ns"] = int64(b.previous - b.startSample)
 		r["images_with_pose"] = b.animated
 		r["images_with_local_shadows"] = b.shadowed
 	}
 	if b.traversal != nil {
 		b.traversal.metrics(r)
-		r["span_ns"] = int64(b.previous - b.startSample)
 	}
 	if b.stress != nil {
 		r["live_flicker_scripts"] = int64(b.stress.Live())
@@ -426,6 +425,7 @@ func (b *benchRun) report() error {
 	}
 	return json.NewEncoder(os.Stdout).Encode(map[string]any{
 		"room": b.room, "informal": true, "warmup_seconds": 10, "sample_seconds": 30, "vsync": !b.uncapped,
+		"device_type": b.caps.DeviceType.String(), "surface_losses": w.SurfaceLosses,
 		"method": "post-present update intervals, individual fixed ticks, scripted motion, input upper bounds",
 		"gpu":    b.caps.Adapter, "driver": b.caps.Driver, "backend": b.caps.Backend, "preset": b.preset, "width": w.SurfaceW, "height": w.SurfaceH,
 		"governor": sysValue("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"), "power": powerSource(), "package_millidegrees_start_end": b.temps,
