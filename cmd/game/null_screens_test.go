@@ -176,7 +176,7 @@ func testNullMenus(t *testing.T, g *nullGame) {
 	g.expect(menu.Main, "menu.new", 5)
 	g.key(platform.KeyDown)
 	g.key(platform.KeyEnter)
-	g.expect(menu.Settings, "settings.audio", 7)
+	g.expect(menu.Settings, "settings.audio", 8)
 	g.pad(13)
 	g.pad(0)
 	g.expect(menu.Video, "video.Default", 10)
@@ -191,7 +191,7 @@ func testNullMenus(t *testing.T, g *nullGame) {
 	g.expect(menu.Video, "video.aa.off", 10)
 	g.clickRow(8)
 	g.clickRow(9)
-	g.expect(menu.Settings, "settings.video", 7)
+	g.expect(menu.Settings, "settings.video", 8)
 	g.clickRow(2)
 	for _, scale := range []float32{1.25, 1.5, 1} {
 		g.clickRow(6)
@@ -200,7 +200,7 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		}
 	}
 	g.clickRow(8) // the scale is back where it was, so nothing to keep
-	g.expect(menu.Settings, "settings.display", 7)
+	g.expect(menu.Settings, "settings.display", 8)
 	g.key(platform.KeyEscape)
 	g.expect(menu.Main, "menu.settings", 5)
 	g.clickRow(0)
@@ -239,8 +239,8 @@ func testNullMenus(t *testing.T, g *nullGame) {
 		t.Fatal("mute")
 	}
 	g.clickRow(6)
-	g.expect(menu.Settings, "settings.audio", 7)
-	g.clickRow(6)
+	g.expect(menu.Settings, "settings.audio", 8)
+	g.row("settings.back")
 	g.expect(menu.Paused, "menu.settings", 5)
 	if !g.sim.Paused() || g.sim.SimulationTick() != frozen {
 		t.Fatal("simulation advanced in settings")

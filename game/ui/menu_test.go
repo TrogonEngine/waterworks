@@ -150,7 +150,7 @@ func TestVideoPresets(t *testing.T) {
 		}
 		press("menu.click", 7)
 		press("menu.click", 8)
-		press("menu.click", 6)
+		press("menu.click", 7)
 		if m.Screen() != ui.Main || m.Panel(c, p).Focus != 2 {
 			t.Fatal("lost main focus", m.Screen())
 		}

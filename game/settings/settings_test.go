@@ -15,6 +15,7 @@ func TestSettingsRoundTrip(t *testing.T) {
 	if err != nil || name != "" || p != d {
 		t.Fatal(p, name, err)
 	}
+	p.HardwareRayQueries, p.GeometryStreaming, p.VirtualTextures = true, true, true
 	p.UIScale = 1.5
 	p.AntiAliasing = "fxaa"
 	p.Preset, p.Music, p.Master, p.InvertY = "Low", .25, 0, true
