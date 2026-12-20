@@ -138,7 +138,7 @@ func TestSettingsPagesReturn(t *testing.T) {
 			s.click("menu.settings")
 			for key, page := range map[string]ui.Screen{
 				"settings.audio": ui.Audio, "settings.video": ui.Video, "settings.display": ui.Display,
-				"settings.controls": ui.Controls, "settings.language": ui.Language, "settings.access": ui.Access,
+				"settings.controls": ui.Controls, "settings.language": ui.Language, "settings.access": ui.Access, "settings.graphics": ui.Graphics,
 			} {
 				s.click(key)
 				if s.m.Screen() != page {
@@ -241,8 +241,9 @@ func TestVideoApplyRevertsAfter15s(t *testing.T) {
 		return r
 	}
 	pages := map[string][]string{
-		"settings.video":   {"video.Low", "video.aa.auto", "video.resolution.auto", "video.shadows", "video.ssao", "video.bloom"},
-		"settings.display": {"display.fullscreen", "display.monitor", "display.vsync", "display.cap", "display.battery", "video.scale"},
+		"settings.video":    {"video.Low", "video.aa.auto", "video.resolution.auto", "video.shadows", "video.ssao", "video.bloom"},
+		"settings.graphics": {"video.hardware", "video.geometry", "video.virtual"},
+		"settings.display":  {"display.fullscreen", "display.monitor", "display.vsync", "display.cap", "display.battery", "video.scale"},
 	}
 	for page, rows := range pages {
 		for _, row := range rows {
@@ -456,4 +457,26 @@ func TestNoticeKeepsContinueFocused(t *testing.T) {
 	s.at(ui.Notice, "notice.ok")
 	s.press("activate", -1)
 	s.at(ui.Main, "menu.continue")
+}
+
+func TestRaysRequireCompatibleQualityAndLighting(t *testing.T) {
+	for _, lang := range []string{"en", "pt-BR"} {
+		for i := range 3 {
+			s := newScreens(t, lang)
+			switch i {
+			case 0:
+				s.p.Preset = "Low"
+			case 1:
+				s.p.Shadows = false
+			case 2:
+				s.p.SSAO = false
+			}
+			s.click("menu.settings")
+			s.click("settings.graphics")
+			p := s.panel()
+			if p.Subtitle == "" || !p.Items[0].Disabled || s.click("video.hardware").Changed || s.p.HardwareRayQueries {
+				t.Fatal("inactive ray preference is editable", p)
+			}
+		}
+	}
 }

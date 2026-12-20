@@ -152,6 +152,14 @@ func TestAgentHostEndToEndSoftware(t *testing.T) {
 	if p := after.NRGBAAt(80, 45); p.R < 40 || int(p.R)*10 < int(p.G)*13 || int(p.R)*10 < int(p.B)*13 {
 		t.Errorf("the centre pixel is %v, not the red ball", p)
 	}
+	// Repeated settled captures of this static room should keep the same
+	// lighting across the sphere, the floor and the wall.
+	for i := range 2 {
+		repeat := m.CaptureSettled("edit:room1", 160, 90)
+		if changed := agenthost.Changed(after, repeat); changed != 0 {
+			t.Errorf("static room capture %d changed %d pixels by more than 30 RGB levels", i+2, changed)
+		}
+	}
 
 	// Repeat the same camera and room through the agent API with FXAA.
 	// This bypasses the command's standalone PNG output path.

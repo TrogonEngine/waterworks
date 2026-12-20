@@ -58,7 +58,7 @@ func (c *client) findControls(r *render.Renderer) {
 // applyVideo brings the renderer to the saved or tried picture settings.
 func (c *client) applyVideo(r *render.Renderer) error {
 	p := &c.prefs
-	if c.appliedAA != p.AntiAliasing {
+	if c.videoRenderer != r || c.appliedAA != p.AntiAliasing {
 		if err := r.SetAntiAliasing(render.AntiAliasing(p.AntiAliasing)); err != nil {
 			return err
 		}
@@ -68,7 +68,7 @@ func (c *client) applyVideo(r *render.Renderer) error {
 		return err
 	}
 	v, old := p.Video, c.appliedVideo
-	if c.videoApplied && v == old {
+	if c.videoRenderer == r && v == old {
 		return nil
 	}
 	if s, ok := any(r).(scaleControl); ok && c.scaleFlag == 0 {
@@ -86,7 +86,10 @@ func (c *client) applyVideo(r *render.Renderer) error {
 			return err
 		}
 	}
-	c.appliedVideo, c.videoApplied = v, true
+	if err := r.SetGraphicsFeatures(v.HardwareRayQueries, v.GeometryStreaming, v.VirtualTextures); err != nil {
+		return err
+	}
+	c.appliedVideo, c.videoRenderer = v, r
 	return nil
 }
 

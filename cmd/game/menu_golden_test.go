@@ -138,7 +138,7 @@ func TestMenuGoldens(t *testing.T) {
 			screen menu.Screen
 		}{
 			{"settings.audio", menu.Audio}, {"settings.video", menu.Video}, {"settings.display", menu.Display},
-			{"settings.controls", menu.Controls}, {"settings.language", menu.Language}, {"settings.access", menu.Access},
+			{"settings.controls", menu.Controls}, {"settings.language", menu.Language}, {"settings.access", menu.Access}, {"settings.graphics", menu.Graphics},
 		} {
 			row(page.key)
 			show(page.key[len("settings."):], page.screen)
