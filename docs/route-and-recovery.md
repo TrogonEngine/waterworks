@@ -59,3 +59,9 @@ go test -count=1 -v -tags dev ./cmd/editor -run '^TestKeyboardRoomRoutes$'
 | Gallery | 7 | 1740 | `0f783dcfac600f18` |
 | Store | 5 | 1731 | `f57c8fbdddb7e65c` |
 | Maps | 9 | 3291 | `7078369aa901bce2` |
+
+## Record the exact route endpoint
+
+Build the game with `-tags dev`. A live traversal such as `-bench=refgame.r5.find` saves `session_ticks` and `hash` in the fixed update that consumes the last planned input. Compare this pair to the headless replay. The last presented frame can include further simulation ticks. The separate `shutdown_ticks` and `shutdown_hash` include those ticks and any requested `-bench-hold`. The benchmark still measures the full frames and retains its room activation and sample analysis checks.
+
+Run `go test -tags dev -count=1 -v -run '^TestBench(Traversal|Hold)$' ./cmd/game` to exercise the endpoint with two extra simulation steps.

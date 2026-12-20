@@ -2,9 +2,9 @@ package rooms
 
 import (
 	"crypto/sha256"
+	_ "embed"
+	"encoding/json"
 	"fmt"
-	"strconv"
-	"strings"
 
 	"uuid"
 
@@ -34,6 +34,17 @@ type Stock struct {
 	Shelves [12][10]Item
 	Bottles [12][10][75]Item
 	Tint    [12][10][75]mgl32.Vec4
+}
+
+// The tender's numeric code addresses authored instance IDs. Names,
+// transforms and the order of the prefab documents are editable.
+//
+//go:embed stock_slots.json
+var stockSlots string
+
+type stockLayout struct {
+	Aisles, Racks, Shelves, Bottles []uuid.UUID
+	RackRoot, ShelfRoot, BottleRoot uuid.UUID
 }
 
 // A bounded cache of immutable placements. Editing any prefab, scene
@@ -75,7 +86,6 @@ func (b *Bundle) Inventory(data []byte) (*Stock, error) {
 		return nil, fmt.Errorf("invalid stock prefab expansion")
 	}
 	type node struct {
-		name   string
 		tint   mgl32.Vec4
 		parent uuid.UUID
 		local  world.Transform
@@ -90,8 +100,6 @@ func (b *Bundle) Inventory(data []byte) (*Stock, error) {
 					if f.ID == 3 {
 						n.tint = f.Value.Vec4()
 					}
-				case "world.name":
-					n.name = f.Value.Text().String()
 				case "world.parent":
 					n.parent = f.Value.UUID()
 				case "world.transform":
@@ -103,39 +111,49 @@ func (b *Bundle) Inventory(data []byte) (*Stock, error) {
 		}
 		nodes[e.ID] = n
 	}
-	index := func(name, prefix string, limit int) int {
-		v, err := strconv.Atoi(strings.TrimPrefix(name, prefix+" "))
-		if err != nil || v < 1 || v > limit || !strings.HasPrefix(name, prefix+" ") {
-			return -1
-		}
-		return v - 1
+	var slots stockLayout
+	if err := json.Unmarshal([]byte(stockSlots), &slots); err != nil {
+		return nil, err
 	}
 	out := new(Stock)
-	total := 0
-	for _, e := range flat.Entities {
-		n := nodes[e.ID]
-		if !strings.HasPrefix(n.name, "bottle ") {
-			continue
+	if len(slots.Aisles) != len(out.Racks) || len(slots.Racks) != len(out.Racks) ||
+		len(slots.Shelves) != len(out.Shelves[0]) || len(slots.Bottles) != len(out.Bottles[0][0]) {
+		return nil, fmt.Errorf("invalid stock layout")
+	}
+	// Expand assigns nested IDs from the inside out. Check the hierarchy
+	// as we go so detached and missing instances never yield phantom stock.
+	for i, r := range slots.Racks {
+		rackID := world.SubID(r, slots.RackRoot)
+		rack := nodes[rackID]
+		aisle, ok := nodes[rack.parent]
+		if !ok || rack.parent != slots.Aisles[i] {
+			return nil, fmt.Errorf("invalid rack %s", rackID)
 		}
-		shelf := nodes[n.parent]
-		rack := nodes[shelf.parent]
-		aisle := nodes[rack.parent]
-		root := nodes[aisle.parent]
-		i, j, k := index(aisle.name, "aisle", 12), index(shelf.name, "shelf", 10), index(n.name, "bottle", 75)
-		if min(i, j, k) < 0 || out.Bottles[i][j][k].ID != (uuid.UUID{}) || index(rack.name, "rack", 12) != i {
-			return nil, fmt.Errorf("invalid or duplicate bottle address %s", e.ID)
+		root, ok := nodes[aisle.parent]
+		if !ok {
+			return nil, fmt.Errorf("missing stock root %s", aisle.parent)
 		}
 		tr := world.GlobalTransform{Position: root.local.Position, Rotation: root.local.Rotation, Scale: root.local.Scale}
 		tr = world.Compose(world.Compose(tr, aisle.local), rack.local)
-		out.Racks[i] = Item{shelf.parent, tr.Position}
-		tr = world.Compose(tr, shelf.local)
-		out.Shelves[i][j] = Item{n.parent, tr.Position}
-		out.Tint[i][j][k] = n.tint
-		out.Bottles[i][j][k] = Item{e.ID, world.Compose(tr, n.local).Position}
-		total++
-	}
-	if total != 9000 {
-		return nil, fmt.Errorf("store has %d bottles, want 9000", total)
+		out.Racks[i] = Item{rackID, tr.Position}
+		for j, s := range slots.Shelves {
+			shelfID := world.SubID(r, world.SubID(s, slots.ShelfRoot))
+			shelf := nodes[shelfID]
+			if shelf.parent != rackID {
+				return nil, fmt.Errorf("invalid shelf %s", shelfID)
+			}
+			row := world.Compose(tr, shelf.local)
+			out.Shelves[i][j] = Item{shelfID, row.Position}
+			for k, b := range slots.Bottles {
+				id := world.SubID(r, world.SubID(s, world.SubID(b, slots.BottleRoot)))
+				n := nodes[id]
+				if n.parent != shelfID {
+					return nil, fmt.Errorf("invalid bottle %s", id)
+				}
+				out.Tint[i][j][k] = n.tint
+				out.Bottles[i][j][k] = Item{id, world.Compose(row, n.local).Position}
+			}
+		}
 	}
 	layout.key, layout.stock = key, out
 	b.Stock = out

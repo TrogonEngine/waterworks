@@ -55,6 +55,14 @@ type Frame struct {
 	Value                      float32
 }
 
+// Valid checks the command and numeric ranges independent of game state.
+// Tick ordering and whether the command can run are checked separately.
+func (f Frame) Valid() bool {
+	return f.Command <= BeginDialogue && f.Value >= 0 && f.Value <= 1 &&
+		math.Hypot(float64(f.Right), float64(f.Forward)) <= 1.000001 &&
+		math.Abs(float64(f.Yaw)) <= 1e6 && math.Abs(float64(f.Pitch)) <= 1e6
+}
+
 // Actions applies input settings before recording, never on replay.
 func Actions(m *core.ActionMap, a core.ActionSnapshot, p settings.Preferences, focusLost bool) Frame {
 	const radiansPerUnit = .0025
@@ -96,6 +104,7 @@ type Session struct {
 	jobs           *core.FixedJobs[nav.Path]
 	app            *core.App
 	w              *core.World
+	startName      string // named spawn selected before tick one
 	profile        settings.Preferences
 	keeper         world.Entity
 	hall           Hall
@@ -363,9 +372,7 @@ func (s *Session) move(ctx *core.SystemCtx, w *core.World, st world.Store) {
 
 // Step accepts exactly one sequential input frame including menu ticks.
 func (s *Session) Step(f Frame) error {
-	if f.Tick != s.frame.Tick+1 || f.Command > BeginDialogue || !(f.Value >= 0 && f.Value <= 1) ||
-		!(math.Hypot(float64(f.Right), float64(f.Forward)) <= 1.000001) ||
-		!(math.Abs(float64(f.Yaw)) <= 1e6 && math.Abs(float64(f.Pitch)) <= 1e6) {
+	if f.Tick != s.frame.Tick+1 || !f.Valid() {
 		return fmt.Errorf("invalid action frame %d after %d", f.Tick, s.frame.Tick)
 	}
 	if f.Command == BeginDialogue {

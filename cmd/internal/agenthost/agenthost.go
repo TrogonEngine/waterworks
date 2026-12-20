@@ -388,7 +388,11 @@ func Session(t testing.TB, m *MCP) (before, after *image.NRGBA) {
 	for _, tool := range list.Tools {
 		names[tool.Name] = true
 	}
-	for _, want := range []string{"world", "cmd", "viewport", "sim", "assets", "logs"} {
+	// The room builder has capture and editing access, but no files scope.
+	if names["assets"] {
+		t.Fatal("asset tools advertised to a builder without file access")
+	}
+	for _, want := range []string{"world", "cmd", "viewport", "sim", "logs"} {
 		if !names[want] {
 			t.Fatalf("tools lack %q: %+v", want, list.Tools)
 		}

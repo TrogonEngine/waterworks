@@ -13,6 +13,7 @@ import (
 	"github.com/trogonengine/core/contracts/physics"
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/core/script"
+	"github.com/trogonengine/waterworks/game/objective"
 )
 
 // Hall is the resumable state of the entry hall mechanisms. Door is
@@ -144,16 +145,7 @@ func (s *Session) mechanisms(ctx *core.SystemCtx, w *core.World, st world.Store)
 		if i := s.boardAt(feet); i >= 0 {
 			h.Gallery.Dial[i] = (h.Gallery.Dial[i] + 1) % 4
 		}
-		switch s.target(feet) {
-		case Fuse:
-			h.FuseRoom = uuid.UUID{}
-			h.Carrying = true
-			h.Dropped = mgl32.Vec3{}
-		case Socket:
-			h.FuseRoom = uuid.MustParse(pumpsGUID)
-			h.Carrying = false
-			h.Pumps = true
-		}
+		h.interactFuse(s.target(feet))
 	}
 	s.storeTick(feet)
 	s.valvesTick(feet)
@@ -196,6 +188,44 @@ func (s *Session) mechanisms(ctx *core.SystemCtx, w *core.World, st world.Store)
 	door, ok := st.Lookup(uuid.MustParse(doorID))
 	if ok {
 		tr.Get(door).Position = s.DoorPosition()
+	}
+}
+
+// The hall's checkpoint already stores the carrier and pump state.
+// Project them into the rules each tick so dropping the fuse or restoring
+// a checkpoint cannot leave a second inventory out of sync.
+func (h *Hall) interactFuse(target Target) {
+	const fuse, pumps objective.Mask = 1, 1
+	const (
+		seek uint16 = iota
+		deliver
+		complete
+	)
+	var state objective.State
+	if h.Pumps {
+		state = objective.State{Stage: complete, Spent: fuse, Active: pumps}
+	} else if h.Carrying {
+		state = objective.State{Stage: deliver, Held: fuse}
+	}
+	var rule objective.Rule
+	switch target {
+	case Fuse:
+		rule = objective.Rule{From: seek, To: deliver, Take: fuse}
+	case Socket:
+		rule = objective.Rule{From: deliver, To: complete, Consume: fuse, Activate: pumps}
+	default:
+		return
+	}
+	next, applied := state.Resolve(rule)
+	if applied < 0 {
+		return
+	}
+	h.Carrying = next.Held&fuse != 0
+	h.Pumps = next.Active&pumps != 0
+	h.Dropped = mgl32.Vec3{}
+	h.FuseRoom = uuid.UUID{}
+	if h.Pumps {
+		h.FuseRoom = uuid.MustParse(pumpsGUID)
 	}
 }
 

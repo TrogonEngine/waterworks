@@ -271,3 +271,9 @@ func (d *development) seed() uint64 {
 	}
 	return 1
 }
+
+// Runs with an injected start, recorded input or scripted controls must
+// never read or overwrite the player's campaign.
+func (d *development) campaignEnabled() bool {
+	return !d.scripted() && d.replay == "" && d.scenario == "" && !d.measureUI
+}
