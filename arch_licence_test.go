@@ -310,5 +310,20 @@ func parseLicences(text string) (map[string]string, error) {
 
 // Only project source is exempt. Audio forks and Audio3D keep their own licence records.
 func engineModule(path string) bool {
+	// These two first-party libraries are tracked by the SDK alongside
+	// its components. Keep the match exact so forks remain audited.
+	if path == "github.com/trogonengine/characters" || path == "github.com/trogonengine/mods" {
+		return true
+	}
 	return slices.Contains([]string{"github.com/trogonengine/core", "github.com/trogonengine/physics", "github.com/trogonengine/navigation", "github.com/trogonengine/animation", "github.com/trogonengine/assets", "github.com/trogonengine/render", "github.com/trogonengine/playtest", "github.com/trogonengine/editor", "github.com/trogonengine/agents", "github.com/trogonengine/trogon", "github.com/trogonengine/mixer", "github.com/trogonengine/diagnostics", "github.com/trogonengine/effects", "github.com/trogonengine/text"}, path)
+}
+
+func TestEngineLibraryBoundary(t *testing.T) {
+	for name, want := range map[string]bool{
+		"characters": true, "mods": true, "mods-fork": false, "characters/fork": false, "audio3d": false, "gpu": false, "platform": false,
+	} {
+		if engineModule("github.com/trogonengine/"+name) != want {
+			t.Errorf("wrong licence classification for %q", name)
+		}
+	}
 }
