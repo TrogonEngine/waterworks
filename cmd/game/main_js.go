@@ -20,6 +20,7 @@ import (
 	"github.com/trogonengine/render/wgpu"
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
@@ -125,7 +126,7 @@ func run() (err error) {
 	pads := gamepad.New(gamepad.Config{Logger: log})
 	app := core.NewApp(pads, metrics, win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log}), worldplugin.New(),
 		assets.NewPlugin(assets.Config{Source: src, Log: log}), scenerender.New(scenerender.Config{Surface: true, World: "view", Log: log}), c)
-	if err := errors.Join(input.Install(app), installPads(app, c, pads, nil), c.followPage(app), c.watchPage(app, log), dev.page(app, c)); err != nil {
+	if err := errors.Join(trogon.ParallelSystems(app, 0), input.Install(app), installPads(app, c, pads, nil), c.followPage(app), c.watchPage(app, log), dev.page(app, c)); err != nil {
 		return err
 	}
 	err = errors.Join(win.Drive(context.Background(), app), c.err, c.saves.Err())

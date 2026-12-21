@@ -332,6 +332,10 @@ func TestReleaseLogRotation(t *testing.T) {
 		if err := os.Rename(bundle, dir); err != nil {
 			t.Fatal(err)
 		}
+		// diagnostics prunes only the bundles it wrote, which carry this marker.
+		if err := os.WriteFile(filepath.Join(dir, ".trogon-crash-bundle"), nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	reports, log := openReports(paths, slog.New(slog.DiscardHandler))
 	text := strings.Repeat("water ", 160)

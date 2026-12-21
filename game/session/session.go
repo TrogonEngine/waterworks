@@ -144,6 +144,9 @@ func newLevel(seed uint64, p settings.Preferences, sources *rooms.Bundle, sluice
 		return nil, err
 	}
 	s.app = core.NewApp(store.NewSimulation(), yard, collision.New(), s)
+	if err := s.app.SetSystemWorkers(systemWorkers()); err != nil {
+		return nil, err
+	}
 	if err := s.app.Start(); err != nil {
 		return nil, err
 	}
@@ -171,15 +174,18 @@ func (s *Session) Build(app *core.App) error {
 	if err := components.Register(app); err != nil {
 		return err
 	}
+	// Both systems cast through the world's physics.Space and keep the
+	// session's own state, neither of which a declaration names, so they
+	// run alone when systems run in parallel.
 	systems := app.MustResource[world.Systems]()
 	if err := systems.AddSystem(core.FixedUpdate, world.System{
-		Decl: core.System{Name: "hall.mechanisms", Before: []string{"world.propagate"}, Writes: core.Types(core.T[world.Transform]())},
+		Decl: core.System{Name: "hall.mechanisms", Before: []string{"world.propagate"}, Writes: core.Types(core.T[world.Transform]()), Alone: true},
 		Run:  s.mechanisms,
 	}); err != nil {
 		return err
 	}
 	return systems.AddSystem(core.FixedUpdate, world.System{
-		Decl: core.System{Name: "keeper.move", After: []string{"world.propagate"}, Before: []string{physics.SystemStep}, Reads: core.Types(core.T[world.Transform]()), Writes: core.Types(core.T[physics.CharacterBody]())},
+		Decl: core.System{Name: "keeper.move", After: []string{"world.propagate"}, Before: []string{physics.SystemStep}, Reads: core.Types(core.T[world.Transform]()), Writes: core.Types(core.T[physics.CharacterBody]()), Alone: true},
 		Run:  s.move,
 	})
 }

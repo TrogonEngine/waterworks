@@ -17,7 +17,7 @@ require (
 	github.com/trogonengine/canvas v0.1.0-alpha.1.0.20261216083502-24fe6691a26f // indirect
 	github.com/trogonengine/characters v0.1.0-alpha.5.0.20261220150911-c325df4dd658 // indirect
 	github.com/trogonengine/goffi v0.6.9-0.20261216030932-c763cf27edd2 // indirect
-	github.com/trogonengine/gpu v0.0.0-20261220021902-14c60065e792 // indirect
+	github.com/trogonengine/gpu v0.0.0-20261221090814-9c709df01524 // indirect
 	github.com/trogonengine/mods v0.0.0-20261218224957-0befcd5b5d29 // indirect
 	github.com/trogonengine/platform v0.56.1-0.20261220020022-2080bfcf204f // indirect
 	github.com/trogonengine/shader v0.22.9-0.20261216184844-826964a28c62 // indirect
@@ -30,17 +30,17 @@ require (
 	github.com/trogonengine/animation v0.1.0-alpha.3.0.20261218140421-d098b12745d2
 	github.com/trogonengine/assets v0.1.0-alpha.5.0.20261220020324-81cea13f356e
 	github.com/trogonengine/audio v0.1.1-0.20261215015809-de044d08afac
-	github.com/trogonengine/core v0.1.0-alpha.5.0.20261220150836-3d7a40c30b1b
-	github.com/trogonengine/diagnostics v0.1.0-alpha.3
-	github.com/trogonengine/editor v0.1.0-alpha.8.0.20261220151038-1ce425285b0e
+	github.com/trogonengine/core v0.1.0-alpha.5.0.20261221011447-7d1c24343e65
+	github.com/trogonengine/diagnostics v0.1.0-alpha.3.0.20261221011500-75d865030ced
+	github.com/trogonengine/editor v0.1.0-alpha.9.0.20261221091656-4486a54ed216
 	github.com/trogonengine/effects v0.1.0-alpha.5
 	github.com/trogonengine/mixer v0.1.0-alpha.5
 	github.com/trogonengine/navigation v0.1.0-alpha.3.0.20261218140422-0bdbe2a664c3
-	github.com/trogonengine/physics v0.1.0-alpha.5.0.20261218140426-45c489469366
+	github.com/trogonengine/physics v0.1.0-alpha.6.0.20261221145433-b64b570bbabb
 	github.com/trogonengine/playtest v0.1.0-alpha.4.0.20261218140422-70bf7a554013
-	github.com/trogonengine/render v0.1.0-alpha.9.0.20261220151038-d1bca4522f41
+	github.com/trogonengine/render v0.1.0-alpha.10.0.20261221091325-09eee6f32aea
 	github.com/trogonengine/text v0.1.0-alpha.7.0.20261216083830-ee78df1525bd
-	github.com/trogonengine/trogon v0.1.0-alpha.16.0.20261220151206-e4dfeee20d4e
+	github.com/trogonengine/trogon v0.1.0-alpha.17.0.20261221145602-235ddf79012c
 	github.com/trogonengine/ui v0.0.0-20261217074126-28d173433c3e
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
