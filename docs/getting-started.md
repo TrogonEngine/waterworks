@@ -30,6 +30,20 @@ Open **Settings → Advanced graphics**. Select **Keep changes** within 15 secon
 - **Geometry streaming** loads eligible large meshes progressively.
 - **Virtual textures** loads tiles of large base color maps. On desktop, zoom in on the pump or valley plan in the map room to see detail arrive. Both keep the original normal maps. If the memory budget already reduced a plan below 2048 pixels, it stays a regular texture.
 
+### Edit component fields
+
+Select an object in the editor and press **Ctrl+I**. Drag a numeric label to preview a change, then release to apply it. To preview a colour, drag a channel or press **Enter** on the swatch and type a six-digit hex value. **Esc** cancels the preview. Leaving the window cancels an active edit when the window loses focus.
+
+To assign an imported asset, open **Assets** before pressing **Ctrl+I**. Drag a visible card from the bottom dock to a matching reference row. A mesh field takes a glTF file and a material field takes a material. Release to assign it, or press **Esc** to keep the old reference. If the panel covers a card, press **Enter** on the row to choose a compatible asset from the list. **Edit → Undo** and **Ctrl+Z** each undo the entire gesture.
+
+### Continue a campaign
+
+Run `go run ./cmd/game -campaign` to save campaign progress separately from the default session saves. Choose **Continue** to return to the entrance with your inventory and puzzle progress. Doors and moving parts settle, a dropped fuse returns to its shelf and temporary room loads and conversations start fresh. **New Game** keeps the previous campaign until you make progress. Scripted previews, recordings, benchmarks and replays leave the campaign alone.
+
+Run `go run ./cmd/game -print-paths` to locate the saves directory. One writer alternates between `campaign-0.json` and `campaign-1.json`. It syncs each temporary file before replacing a slot. If a record is damaged, the game can resume from the last intact one. An unsupported format, two damaged files or an active writer in another process disable disk saves. Back up both files before moving or replacing them.
+
+The save uses schema 1. Pre-1.0 migrations are inapplicable. Keep instance IDs in [stock_slots.json](../game/rooms/stock_slots.json) in the order of the tender's numeric codes when editing the store. Renaming a bottle or moving its transform preserves its identity.
+
 ### Smooth 3D edges
 
 In **Settings → Video**, select **Anti-aliasing**. Use the arrow keys, Enter
@@ -64,6 +78,12 @@ go run -tags dev ./cmd/game -screens cmd/game/screens
 ## Run an editor extension
 
 Press **Ctrl+Shift+P** and type the command name. Studio lists commands registered by plugins under **Extensions**. They run on the active room and its current selection. Stop Play before running a command. If the command fails, read the status line for the reason.
+
+## Reuse the interaction rules
+
+Run `go run ./examples/keydoor` for a small corridor with a key and a door. It uses the same [rules](../game/objective/objective.go) as the fuse and pumps. The example steps away during a turn of the key and then restores a checkpoint midway through the action.
+
+Assign one bit per unique item and one per switch, up to 64 of each. Supply all candidate rules for an actor in one `Resolve` call per tick, in priority order. The first eligible rule changes inventory, switches and stage together. For a held action, update its `Hold` counter every tick, including when the player moves out of reach. Capture the counters and the objective state alongside position for a mid-action checkpoint.
 
 ## Test a scene
 

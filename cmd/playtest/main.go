@@ -34,6 +34,7 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	flags.SetOutput(diagnostics)
 	name := flags.String("scenario", "", "one scenario: a corpus stem or a .json file; the entire corpus when omitted")
 	check := flags.Bool("check-faults", false, "verify authored skip-interaction faults after successful replays")
+	compare := flags.String("compare", "", "with -scenario: compare a second JSON route against a passing baseline")
 	door := flags.Bool("patrol-door", false, "trace a closing gallery gate and replay from the open approach")
 	fault := flags.Bool("fault", false, "with -scenario: apply the authored fault to the run, which then fails on purpose")
 	baseline := flags.String("baseline", "", "with -scenario: a passing route (stem or .json file); a failure names the first tick that left it")
@@ -44,6 +45,12 @@ func run(ctx context.Context, root string, args []string, out, diagnostics io.Wr
 	farm := addFarmFlags(flags)
 	if err := flags.Parse(args); err != nil {
 		return err
+	}
+	if *compare != "" {
+		if flags.NFlag() != 2 || flags.NArg() != 0 || *name == "" {
+			return errors.New("-compare requires only -scenario NAME -compare FILE")
+		}
+		return compareRoute(ctx, root, *name, *compare, out)
 	}
 	if *door {
 		if flags.NFlag() != 1 || flags.NArg() != 0 {

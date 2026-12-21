@@ -47,6 +47,10 @@ func TestExtensionCommandInPalette(t *testing.T) {
 		}
 		e.shortcut(key(platform.KeyEnter))
 	}
+	// An empty selection must fail before the tool looks up its first entity.
+	if err := extension.Commands(e.doc.World().App()).Run(tool.ID(), extension.Context{Document: e.doc}); err == nil || e.doc.Dirty() {
+		t.Fatal("empty selection", err)
+	}
 	before := e.position()
 	palette()
 	want := before

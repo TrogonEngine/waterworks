@@ -15,6 +15,7 @@ import (
 	"github.com/trogonengine/core/contracts/world"
 	"github.com/trogonengine/core/script"
 	"github.com/trogonengine/navigation"
+	"github.com/trogonengine/waterworks/game/objective"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 
@@ -308,16 +309,14 @@ func (s *Session) depotTick(st world.Store, tr world.View[world.Transform, *worl
 		return
 	}
 	d := &s.hall.Depot
-	switch {
-	case d.Thrown():
+	if d.Thrown() {
 		d.Wave++
-	case s.frame.Hold && s.atSwitch(feet):
-		d.Hold++
-		if d.Hold >= SwitchHold {
+	} else {
+		var finished bool
+		d.Hold, finished = objective.Hold(d.Hold, SwitchHold, s.atSwitch(feet), s.frame.Hold)
+		if finished {
 			d.Wave = 1
 		}
-	default:
-		d.Hold = 0
 	}
 	// The foreman sets off once the whole wave is awake.
 	if d.Idle() == DepotTenders {
@@ -469,6 +468,10 @@ func (s *Session) PlaceKeeper(name string) error {
 	if start == nil || s.Tick() != 0 || s.SimulationTick() != 0 {
 		return fmt.Errorf("cannot start at %q at tick %d", name, s.Tick())
 	}
+	if s.startName == "yard-crank" {
+		s.hall.Depot.Crank = false
+	}
+	s.startName = name
 	s.objects().Get(s.keeper, world.TransformComponentID).(*world.Transform).Position = start.Feet
 	s.yaw = start.Yaw
 	if name == "yard-crank" {

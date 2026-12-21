@@ -113,8 +113,6 @@ func (f *File) Gains() settings.Preferences {
 	return p
 }
 
-func finite(v float32) bool { return !math.IsNaN(float64(v)) && !math.IsInf(float64(v), 0) }
-
 // encodeFrame appends f without its tick.
 func encodeFrame(dst []byte, f session.Frame) []byte {
 	for _, v := range [4]float32{f.Right, f.Forward, f.Yaw, f.Pitch} {
@@ -136,11 +134,20 @@ func encodeFrame(dst []byte, f session.Frame) []byte {
 
 // Encode writes f. Frames must run from tick 1 without a gap.
 func Encode(f *File) ([]byte, error) {
+	lim := DefaultLimits()
+	if f.Tick > lim.MaxTicks {
+		return nil, fmt.Errorf("save: too many ticks: %d", f.Tick)
+	}
 	if uint64(len(f.Frames)) != f.Tick {
 		return nil, fmt.Errorf("save: %d frames for tick %d", len(f.Frames), f.Tick)
 	}
-	if len(f.Label) > DefaultLimits().MaxLabel || len(f.Start) > maxStart {
+	if len(f.Label) > lim.MaxLabel || len(f.Start) > maxStart {
 		return nil, fmt.Errorf("save: build label or start name too long")
+	}
+	for i, gain := range f.Audio {
+		if !(gain >= 0 && gain <= 1) {
+			return nil, fmt.Errorf("save: audio gain %d out of range", i)
+		}
 	}
 	var body []byte
 	runs := uint32(0)
@@ -150,16 +157,25 @@ func Encode(f *File) ([]byte, error) {
 		if fr.Tick != uint64(i+1) {
 			return nil, fmt.Errorf("save: frame %d has tick %d", i, fr.Tick)
 		}
+		if !fr.Valid() {
+			return nil, fmt.Errorf("save: invalid action at tick %d", fr.Tick)
+		}
 		j := i + 1
 		for j < len(f.Frames) && sameAction(f.Frames[j], fr) {
+			if f.Frames[j].Tick != uint64(j+1) {
+				return nil, fmt.Errorf("save: frame %d has tick %d", j, f.Frames[j].Tick)
+			}
 			j++
 		}
 		body = binary.AppendUvarint(body, uint64(j-i))
 		body = append(body, encodeFrame(body0[:0], fr)...)
 		runs++
+		if runs > lim.MaxRuns || int64(headerSize+len(f.Label)+1+len(f.Start)+len(body)+4) > lim.MaxFileBytes {
+			return nil, fmt.Errorf("save: encoded input exceeds save limits at tick %d", fr.Tick)
+		}
 		i = j
 	}
-	out := make([]byte, 0, headerSize+len(f.Label)+len(body)+4)
+	out := make([]byte, 0, headerSize+len(f.Label)+1+len(f.Start)+len(body)+4)
 	out = append(out, magic...)
 	out = binary.LittleEndian.AppendUint32(out, FormatVersion)
 	var flags uint32
@@ -267,26 +283,17 @@ func Decode(b []byte, lim Limits) (*File, error) {
 		}
 		r := rest[k:]
 		var fr session.Frame
-		vals := [5]*float32{&fr.Right, &fr.Forward, &fr.Yaw, &fr.Pitch, &fr.Value}
+		vals := [4]*float32{&fr.Right, &fr.Forward, &fr.Yaw, &fr.Pitch}
 		for i := range 4 {
 			*vals[i] = math.Float32frombits(binary.LittleEndian.Uint32(r[4*i:]))
 		}
 		fr.Value = math.Float32frombits(binary.LittleEndian.Uint32(r[18:]))
-		for _, p := range vals {
-			if !finite(*p) {
-				return nil, bad("non-finite value at tick %d", len(f.Frames)+1)
-			}
-		}
-		// The ranges session.Step accepts.
-		if !(fr.Value >= 0 && fr.Value <= 1) || math.Hypot(float64(fr.Right), float64(fr.Forward)) > 1.000001 ||
-			math.Abs(float64(fr.Yaw)) > 1e6 || math.Abs(float64(fr.Pitch)) > 1e6 {
-			return nil, bad("frame out of range at tick %d", len(f.Frames)+1)
-		}
+		fr.Command = session.Command(r[17])
 		flags := r[16]
-		if flags&^7 != 0 || session.Command(r[17]) > session.BeginDialogue {
+		if flags&^7 != 0 || !fr.Valid() {
 			return nil, bad("bad frame at tick %d", len(f.Frames)+1)
 		}
-		fr.Run, fr.Interact, fr.Hold, fr.Command = flags&1 != 0, flags&2 != 0, flags&4 != 0, session.Command(r[17])
+		fr.Run, fr.Interact, fr.Hold = flags&1 != 0, flags&2 != 0, flags&4 != 0
 		for range count {
 			fr.Tick = uint64(len(f.Frames)) + 1
 			f.Frames = append(f.Frames, fr)

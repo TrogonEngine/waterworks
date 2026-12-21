@@ -326,7 +326,7 @@ func TestLabFirstChangedTick(t *testing.T) {
 	details := run()
 	has(details, "First changed tick 529   ·   200 ticks before the failure at tick 729",
 		"Last pass   ·   step 23   ·   Interact",
-		"This run    ·   step 23   ·   Wait 1 tick")
+		"This run    ·   step 23   ·   Wait 1 tick", "hall.carrying    ·   expected true    ·   got false")
 	if !strings.Contains(details[1], "expected pumps") || !strings.HasPrefix(details[2], "First changed tick 529") {
 		t.Fatal("first change is not beside the failure", details)
 	}

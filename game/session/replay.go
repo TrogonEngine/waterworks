@@ -4,6 +4,7 @@ package session
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"hash/crc32"
@@ -17,6 +18,7 @@ import (
 // Tick zero is reserved for a mandatory footer, including for an empty run.
 type profile struct {
 	Magic                   [4]byte
+	Start                   [16]byte
 	Audio                   [5]float32
 	Sensitivity             float32
 	InvertY, PauseUnfocused bool
@@ -37,12 +39,14 @@ type Result struct {
 
 // Recorder owns a buffered stream, but not the caller's file.
 type Recorder struct {
-	s      *Session
-	out    *bufio.Writer
-	crc    uint32
-	buf    [64]byte
-	err    error
-	closed bool
+	s       *Session
+	out     *bufio.Writer
+	crc     uint32
+	buf     [64]byte
+	err     error
+	closed  bool
+	profile profile
+	started bool
 }
 
 func (s *Session) Record(w io.Writer) (*Recorder, error) {
@@ -59,7 +63,7 @@ func (s *Session) Record(w io.Writer) (*Recorder, error) {
 	if s.sluice != nil {
 		version = 2
 	}
-	r.encode(profile{[4]byte{'W', 'W', 'R', version}, s.audio, s.profile.Sensitivity, s.profile.InvertY, s.profile.PauseUnfocused})
+	r.profile = profile{Magic: [4]byte{'W', 'W', 'R', version}, Audio: s.audio, Sensitivity: s.profile.Sensitivity, InvertY: s.profile.InvertY, PauseUnfocused: s.profile.PauseUnfocused}
 	return r, r.err
 }
 
@@ -85,12 +89,27 @@ func (r *Recorder) encode(v any) {
 	r.write(r.buf[:n])
 }
 
+// A scenario can select its start after Record but before the first input.
+func (r *Recorder) writeProfile() {
+	if r.started {
+		return
+	}
+	r.started = true
+	if len(r.s.startName) > len(r.profile.Start) {
+		r.err = fmt.Errorf("recording start name too long")
+		return
+	}
+	copy(r.profile.Start[:], r.s.startName)
+	r.encode(r.profile)
+}
+
 // Step advances the simulation and records the post-capture actions and
 // the resulting world hash. A failed write poisons the recording.
 func (r *Recorder) Step(f Frame) error {
 	if r.closed {
 		return io.ErrClosedPipe
 	}
+	r.writeProfile()
 	if r.err != nil {
 		return r.err
 	}
@@ -105,6 +124,7 @@ func (r *Recorder) Step(f Frame) error {
 func (r *Recorder) Close() error {
 	if !r.closed {
 		r.closed = true
+		r.writeProfile()
 		r.encode(record{Hash: r.s.Hash()})
 		if r.err == nil {
 			r.err = binary.Write(r.out, binary.LittleEndian, r.crc)
@@ -146,6 +166,11 @@ func Replay(src io.Reader) (Result, error) {
 		return Result{}, err
 	}
 	defer s.Close()
+	if name := string(bytes.TrimRight(p.Start[:], "\x00")); name != "" {
+		if err := s.PlaceKeeper(name); err != nil {
+			return Result{}, fmt.Errorf("%w: %v", core.ErrReplayFormat, err)
+		}
+	}
 	current := s.Header()
 	if err = h.Verifiable(&current); err != nil {
 		return Result{}, err
