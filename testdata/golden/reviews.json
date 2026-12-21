@@ -11,7 +11,7 @@
     "m3-clusters.png": "0bc82cd194641a61b37d10abe6b75ffd95c5fdeaecf053af9cbac4d777e0b5eb",
     "m3-gi.png": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
     "m3-lighting.png": "d5ab0bbe530ae4580c329da87628fc35ee6c1b636b2a1589196aa084684ec30b",
-    "m3-raytrace.png": "ccf67c927e00da271cf7f568bb600b2eafb0802c86759a19101e6b5410f52c81"
+    "m3-raytrace.png": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df"
   },
   "changes": [
     {
@@ -40,6 +40,13 @@
       "before": "53eb5934d7287939333b9d719d12ae368d565349f49cc0a077a55b9777065df6",
       "after": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
       "reason": "Render 3f6ae1cb7a94 skips off-screen ambient occlusion samples, reducing false shading along the viewport edges. Compared both images and confirmed that restoring only edge clamping reduces pixels over threshold from 1250 to 0 (36 allowed).",
+      "reviewer": "Codex (automated local image review)"
+    },
+    {
+      "image": "m3-raytrace.png",
+      "before": "ccf67c927e00da271cf7f568bb600b2eafb0802c86759a19101e6b5410f52c81",
+      "after": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df",
+      "reason": "Renderer c636e6a9 includes scene lights and previous-frame radiance in ray-traced reflections. Compared the prior image with software and RTX 3070 Ti Vulkan captures. Both now show the blue highlight on the reflective sphere. Geometry and shadow placement remain consistent.",
       "reviewer": "Codex (automated local image review)"
     }
   ]
