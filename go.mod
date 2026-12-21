@@ -29,7 +29,7 @@ require (
 	github.com/trogonengine/agents v0.1.0-alpha.7.0.20261219125406-9c263a8b42e4
 	github.com/trogonengine/animation v0.1.0-alpha.3.0.20261218140421-d098b12745d2
 	github.com/trogonengine/assets v0.1.0-alpha.5.0.20261220020324-81cea13f356e
-	github.com/trogonengine/audio v0.1.1-0.20261215015809-de044d08afac
+	github.com/trogonengine/audio v0.1.1-0.20261221181543-feb5eafed152
 	github.com/trogonengine/core v0.1.0-alpha.5.0.20261221011447-7d1c24343e65
 	github.com/trogonengine/diagnostics v0.1.0-alpha.3.0.20261221011500-75d865030ced
 	github.com/trogonengine/editor v0.1.0-alpha.9.0.20261221091656-4486a54ed216
