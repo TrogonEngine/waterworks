@@ -1,6 +1,7 @@
 package playtest
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -139,5 +140,28 @@ func TestTraceBounds(t *testing.T) {
 	}
 	if err := RunTraced(context.Background(), t.TempDir(), nil, []string{"x"}, func(Case, *Trace) {}); err == nil {
 		t.Fatal("missing level accepted")
+	}
+}
+
+func TestIncompleteComparison(t *testing.T) {
+	valid := &Trace{Hashes: []uint64{1, 2}, capture: &recording{}}
+	cut := &Trace{Hashes: []uint64{1}, Cut: true, capture: &recording{}}
+	for _, b := range []*Trace{nil, cut, valid} {
+		var report Comparison
+		report.compare(valid, b)
+		if !report.Incomplete || report.Replayed || report.Control != nil || len(report.Window) != 0 {
+			t.Fatalf("assumed complete evidence: %+v", report)
+		}
+	}
+}
+
+func TestComparisonRejectsDifferentSeed(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(directory("../../.."), "slice.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := bytes.Replace(data, []byte(`"seed": 42`), []byte(`"seed": 43`), 1)
+	if _, err := CompareRoutes(t.Context(), testLevel(t), "slice", data, other); err == nil || err.Error() != "route name and seed must match" {
+		t.Fatal(err)
 	}
 }

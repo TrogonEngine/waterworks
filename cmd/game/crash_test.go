@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -320,9 +321,15 @@ func TestCrashBundleRedactsHome(t *testing.T) {
 // launch keeps the 10 newest crash folders.
 func TestReleaseLogRotation(t *testing.T) {
 	paths := core.UserPaths{State: t.TempDir()}
+	// Give retention real diagnostic bundles, with deterministic timestamps.
+	writer := diag.New(diag.Config{Dir: filepath.Join(paths.State, crashDir), Bundles: true, KeepBundles: 14, Stderr: io.Discard})
 	for i := range 14 {
+		bundle, err := writer.ReportError("crash", errors.New("previous run"))
+		if err != nil {
+			t.Fatal(err)
+		}
 		dir := filepath.Join(paths.State, crashDir, fmt.Sprintf("crash-20261214-1000%02d.000-f1-p1", i))
-		if err := os.MkdirAll(dir, 0o700); err != nil {
+		if err := os.Rename(bundle, dir); err != nil {
 			t.Fatal(err)
 		}
 		// diagnostics prunes only the bundles it wrote, which carry this marker.

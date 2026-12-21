@@ -39,10 +39,25 @@ func referenceKind(f inspector.Field) string {
 // accepts. Types are named for what they hold; importers for their source.
 func assetImporter(f inspector.Field) string {
 	t := strings.TrimPrefix(f.Schema.Reference, "asset:")
+	if t == "mesh" {
+		return "gltf"
+	}
 	if t == "shader" {
 		return "wgsl"
 	}
 	return t
+}
+
+// Both the chooser and a dragged card bind the imported mesh subasset.
+func assetChoice(f inspector.Field, item browser.Item) (referenceChoice, bool) {
+	if f.Schema.Kind != core.KindUUID || !strings.HasPrefix(f.Schema.Reference, "asset:") || item.Importer != assetImporter(f) {
+		return referenceChoice{}, false
+	}
+	id := item.ID.UUID()
+	if referenceKind(f) == "gltf" {
+		id = meshID(item)
+	}
+	return referenceChoice{id, item}, true
 }
 
 func (e *editor) chooseReference(f inspector.Field) error {
@@ -74,10 +89,6 @@ func (e *editor) chooseReference(f inspector.Field) error {
 		} else if kind == "asset" {
 			add("None", uuid.UUID{}, browser.Item{})
 		}
-		importer := kind
-		if kind == "asset" {
-			importer = assetImporter(f)
-		}
 		root, err := assetRoot(e.root)
 		if err != nil {
 			return err
@@ -88,14 +99,9 @@ func (e *editor) chooseReference(f inspector.Field) error {
 			return err
 		}
 		for _, item := range items {
-			if item.Importer != importer {
-				continue
+			if choice, ok := assetChoice(f, item); ok {
+				add(item.Path, choice.id, item)
 			}
-			id := item.ID.UUID()
-			if kind == "gltf" {
-				id = meshID(item)
-			}
-			add(item.Path, id, item)
 		}
 	default:
 		return fmt.Errorf("unknown reference type")
@@ -124,8 +130,12 @@ func (e *editor) applyReference() {
 		p.setItem(core.UUIDValue(choice.id))
 		return
 	}
+	e.commitReference(p, f, choice)
+}
+
+func (e *editor) commitReference(p *schemaPanel, f inspector.Field, choice referenceChoice) {
 	if err := e.bindReference(p.ids, f, choice); err != nil {
-		q.message = err.Error()
+		e.fields.message = err.Error()
 		return
 	}
 	e.fields = nil

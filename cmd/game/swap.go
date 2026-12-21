@@ -36,6 +36,9 @@ type loadedGame struct {
 func (c *client) refreshSaves() {
 	c.menu.Saved, c.saved = menu.NoSave, save.Loaded{}
 	if c.saves == nil {
+		if c.autosave != nil && c.autosave.saved != (session.Progress{}) {
+			c.menu.Saved = menu.GoodSave
+		}
 		return
 	}
 	l, err := c.saves.slot.Load(save.DefaultLimits())

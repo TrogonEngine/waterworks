@@ -62,6 +62,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 	preset := fs.String("preset", "", "video preset (Low, Default or High)")
 	budget := fs.Uint("vram-mib", 1024, "VRAM budget in MiB; the device's own report applies when it is lower (zero for the report alone)")
 	scale := fs.Float64("resolution-scale", 1, "3D resolution scale (0.5, 0.75 or 1)")
+	campaign := fs.Bool("campaign", false, "save campaign progress and restart at the entrance instead of replaying the full session")
 	pathsOnly := fs.Bool("print-paths", false, "show resolved user directories and exit")
 	version := fs.Bool("version", false, "print build and linked module revisions as JSON and exit")
 	var dev development
@@ -192,7 +193,10 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 		return err
 	}
 	// Scripted runs neither offer nor replace the player's save.
-	if !dev.scripted() {
+	if *campaign && dev.campaignEnabled() {
+		client.openCampaign(paths.Saves, log)
+		defer func() { err = errors.Join(err, client.closeCampaign()) }()
+	} else if !*campaign && !dev.scripted() {
 		client.saves = newSaver(journal, paths.Saves, buildinfo.Current().Label(), log)
 		client.refreshSaves()
 		client.menu.ShowMain()

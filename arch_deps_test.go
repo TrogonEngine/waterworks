@@ -4,8 +4,8 @@ package waterworks_test
 // (docs/blueprint/02-dependency-dag-plugins.md, "Automated governance", and
 // 01-vision-scope-constraints.md, "Banned build modes"):
 //
-//   - no package in the graph, third-party ones included, imports "C" on
-//     any of the seven cross-build targets;
+//   - no package in the graph, third-party ones included, imports "C"
+//     with the dynamic loader used in the seven cross-build targets;
 //   - no package in the graph comes from a module on moduleDenylist;
 //   - no build script or go:generate line uses -tags rust.
 
@@ -74,19 +74,22 @@ func TestDependencyGraph(t *testing.T) {
 		// lists with it on. The denylist reads the graph that actually
 		// ships, built with it off.
 		for _, cgo := range []bool{true, false} {
-			var flags []string
-			if cgo {
-				// Probe for C imports with goffi's shipped dynamic loader.
-				// Its default on Linux switches to a C loader with cgo on.
-				flags = []string{"-tags=goffi_dynimport"}
-			}
-			pkgs := listDeps(t, target, cgo, flags, mains...)
+			pkgs := listDeps(t, target, cgo, nil, mains...)
 			if len(pkgs) == 0 {
 				t.Fatalf("%s: go list found no packages", target)
 			}
 			var v []string
 			if cgo {
-				v = checkNoCgo(pkgs)
+				if strings.HasPrefix(target, "linux/") {
+					// When the probe enables cgo on Linux, goffi swaps its
+					// pure Go loader for dl_cgo.go. Check both graphs. Only
+					// that exact probe-only file may disappear in the second.
+					v = checkNoCgo(slices.DeleteFunc(pkgs, probeLoader))
+					shipped := listDeps(t, target, true, []string{"-tags=goffi_dynimport"}, mains...)
+					v = append(v, checkNoCgo(shipped)...)
+				} else {
+					v = checkNoCgo(pkgs)
+				}
 			} else {
 				v = checkDenylist(pkgs)
 			}
@@ -97,10 +100,36 @@ func TestDependencyGraph(t *testing.T) {
 	}
 }
 
+func probeLoader(p depPackage) bool {
+	const mod = "github.com/trogonengine/goffi"
+	// Go may qualify a package with the main package it is built for.
+	path, _, _ := strings.Cut(p.ImportPath, " [")
+	return p.Module != nil && p.Module.Path == mod && path == mod+"/internal/dl" &&
+		slices.Equal(p.CgoFiles, []string{"dl_cgo.go"})
+}
+
 // TestDependencyRulesCatchViolations proves each dependency rule fires.
 func TestDependencyRulesCatchViolations(t *testing.T) {
 	mod := func(p string) *struct{ Path, Version string } {
 		return &struct{ Path, Version string }{Path: p, Version: "v1.0.0"}
+	}
+	const goffi = "github.com/trogonengine/goffi"
+	loader := depPackage{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}}
+	if !probeLoader(loader) || len(checkNoCgo([]depPackage{loader})) != 1 {
+		t.Error("only the default cgo probe may use the alternate goffi loader")
+	}
+	loader.ImportPath += " [github.com/trogonengine/waterworks/cmd/game]"
+	if !probeLoader(loader) {
+		t.Error("qualified loader was not recognized")
+	}
+	for _, p := range []depPackage{
+		{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go", "another.go"}},
+		{ImportPath: goffi + "/other", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}},
+		{ImportPath: goffi + "/internal/dl", Module: mod("example.com/other"), CgoFiles: []string{"dl_cgo.go"}},
+	} {
+		if probeLoader(p) {
+			t.Errorf("unrelated cgo imports escaped the probe: %v", p)
+		}
 	}
 	tests := []struct {
 		name string

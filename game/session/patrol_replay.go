@@ -127,6 +127,7 @@ func ReplayPatrolDoor(ctx context.Context) (r PatrolReplay, err error) {
 }
 
 func sameChange(a, b PatrolChange) bool {
-	return a.Cell == b.Cell && a.Open == b.Open && a.Changed == b.Changed &&
+	return a.Region == b.Region && a.Revision == b.Revision && a.Resident == b.Resident &&
+		a.Cell == b.Cell && a.Open == b.Open && a.Changed == b.Changed &&
 		a.Invalidated == b.Invalidated && a.Ready == b.Ready && a.Partial == b.Partial && slices.Equal(a.Replacement, b.Replacement)
 }

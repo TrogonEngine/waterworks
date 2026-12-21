@@ -26,6 +26,10 @@ type Trace struct {
 	// Cut marks a capture that stops before its run did: the run was
 	// longer than the bound or advanced ticks outside the recorder.
 	Cut bool
+	// A compact input and objective snapshot for the lab. Only an explicit
+	// comparison retains full input frames for a checkpoint replay.
+	states  []observation
+	capture *recording
 }
 
 func (t *Trace) record(tick, hash uint64) {

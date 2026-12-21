@@ -211,12 +211,13 @@ func captureFieldRow(ctx context.Context, e *editor, path string) (*image.RGBA, 
 // colour: the selection block or the caret. Unselected glyphs use the same
 // colour but cover far less of a column. lo is -1 when there is none.
 func accentSpan(row *image.RGBA) (lo, hi int) {
+	const jade = 0x45d6b5 // Studio selection and focus in the rendered sRGB image
 	lo, hi = -1, -1
 	h := row.Bounds().Dy()
 	for x := 0; x < row.Bounds().Dx(); x++ {
 		n := 0
 		for y := range h {
-			if c := row.RGBAAt(x, y); c.R == 0x58 && c.G == 0xd8 && c.B == 0xc9 {
+			if c := row.RGBAAt(x, y); uint32(c.R)<<16|uint32(c.G)<<8|uint32(c.B) == jade {
 				n++
 			}
 		}

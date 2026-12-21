@@ -75,7 +75,7 @@ Pass `apt`, `dnf`, `pacman`, `zypper` or `apk`.
 
 ## Browser demo, rooms 1 to 3
 
-On 15 December 2026. A script played the [demo](../../README.md#run-the-browser-demo); no person has.
+On 15 December 2026. A script played the [demo](../getting-started.md#run-the-browser-demo); no person has.
 
 | Browser | Adapter | Result |
 | --- | --- | --- |
