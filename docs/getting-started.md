@@ -1,10 +1,8 @@
-# The Waterworks
+# Play and test Waterworks
 
 A 3D puzzle game in six rooms, and the reference project for [Trogon](https://github.com/TrogonEngine/trogon). Play it, edit its rooms in Studio and replay its failures. The [module file](../go.mod) pins the engine and its forks.
 
-![The keeper in the robot depot](depot.jpg)
-
-[Guide](https://trogonengine.github.io/docs/guide/) · [All modules](https://trogonengine.github.io/docs/#modules) · [Known issues](release/known-issues.md)
+[Guide](https://trogonengine.github.io/docs/guide/) · [All modules](https://trogonengine.github.io/docs/modules/) · [Known issues](release/known-issues.md)
 
 ## Play or edit
 
@@ -23,6 +21,14 @@ Press Enter to start. Use WASD to move, Shift to run, the mouse to look and Esca
 ### Resume a game
 
 Choose **Continue** on the main menu to resume your last save. The desktop game saves at the sluice checkpoint and when you quit a game in progress. Run `go run ./cmd/game -print-paths` to find the save directory. Back up both `auto.sav` and `auto.prev.sav` while the game is closed. If the current file is damaged, the game tries the previous one.
+
+### Try advanced graphics
+
+Open **Settings → Advanced graphics**. Select **Keep changes** within 15 seconds to save a trial. All three options start off.
+
+- **Hardware ray queries** requests Vulkan hardware traversal. Choose **Default** or **High** in **Video** and enable shadows and SSAO. Run `go run -tags trogon_rayquery ./cmd/game` on supported Vulkan hardware to use native queries. Other builds and devices use the compute fallback.
+- **Geometry streaming** loads eligible large meshes progressively.
+- **Virtual textures** loads tiles of large base color maps. On desktop, zoom in on the pump or valley plan in the map room to see detail arrive. Both keep the original normal maps. If the memory budget already reduced a plan below 2048 pixels, it stays a regular texture.
 
 ### Smooth 3D edges
 
@@ -135,12 +141,12 @@ bash examples/pumps/demo.sh
 bash tools/check.sh -short
 ```
 
-- [Replay scenarios](../cmd/playtest) or [test step heights](../cmd/traversal) from the command line.
+- [Replay scenarios](../cmd/playtest/) or [test step heights](../cmd/traversal/) from the command line.
 - [Replay a blocked fuse drop](placement-replay.md) from a single seed.
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](route-and-recovery.md).
-- [Trace a missing fuse](../examples/pumps) to its first changed tick on Linux.
+- [Trace a missing fuse](../examples/pumps/) to its first changed tick on Linux.
 - Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`.
-- Before a release, work through the [release checklist](release). It links the [compatibility matrix](release/compatibility.md) and the [known issues](release/known-issues.md).
+- Before a release, work through the [release checklist](release/). It links the [compatibility matrix](release/compatibility.md) and the [known issues](release/known-issues.md).
 - See [display tests and limits](m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](editor-motion.md).
 - [Verify localized HUD text and gamma](text-rendering.md).

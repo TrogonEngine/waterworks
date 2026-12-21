@@ -53,11 +53,14 @@ type Video struct {
 	// ResolutionScale is .5, .75 or 1. Zero leaves it to the preset.
 	ResolutionScale float32 `json:"resolution_scale"`
 	// FrameCap and BatteryCap are frames a second, zero for no cap.
-	FrameCap   int  `json:"frame_cap"`
-	BatteryCap int  `json:"battery_cap"`
-	Shadows    bool `json:"shadows"`
-	SSAO       bool `json:"ssao"`
-	Bloom      bool `json:"bloom"`
+	FrameCap           int  `json:"frame_cap"`
+	BatteryCap         int  `json:"battery_cap"`
+	Shadows            bool `json:"shadows"`
+	SSAO               bool `json:"ssao"`
+	Bloom              bool `json:"bloom"`
+	HardwareRayQueries bool `json:"hardware_ray_queries"`
+	GeometryStreaming  bool `json:"geometry_streaming"`
+	VirtualTextures    bool `json:"virtual_textures"`
 	// Brightness offsets the exposure, from -1 to +1 EV.
 	Brightness float32 `json:"brightness"`
 }
@@ -166,6 +169,7 @@ func Decode(data []byte, defaults Preferences) (Preferences, error) {
 	for key, dst := range map[string]*bool{
 		"mute_unfocused": &p.MuteUnfocused, "pause_unfocused": &p.PauseUnfocused, "invert_y": &p.InvertY, "vsync": &p.VSync,
 		"fullscreen": &p.Fullscreen, "shadows": &p.Shadows, "ssao": &p.SSAO, "bloom": &p.Bloom,
+		"hardware_ray_queries": &p.HardwareRayQueries, "geometry_streaming": &p.GeometryStreaming, "virtual_textures": &p.VirtualTextures,
 		"subtitle_background": &p.SubtitleBackground, "captions": &p.Captions, "reduced_motion": &p.ReducedMotion,
 		"toggle_run": &p.ToggleRun, "toggle_interact": &p.ToggleInteract,
 	} {

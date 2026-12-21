@@ -78,6 +78,17 @@ func (m *Menu) videoList(l *list, p *settings.Preferences) {
 		need(m.Has.Effects)
 		l.toggle("video.bloom", p.Bloom)
 		need(m.Has.Effects)
+	} else if m.screen == Graphics {
+		l.title = "settings.graphics"
+		l.toggle("video.hardware", p.HardwareRayQueries)
+		if p.Preset == "Low" || !p.Shadows || !p.SSAO {
+			need(false)
+			l.subtitle = "video.rays.requires"
+		} else if p.HardwareRayQueries {
+			l.subtitle = "video.rays.fallback"
+		}
+		l.toggle("video.geometry", p.GeometryStreaming)
+		l.toggle("video.virtual", p.VirtualTextures)
 	} else {
 		l.title = "settings.display"
 		l.toggle("display.fullscreen", p.Fullscreen)
@@ -159,6 +170,12 @@ func (m *Menu) video(key string, delta int, activate bool, p *settings.Preferenc
 		toggle(&p.SSAO)
 	case "video.bloom":
 		toggle(&p.Bloom)
+	case "video.hardware":
+		toggle(&p.HardwareRayQueries)
+	case "video.geometry":
+		toggle(&p.GeometryStreaming)
+	case "video.virtual":
+		toggle(&p.VirtualTextures)
 	case "video.scale":
 		if activate {
 			p.UIScale = cycle([]float32{1, 1.25, 1.5}, p.UIScale, 1)

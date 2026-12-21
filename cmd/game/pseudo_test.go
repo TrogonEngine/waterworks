@@ -75,7 +75,7 @@ func TestPseudoScreens(t *testing.T) {
 			press("menu.click", 1)
 			open("video", menu.Video)
 			press("resume", -1)
-			for row, page := range []menu.Screen{2: menu.Display, 3: menu.Controls, 4: menu.Language, 5: menu.Access} {
+			for row, page := range []menu.Screen{2: menu.Display, 3: menu.Controls, 4: menu.Language, 5: menu.Access, 6: menu.Graphics} {
 				if page == 0 {
 					continue
 				}
