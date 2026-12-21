@@ -30,6 +30,7 @@ import (
 	"github.com/trogonengine/render/wgpu"
 	"github.com/trogonengine/render/window"
 	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
@@ -211,6 +212,9 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 	client.metrics = metrics
 	pads, desk := newDevices(log)
 	app := core.NewApp(desk, pads, metrics, win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, VRAMBudget: uint64(*budget) << 20, ResolutionScale: resolutionScale}), worldplugin.New(), assets.NewPlugin(assets.Config{Source: src, Log: log}), scenerender.New(scenerender.Config{Surface: true, World: "view", Log: log}), client)
+	if err := trogon.ParallelSystems(app, 0); err != nil {
+		return err
+	}
 	if err := input.Install(app); err != nil {
 		return err
 	}

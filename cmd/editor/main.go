@@ -33,6 +33,7 @@ import (
 	"github.com/trogonengine/render/scenerender"
 	"github.com/trogonengine/render/wgpu"
 	"github.com/trogonengine/render/window"
+	"github.com/trogonengine/trogon"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/cmd/internal/windowcfg"
@@ -129,6 +130,9 @@ func (e *editor) newApp(log *slog.Logger) (*core.App, error) {
 		aa = render.AAAuto
 	}
 	app := core.NewApp(append([]core.Plugin{e.diagnostics(), e.win, wgpu.NewPlugin(wgpu.Config{}), render.NewPlugin(render.Config{Logger: log, AntiAliasing: aa}), store.New(), assets.NewPlugin(assets.Config{Source: e.meshes, Log: log}), renderer, e}, agents...)...)
+	if err := trogon.ParallelSystems(app, 0); err != nil {
+		return nil, err
+	}
 	if err := input.Install(app); err != nil {
 		return nil, err
 	}
