@@ -92,7 +92,7 @@ type client struct {
 	retitle, relabel bool                 // but do not show yet; see redrawTexts
 	appliedVideo     settings.Video       // the renderer has
 	shownVideo       settings.Video       // the window has
-	videoApplied     bool
+	videoRenderer    *render.Renderer     // owns the cached video settings
 	displayApplied   bool
 	shownVSync       bool
 	shownCap         int

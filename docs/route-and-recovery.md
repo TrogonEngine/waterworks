@@ -1,6 +1,6 @@
 # Reproduce the route and editor checks
 
-Run these commands from Waterworks with the consumer workspace, `GOWORK=auto`, `GOFLAGS=-buildvcs=false` and `CGO_ENABLED=0`.
+Run these commands from Waterworks with Go 1.27.1, `GOWORK=off` and `CGO_ENABLED=0`.
 The [milestone list](https://trogonengine.github.io/docs/trogon/roadmap/)
 tracks work across modules.
 

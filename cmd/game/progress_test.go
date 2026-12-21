@@ -47,7 +47,7 @@ func TestCampaignMenu(t *testing.T) {
 	fresh := campaignClient(t, dir)
 	fresh.expect(menu.Main, "menu.continue", 5)
 	fresh.clickRow(2)
-	fresh.expect(menu.Settings, "settings.audio", 7)
+	fresh.expect(menu.Settings, "settings.audio", 8)
 	fresh.key(platform.KeyEscape)
 	fresh.expect(menu.Main, "menu.settings", 5)
 	fresh.clickRow(0)
