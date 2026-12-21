@@ -1,0 +1,25 @@
+{
+  "Clips": [
+    {"Name":"awake_idle", "Duration":120, "Loop":true},
+    {"Name":"walk", "Duration":44, "Loop":true},
+    {"Name":"inspect", "Duration":60, "Loop":true}
+  ],
+  "Graph": {
+    "Parameters": [
+      {"Name":"visiting", "Kind":"bool"},
+      {"Name":"rest", "Kind":"float"}
+    ],
+    "States": [
+      {"Name":"idle", "Clip":"awake_idle"},
+      {"Name":"walk", "Clip":"walk"},
+      {"Name":"inspect", "Clip":"inspect"}
+    ],
+    "Transitions": [
+      {"To":"inspect", "Fade":8, "When":[{"Param":"visiting", "Op":"set"}]},
+      {"From":"inspect", "To":"idle", "Fade":8, "When":[{"Param":"visiting", "Op":"unset"}]},
+      {"From":"idle", "To":"walk", "Fade":8, "When":[{"Param":"rest", "Op":"below", "Value":1}]},
+      {"From":"walk", "To":"idle", "Fade":8, "When":[{"Param":"rest", "Op":"above", "Value":3}]}
+    ],
+    "Entry": "idle"
+  }
+}

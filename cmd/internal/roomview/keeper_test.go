@@ -28,11 +28,11 @@ func TestFuseSocket(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer sim.Close()
-	rig, handR, _, err := characters.KeeperRig()
+	keeper, err := characters.LoadKeeper()
 	if err != nil {
 		t.Fatal(err)
 	}
-	pose := make([]mgl32.Mat4, len(rig.Joints))
+	pose := make([]mgl32.Mat4, len(keeper.Rig.Joints))
 	var ticks, steps int
 	var worst float32
 	pilot := autopilot.Pilot{Session: sim, Step: func(frame session.Frame) error {
@@ -48,7 +48,7 @@ func TestFuseSocket(t *testing.T) {
 			hand := handPosition(sim.Position(), mgl32.QuatRotate(-yaw, point{0, 1, 0}), sim.KeeperHand(1))
 			fuse := world.IdentityTransform()
 			poseFuse(&fuse, sim.Hall(), hand, mgl32.QuatRotate(-yaw, point{0, 1, 0}))
-			drawn := handPosition(sim.Position(), mgl32.QuatRotate(-yaw, point{0, 1, 0}), pose[handR])
+			drawn := handPosition(sim.Position(), mgl32.QuatRotate(-yaw, point{0, 1, 0}), pose[keeper.Hand])
 			worst = max(worst, fuse.Position.Sub(sim.Hand()).Len(), drawn.Sub(fuse.Position).Len())
 			ticks++
 		}

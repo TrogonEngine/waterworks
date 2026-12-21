@@ -11,7 +11,6 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/animation"
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/physics"
 	"github.com/trogonengine/core/contracts/world"
@@ -90,8 +89,8 @@ type Session struct {
 	depot     depotRuntime
 	yard      yardRuntime
 	dormant   dormantRooms
-	rig       anim.Rig
-	handR     int
+	actor     *keeperRig
+	tender    *tenderRig
 	blocks    []Block
 	inventory *rooms.Stock
 	seals     [2]Block
@@ -271,6 +270,10 @@ func (s *Session) load(sources *rooms.Bundle) error {
 	if err := s.loadKeeper(); err != nil {
 		return err
 	}
+	var err error
+	if s.tender, err = loadTender(); err != nil {
+		return err
+	}
 	if s.sluice != nil {
 		if err := s.sluice.split(sources); err != nil {
 			return err
@@ -412,6 +415,7 @@ func (s *Session) Step(f Frame) error {
 		return err
 	}
 	s.animate()
+	s.animateTender()
 	if s.sluice != nil {
 		if err := s.updateSluice(); err != nil {
 			return err
