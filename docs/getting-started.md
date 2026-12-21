@@ -22,6 +22,14 @@ Press Enter to start. Use WASD to move, Shift to run, the mouse to look and Esca
 
 Choose **Continue** on the main menu to resume your last save. The desktop game saves at the sluice checkpoint and when you quit a game in progress. Run `go run ./cmd/game -print-paths` to find the save directory. Back up both `auto.sav` and `auto.prev.sav` while the game is closed. If the current file is damaged, the game tries the previous one.
 
+### Continue a campaign
+
+Run `go run ./cmd/game -campaign` to save campaign progress separately from the default session saves. Choose **Continue** to return to the entrance with your inventory and puzzle progress. Doors and moving parts settle, a dropped fuse returns to its shelf and temporary room loads and conversations start fresh. **New Game** keeps the previous campaign until you make progress. Scripted previews, recordings, benchmarks and replays leave the campaign alone.
+
+Run `go run ./cmd/game -print-paths` to locate the saves directory. One writer alternates between `campaign-0.json` and `campaign-1.json`. It syncs each temporary file before replacing a slot. If a record is damaged, the game can resume from the last intact one. An unsupported format, two damaged files or an active writer in another process disable disk saves. Back up both files before moving or replacing them.
+
+The save uses schema 1. Pre-1.0 migrations are inapplicable. Keep instance IDs in [stock_slots.json](../game/rooms/stock_slots.json) in the order of the tender's numeric codes when editing the store. Renaming a bottle or moving its transform preserves its identity.
+
 ### Try advanced graphics
 
 Open **Settings → Advanced graphics**. Select **Keep changes** within 15 seconds to save a trial. All three options start off.
@@ -161,12 +169,12 @@ bash examples/pumps/demo.sh
 bash tools/check.sh -short
 ```
 
-- [Replay scenarios](../cmd/playtest/) or [test step heights](../cmd/traversal/) from the command line.
+- [Replay scenarios](../cmd/playtest) or [test step heights](../cmd/traversal) from the command line.
 - [Replay a blocked fuse drop](placement-replay.md) from a single seed.
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](route-and-recovery.md).
-- [Trace a missing fuse](../examples/pumps/) to its first changed tick on Linux.
+- [Trace a missing fuse](../examples/pumps) to its first changed tick on Linux.
 - Before an SDK upgrade, run `bash tools/compare-engine.sh ../trogon`.
-- Before a release, work through the [release checklist](release/). It links the [compatibility matrix](release/compatibility.md) and the [known issues](release/known-issues.md).
+- Before a release, work through the [release checklist](release). It links the [compatibility matrix](release/compatibility.md) and the [known issues](release/known-issues.md).
 - See [display tests and limits](m3-m4-validation.md).
 - [Check editor scrolling and peak allocations](editor-motion.md).
 - [Verify localized HUD text and gamma](text-rendering.md).
