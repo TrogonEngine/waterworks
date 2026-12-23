@@ -233,7 +233,7 @@ func TestTypedReferenceLateField(t *testing.T) {
 		id    core.FieldID
 		value core.Value
 	}{
-		{"shape", 1, core.UintValue(uint64(physics.ShapeMesh) + 1)},
+		{"shape", 1, core.UintValue(uint64(physics.ShapeCompound) + 1)},
 		{"radius", 4, core.Float32Value(float32(math.Inf(1)))},
 		{"layer", 8, core.UintValue(1 << 32)},
 		{"mesh", 10, core.UUIDValue(a)},
