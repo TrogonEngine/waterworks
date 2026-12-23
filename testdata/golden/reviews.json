@@ -3,13 +3,13 @@
     "headless-cubes.png": "b52827011fa10016d7e8e4ab21b834868fe7d86ea67a352df792c6cda3ee39a7",
     "m2-error-fixed.png": "70d417a21254ba941b7aa361f2a0681dd0bcec65ef0a83b9cfb6fea6fb3384d0",
     "m2-error.png": "97d420d6511f53b124b3c01645ef3eee1bb5bb56e7d5ffe3e32ae5fd07636d39",
-    "m2-pbr.png": "42a9d63fee6d2a254806de21c7c019ee0a466e6d9203beca261c148d59adf50b",
+    "m2-pbr.png": "fdece6e4b6cd6fd706cf8ad40cc8455d212756d2e4fbd0c6db223a6dd3278df2",
     "m2-room-noprobe.png": "4f75da4a4f37e2509c0f747a57547733d4b81c2223cf5483f1c70ed80874e2e0",
     "m2-room-probe.png": "045e875cb7aeee3c7fe00870a3f9537aa64e9176564c71ce4e1e2d4db0d1e656",
     "m2-shadows.png": "8674cee33402c9cca27183122b1628f85fca082e38340524120d50cb493ab1bf",
     "m2-textures.png": "4ec9862e9ed22fc31268c0407cc9161ec96100a1d314ca4caebc5168c139be9d",
     "m3-clusters.png": "0bc82cd194641a61b37d10abe6b75ffd95c5fdeaecf053af9cbac4d777e0b5eb",
-    "m3-gi.png": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
+    "m3-gi.png": "7065e9dc9b8932eb663c4d0910287c77305059e3a1af4d2c4d2a93faedc1aebe",
     "m3-lighting.png": "d5ab0bbe530ae4580c329da87628fc35ee6c1b636b2a1589196aa084684ec30b",
     "m3-raytrace.png": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df"
   },
@@ -48,6 +48,20 @@
       "after": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df",
       "reason": "Renderer c636e6a9 includes scene lights and previous-frame radiance in ray-traced reflections. Compared the prior image with software and RTX 3070 Ti Vulkan captures. Both now show the blue highlight on the reflective sphere. Geometry and shadow placement remain consistent.",
       "reviewer": "Codex (automated local image review)"
+    },
+    {
+      "image": "m2-pbr.png",
+      "before": "42a9d63fee6d2a254806de21c7c019ee0a466e6d9203beca261c148d59adf50b",
+      "after": "fdece6e4b6cd6fd706cf8ad40cc8455d212756d2e4fbd0c6db223a6dd3278df2",
+      "reason": "Rough metals keep the light that a single GGX bounce loses, so the rough balls are brighter.",
+      "reviewer": "Bruno"
+    },
+    {
+      "image": "m3-gi.png",
+      "before": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
+      "after": "7065e9dc9b8932eb663c4d0910287c77305059e3a1af4d2c4d2a93faedc1aebe",
+      "reason": "Probe lighting matches the raster light scale and occlusion no longer darkens it twice, so corner bands are lighter and the blue box is smoother.",
+      "reviewer": "Bruno"
     }
   ]
 }
