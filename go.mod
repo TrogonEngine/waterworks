@@ -33,15 +33,15 @@ require (
 	github.com/trogonengine/audio v0.1.1-0.20261221181543-feb5eafed152
 	github.com/trogonengine/core v0.2.2-0.20261223202418-4eff05723e50
 	github.com/trogonengine/diagnostics v0.1.0
-	github.com/trogonengine/editor v0.1.2-0.20261223211644-f90c3214cf60
-	github.com/trogonengine/effects v0.1.2-0.20261223184116-9ea304003772
+	github.com/trogonengine/editor v0.1.2-0.20261223220517-d97db662dd98
+	github.com/trogonengine/effects v0.1.1
 	github.com/trogonengine/mixer v0.1.0
 	github.com/trogonengine/navigation v0.1.0
 	github.com/trogonengine/physics v0.1.2-0.20261223211435-a459f16d464c
 	github.com/trogonengine/playtest v0.1.0
 	github.com/trogonengine/render v0.1.2-0.20261223211135-4c053dc0c07a
 	github.com/trogonengine/text v0.1.1
-	github.com/trogonengine/trogon v0.1.2-0.20261223211716-4d9a69005b30
+	github.com/trogonengine/trogon v0.1.2-0.20261223221740-137920b1f3ce
 	github.com/trogonengine/ui v0.0.0-20261221184452-d39a9c2061fd
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
