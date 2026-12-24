@@ -163,6 +163,11 @@ func (s *Session) updateGallery() error {
 		g.away = false
 		s.startBoards()
 	case !g.away && d > galleryLeave && s.galleryAtRest():
+		// Keep the floor under the tender, including its capsule at
+		// the threshold. A pending route alone does not pin the room.
+		if hubCell(s.TenderPosition()).X < 0 {
+			return nil
+		}
 		// The board scripts end on their next tick: their owners are gone.
 		if err := s.releaseBodies(g.blocks); err != nil {
 			return err

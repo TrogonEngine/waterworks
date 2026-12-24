@@ -46,7 +46,12 @@ func TestInspectorSchemaScrub(t *testing.T) {
 		t.Fatal("cancel")
 	}
 	mouse(core.InputPress, 0)
-	mouse(core.InputPointer, 100)
+	for i := range 100 {
+		mouse(core.InputPointer, i+1)
+	}
+	if e.doc.Revision() != 0 {
+		t.Fatal("committed during scrub")
+	}
 	mouse(core.InputRelease, 100)
 	if e.fields != nil || e.doc.Revision() != 1 {
 		t.Fatal(e.status, p.message)

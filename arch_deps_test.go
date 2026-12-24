@@ -4,8 +4,8 @@ package waterworks_test
 // (docs/blueprint/02-dependency-dag-plugins.md, "Automated governance", and
 // 01-vision-scope-constraints.md, "Banned build modes"):
 //
-//   - no package in the graph, third-party ones included, imports "C" on
-//     any of the seven cross-build targets;
+//   - no package in the graph, third-party ones included, imports "C"
+//     with the dynamic loader used in the seven cross-build targets;
 //   - no package in the graph comes from a module on moduleDenylist;
 //   - no build script or go:generate line uses -tags rust.
 
@@ -80,7 +80,16 @@ func TestDependencyGraph(t *testing.T) {
 			}
 			var v []string
 			if cgo {
-				v = checkNoCgo(pkgs)
+				if strings.HasPrefix(target, "linux/") {
+					// When the probe enables cgo on Linux, goffi swaps its
+					// pure Go loader for dl_cgo.go. Check both graphs. Only
+					// that exact probe-only file may disappear in the second.
+					v = checkNoCgo(slices.DeleteFunc(pkgs, probeLoader))
+					shipped := listDeps(t, target, true, []string{"-tags=goffi_dynimport"}, mains...)
+					v = append(v, checkNoCgo(shipped)...)
+				} else {
+					v = checkNoCgo(pkgs)
+				}
 			} else {
 				v = checkDenylist(pkgs)
 			}
@@ -91,10 +100,36 @@ func TestDependencyGraph(t *testing.T) {
 	}
 }
 
+func probeLoader(p depPackage) bool {
+	const mod = "github.com/trogonengine/goffi"
+	// Go may qualify a package with the main package it is built for.
+	path, _, _ := strings.Cut(p.ImportPath, " [")
+	return p.Module != nil && p.Module.Path == mod && path == mod+"/internal/dl" &&
+		slices.Equal(p.CgoFiles, []string{"dl_cgo.go"})
+}
+
 // TestDependencyRulesCatchViolations proves each dependency rule fires.
 func TestDependencyRulesCatchViolations(t *testing.T) {
 	mod := func(p string) *struct{ Path, Version string } {
 		return &struct{ Path, Version string }{Path: p, Version: "v1.0.0"}
+	}
+	const goffi = "github.com/trogonengine/goffi"
+	loader := depPackage{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}}
+	if !probeLoader(loader) || len(checkNoCgo([]depPackage{loader})) != 1 {
+		t.Error("only the default cgo probe may use the alternate goffi loader")
+	}
+	loader.ImportPath += " [github.com/trogonengine/waterworks/cmd/game]"
+	if !probeLoader(loader) {
+		t.Error("qualified loader was not recognized")
+	}
+	for _, p := range []depPackage{
+		{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go", "another.go"}},
+		{ImportPath: goffi + "/other", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}},
+		{ImportPath: goffi + "/internal/dl", Module: mod("example.com/other"), CgoFiles: []string{"dl_cgo.go"}},
+	} {
+		if probeLoader(p) {
+			t.Errorf("unrelated cgo imports escaped the probe: %v", p)
+		}
 	}
 	tests := []struct {
 		name string
@@ -135,14 +170,18 @@ func TestDependencyRulesCatchViolations(t *testing.T) {
 		})
 	}
 
-	// The real graph of the banned -tags rust build pulls in the
-	// wgpu-native bindings, and the denylist must say so.
-	t.Run("banned rust build", func(t *testing.T) {
-		pkgs := listDeps(t, "linux/amd64", false, []string{"-tags=rust"}, mainPackages(t)...)
-		if v := checkDenylist(pkgs); !slices.ContainsFunc(v, func(s string) bool {
-			return strings.Contains(s, "github.com/go-webgpu/webgpu is on the denylist")
-		}) {
-			t.Errorf("the -tags rust graph passed the denylist; violations: %q", v)
+	// Exercise the denylist on a real graph even when the GPU version
+	// no longer ships the optional backend. Inject the binding in memory
+	// so the positive control does not depend on an obsolete build tag.
+	t.Run("banned native binding", func(t *testing.T) {
+		pkgs := listDeps(t, "linux/amd64", false, nil, mainPackages(t)...)
+		if v := checkDenylist(pkgs); len(v) != 0 {
+			t.Fatalf("unexpected denied modules in the default graph: %q", v)
+		}
+		const binding = "github.com/go-webgpu/webgpu"
+		pkgs = append(pkgs, depPackage{ImportPath: binding + "/wgpu", Module: mod(binding)})
+		if v := checkDenylist(pkgs); len(v) != 1 || !strings.Contains(v[0], binding+" is on the denylist") {
+			t.Errorf("expected exactly one native binding violation, got %q", v)
 		}
 	})
 }

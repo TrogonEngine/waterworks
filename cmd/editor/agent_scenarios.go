@@ -28,7 +28,7 @@ func (e *editor) agentScenarios() *agentapi.Scenarios {
 	if info, err := os.Stat(p.Dir); err != nil || !info.IsDir() {
 		return nil
 	}
-	if _, err := p.Bundle(nil); err != nil {
+	if _, err := p.Bundle(nil); errors.Is(err, rooms.ErrNotLevel) {
 		// A scene outside a level: its checks play the level in the build.
 		h := playtest.NewHost(e.root, rooms.Sources)
 		return &agentapi.Scenarios{Dir: h.Dir, Run: h.Run}
@@ -61,7 +61,7 @@ func (e *editor) openAgentRooms() error {
 	}
 	b, err := e.levelSources()
 	if err != nil {
-		return nil // not a level: agents see the open document only
+		return nil // standalone or unresolved: agents see the open document only
 	}
 	for _, name := range b.RoomFiles {
 		if _, err := e.roomDocument(filepath.Join(filepath.Dir(e.level), name), b); err != nil {

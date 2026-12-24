@@ -12,6 +12,7 @@ import (
 
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/render/virtualtexture"
 	"github.com/trogonengine/waterworks/game/mapart"
 	"github.com/trogonengine/waterworks/game/session"
 )
@@ -19,6 +20,7 @@ import (
 type mapUpload struct {
 	layer mapart.Layer
 	data  gfx.TextureData
+	pages mapPages
 	err   error
 }
 
@@ -31,6 +33,9 @@ type mapTextures struct {
 	mesh      gfx.MeshID
 	probe     gfx.ProbeID
 	ready     bool
+	first     [9]uint32
+	virtual   bool
+	pages     [mapart.Count]mapPages
 }
 
 func (m *mapTextures) close() {
@@ -39,7 +44,9 @@ func (m *mapTextures) close() {
 	}
 	if m.renderer != nil {
 		for i, mat := range m.materials {
-			if mat != 0 {
+			if binding := m.pages[i].binding; binding != nil {
+				_ = binding.Close()
+			} else if mat != 0 {
 				_ = m.renderer.DestroyMaterial(mat)
 			}
 			t := m.textures[i]
@@ -90,7 +97,10 @@ func mapLevels(mem gfx.MemoryStats, heapBudget, heapUsage uint64, compressed boo
 	// Count decoded bytes too: an adopted window device can lack BC
 	// even when the physical adapter advertises the feature.
 	const textureLimit = 400 << 20
-	free := func(budget, used uint64) uint64 { return budget - min(used+budget/16, budget) }
+	free := func(budget, used uint64) uint64 {
+		limit := budget - budget/16
+		return limit - min(used, limit)
+	}
 	available := min(budget/2, free(budget, mem.Total), textureLimit-min(mem.Live[gfx.MemTexture], textureLimit))
 	if heapBudget != 0 {
 		available = min(available, free(heapBudget, heapUsage))
@@ -143,13 +153,18 @@ func readMap(ctx context.Context, z *zip.Reader, l mapart.Layer, first uint32) (
 	return d, nil
 }
 
-func (m *mapTextures) begin(r gfx.Renderer) error {
-	s := r.Stats()
-	first, err := mapLevels(s.Memory, s.Device.HeapBudget, s.Device.HeapUsage, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
-	if err != nil {
-		return err
+func (m *mapTextures) begin(r gfx.Renderer, virtual bool) error {
+	if !m.ready {
+		s := r.Stats()
+		first, err := mapLevels(s.Memory, s.Device.HeapBudget, s.Device.HeapUsage, r.Caps().Features.Has(gfx.FeatureTextureCompressionBC))
+		if err != nil {
+			return err
+		}
+		m.first = first
+		m.renderer = r
 	}
-	m.renderer = r
+	first, refresh := m.first, m.ready
+	m.virtual = virtual
 	pending := make(chan mapUpload, 1)
 	m.uploads = pending
 	m.tasks = core.NewTaskGroup(context.Background(), "roomview.maps", nil)
@@ -161,11 +176,21 @@ func (m *mapTextures) begin(r gfx.Renderer) error {
 			return nil
 		}
 		for i, l := range mapart.Layers() {
+			eligible := pageable(l, first[i])
+			if refresh && !eligible {
+				continue
+			}
 			d, err := readMap(ctx, z, l, first[i])
+			u := mapUpload{layer: l, data: d}
+			if err == nil && virtual && eligible {
+				u.pages.size = int(d.Width)
+				u.pages.cache, err = virtualtexture.FromTexture(&d, mapTile, mapSide)
+			}
+			u.err = err
 			select {
 			case <-ctx.Done():
 				return nil
-			case pending <- mapUpload{l, d, err}:
+			case pending <- u:
 			}
 			if err != nil {
 				return nil
@@ -189,21 +214,46 @@ func (m *mapTextures) finish() error {
 	}
 	m.mesh = mesh
 	for i, t := range m.textures {
-		params := gfx.MaterialParams{BaseColor: mgl32.Vec4{1, 1, 1, 1}, Roughness: .72}
-		if i == mapart.Floor {
-			params.Roughness = 1
-			params.Metallic = 1
-		}
-		if t.BaseColor == 0 || t.Normal == 0 {
-			return fmt.Errorf("map room: incomplete sheet %d", i)
-		}
-		mat, err := m.renderer.CreateMaterial(&gfx.MaterialDesc{Label: fmt.Sprintf("maps.%d", i), Params: params, Textures: t, NormalXY: true, NoCastShadows: true})
-		if err != nil {
+		if err := m.bind(i, t, m.pages[i]); err != nil {
 			return err
 		}
-		m.materials[i] = mat
 	}
 	m.ready = true
+	return nil
+}
+
+// During live changes keep the old sheet visible until the replacement
+// material and its pinned fallback are both ready. Normal maps stay resident.
+func (m *mapTextures) bind(i int, t gfx.MaterialTextures, pages mapPages) error {
+	params := gfx.MaterialParams{BaseColor: mgl32.Vec4{1, 1, 1, 1}, Roughness: .72}
+	if i == mapart.Floor {
+		params.Roughness = 1
+		params.Metallic = 1
+	}
+	if (t.BaseColor == 0 && pages.cache == nil) || t.Normal == 0 {
+		return fmt.Errorf("map room: incomplete sheet %d", i)
+	}
+	desc := gfx.MaterialDesc{Label: fmt.Sprintf("maps.%d", i), Params: params, Textures: t, NormalXY: true, NoCastShadows: true}
+	var mat gfx.MaterialID
+	var err error
+	if pages.cache != nil {
+		pages.binding, err = pages.cache.BindPBR(m.renderer, desc)
+		if err == nil {
+			mat = pages.binding.Material()
+		}
+	} else {
+		mat, err = m.renderer.CreateMaterial(&desc)
+	}
+	if err != nil {
+		return err
+	}
+	if prev := m.pages[i].binding; prev != nil {
+		_ = prev.Close()
+	} else if old := m.materials[i]; old != 0 {
+		_ = m.renderer.DestroyMaterial(old)
+		_ = m.renderer.DestroyTexture(m.textures[i].BaseColor)
+	}
+	m.textures[i], m.materials[i], m.pages[i] = t, mat, pages
 	return nil
 }
 
@@ -213,28 +263,63 @@ func (m *mapTextures) step(r gfx.Renderer) error {
 	if m.renderer != nil && m.renderer != r {
 		m.close()
 	}
-	if m.renderer == nil {
-		return m.begin(r)
-	}
-	if m.ready {
-		return nil
+	if m.uploads == nil {
+		var virtual bool
+		if ctrl, ok := r.(interface {
+			GraphicsFeatures() (bool, bool, bool)
+			RegisterVirtualTextures() error
+		}); ok {
+			_, _, virtual = ctrl.GraphicsFeatures()
+			if virtual && !m.virtual {
+				if err := ctrl.RegisterVirtualTextures(); err != nil {
+					return err
+				}
+			}
+		}
+		if m.ready && virtual == m.virtual {
+			return nil
+		}
+		return m.begin(r, virtual)
 	}
 	select {
 	case u, ok := <-m.uploads:
 		if !ok {
+			m.uploads = nil
+			if err := m.tasks.Shutdown(2 * time.Second); err != nil {
+				return err
+			}
+			m.tasks = nil
+			if m.ready {
+				return nil
+			}
 			return m.finish()
 		}
 		if u.err != nil {
 			return u.err
 		}
-		id, err := r.UploadTexture(&u.data)
-		if err != nil {
+		var id gfx.TextureID
+		if u.pages.cache == nil {
+			var err error
+			id, err = r.UploadTexture(&u.data)
+			if err != nil {
+				return err
+			}
+		}
+		i := u.layer.Surface
+		if m.ready {
+			t := m.textures[i]
+			t.BaseColor = id
+			err := m.bind(i, t, u.pages)
+			if err != nil && id != 0 {
+				_ = r.DestroyTexture(id)
+			}
 			return err
 		}
-		t := &m.textures[u.layer.Surface]
+		t := &m.textures[i]
 		switch u.layer.Format {
 		case gfx.FormatBC7RGBAUnormSRGB:
 			t.BaseColor = id
+			m.pages[i] = u.pages
 		case gfx.FormatBC5RGUnorm:
 			t.Normal = id
 		default:
@@ -284,6 +369,11 @@ func (m *mapView) draw(p *gfx.FramePacket, r gfx.Renderer, pos point) error {
 		}
 		for i, tr := range m.sheets {
 			if tr != (mgl32.Mat4{}) {
+				if pages := &a.pages[i]; pages.binding != nil {
+					if err := pages.stream(p.Views, tr); err != nil {
+						return err
+					}
+				}
 				p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Material: a.materials[i], Transform: tr, Color: mgl32.Vec4{1, 1, 1, 1}})
 			}
 		}

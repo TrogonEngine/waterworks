@@ -8,40 +8,41 @@ require (
 	github.com/coregx/signals v0.1.1 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
-	github.com/go-webgpu/goffi v0.6.9 // indirect
-	github.com/go-webgpu/webgpu v0.6.1 // indirect
 	github.com/gogpu/gpucontext v0.32.3 // indirect
 	github.com/gogpu/gputypes v0.9.3 // indirect
 	github.com/jfreymuth/oggvorbis v1.0.6 // indirect
+	github.com/klauspost/compress v1.20.0 // indirect
 	github.com/mlange-42/ark v0.8.3 // indirect
 	github.com/qmuntal/gltf v0.29.0 // indirect
-	github.com/trogonengine/audio3d v0.0.0-20261212181327-a01e734bf0cc // indirect
-	github.com/trogonengine/canvas v0.1.0-alpha.1.0.20261216085039-d8cbda43c091 // indirect
-	github.com/trogonengine/goffi v0.6.9-0.20261216030932-c763cf27edd2 // indirect
-	github.com/trogonengine/gpu v0.0.0-20261216011559-cb526fb349e3 // indirect
-	github.com/trogonengine/platform v0.56.1-0.20261216113220-b06062c8a9e4 // indirect
-	github.com/trogonengine/shader v0.22.9-0.20261216015028-63dc5f82193c // indirect
-	github.com/trogonengine/ui/style v0.0.0-20261216082846-7b546c4c2702 // indirect
+	github.com/trogonengine/audio3d v0.1.0 // indirect
+	github.com/trogonengine/canvas v0.1.2-0.20261224125631-afc80b66bdf4 // indirect
+	github.com/trogonengine/characters v0.1.2-0.20261223184116-1bb1c731f8f1 // indirect
+	github.com/trogonengine/goffi v0.6.9-0.20261221175308-7685795abdbd // indirect
+	github.com/trogonengine/gpu v0.1.1-0.20261223184117-47b38ca6b6dd // indirect
+	github.com/trogonengine/mods v0.1.0 // indirect
+	github.com/trogonengine/platform v0.56.1-0.20261224125420-cab86b5d3ad8 // indirect
+	github.com/trogonengine/shader v0.22.9-0.20261221153513-71211c0b575c // indirect
+	github.com/trogonengine/ui/style v0.0.0-20261224125922-cdfee506de61 // indirect
 )
 
 require (
 	github.com/go-gl/mathgl v1.2.0
-	github.com/trogonengine/agents v0.1.0-alpha.6.0.20261216104550-5d462a91319e
-	github.com/trogonengine/animation v0.1.0-alpha.1
-	github.com/trogonengine/assets v0.1.0-alpha.4.0.20261216072143-c4474cc1075f
-	github.com/trogonengine/audio v0.1.1-0.20261215015809-de044d08afac
-	github.com/trogonengine/core v0.1.0-alpha.4.0.20261216104433-7905022b3261
-	github.com/trogonengine/diagnostics v0.1.0-alpha.1.0.20261214164311-8188017d648e
-	github.com/trogonengine/editor v0.1.0-alpha.5.0.20261216104543-8ccff0978662
-	github.com/trogonengine/effects v0.1.0-alpha.1
-	github.com/trogonengine/mixer v0.1.0-alpha.5
-	github.com/trogonengine/navigation v0.1.0-alpha.1
-	github.com/trogonengine/physics v0.1.0-alpha.4.0.20261216071705-836feb29e492
-	github.com/trogonengine/playtest v0.1.0-alpha.2.0.20261214100555-165e14c422f0
-	github.com/trogonengine/render v0.1.0-alpha.7.0.20261216113251-7d7c687ef001
-	github.com/trogonengine/text v0.1.0-alpha.7.0.20261216083830-ee78df1525bd
-	github.com/trogonengine/trogon v0.1.0-alpha.13.0.20261216103615-674ffdc1479d
-	github.com/trogonengine/ui v0.0.0-20261216113322-f971dae296b6
+	github.com/trogonengine/agents v0.1.2-0.20261223202938-49b511b4e852
+	github.com/trogonengine/animation v0.1.2-0.20261223184115-c80ddbf21acf
+	github.com/trogonengine/assets v0.2.1-0.20261223202641-61582e0170a2
+	github.com/trogonengine/audio v0.1.1-0.20261221181543-feb5eafed152
+	github.com/trogonengine/core v0.2.2-0.20261223223513-009c63347de6
+	github.com/trogonengine/diagnostics v0.1.0
+	github.com/trogonengine/editor v0.1.2-0.20261223220517-d97db662dd98
+	github.com/trogonengine/effects v0.1.1
+	github.com/trogonengine/mixer v0.1.0
+	github.com/trogonengine/navigation v0.1.0
+	github.com/trogonengine/physics v0.1.2-0.20261223211435-a459f16d464c
+	github.com/trogonengine/playtest v0.1.0
+	github.com/trogonengine/render v0.1.2-0.20261224125937-3e84dafe9380
+	github.com/trogonengine/text v0.1.1
+	github.com/trogonengine/trogon v0.1.2-0.20261224011717-66ff9176ca75
+	github.com/trogonengine/ui v0.0.0-20261224125922-cdfee506de61
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
 	golang.org/x/text v0.41.0

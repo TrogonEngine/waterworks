@@ -44,3 +44,5 @@ func (*development) swapped() error     { return nil }
 
 func (*development) startMusic(*core.TaskGroup) error { return nil }
 func (*development) playMusic(*audio.Mixer)           {}
+
+func (*development) campaignEnabled() bool { return true }

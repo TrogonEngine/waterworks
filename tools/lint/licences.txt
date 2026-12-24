@@ -2,7 +2,7 @@
 # of the seven cross-build targets, checked by TestLicences
 # (arch_licence_test.go). Blueprint: section 1, "Dependency Policy", item 5.
 # One module per line: <module path> <licence IDs, comma-separated>. Several
-# IDs mean several licence files (dual licensing). Rewrite it with
+# IDs cover all licence files and separate file notices. Rewrite it with
 #
 #   go test . -run TestLicences -write-licences
 #
@@ -12,19 +12,20 @@ github.com/coregx/signals MIT
 github.com/fsnotify/fsnotify BSD-3-Clause
 github.com/go-gl/mathgl BSD-3-Clause
 github.com/go-text/typesetting BSD-3-Clause
-github.com/trogonengine/goffi MIT
-github.com/trogonengine/audio MIT
-github.com/trogonengine/canvas MIT
-github.com/trogonengine/platform MIT
 github.com/gogpu/gpucontext MIT
 github.com/gogpu/gputypes MIT
-github.com/trogonengine/shader MIT
-github.com/trogonengine/ui MIT
-github.com/trogonengine/gpu MIT
 github.com/jfreymuth/oggvorbis MIT
+github.com/klauspost/compress Apache-2.0,BSD-3-Clause,MIT
 github.com/mlange-42/ark Apache-2.0,MIT
 github.com/qmuntal/gltf BSD-2-Clause
+github.com/trogonengine/audio MIT
 github.com/trogonengine/audio3d MIT
+github.com/trogonengine/canvas MIT
+github.com/trogonengine/goffi MIT
+github.com/trogonengine/gpu MIT
+github.com/trogonengine/platform MIT
+github.com/trogonengine/shader MIT
+github.com/trogonengine/ui MIT
 github.com/trogonengine/ui/style MIT
 golang.org/x/image BSD-3-Clause
 golang.org/x/sys BSD-3-Clause

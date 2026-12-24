@@ -4,7 +4,6 @@ package characters
 
 import (
 	"fmt"
-	"slices"
 
 	"github.com/go-gl/mathgl/mgl32"
 
@@ -64,6 +63,7 @@ type Actor struct {
 	Nodes       []assets.ModelNode
 	mesh        gfx.MeshID
 	materials   []gfx.MaterialID
+	textures    map[assets.GUID]gfx.TextureID
 	model, skin []mgl32.Mat4
 }
 
@@ -104,7 +104,7 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Actor{Rig: rig, Binding: binding, Nodes: model.Nodes, mesh: id, model: make([]mgl32.Mat4, len(rig.Joints)), skin: make([]mgl32.Mat4, len(rig.Joints))}
+	a := &Actor{textures: make(map[assets.GUID]gfx.TextureID), Rig: rig, Binding: binding, Nodes: model.Nodes, mesh: id, model: make([]mgl32.Mat4, len(rig.Joints)), skin: make([]mgl32.Mat4, len(rig.Joints))}
 	for _, sub := range mesh.Submeshes {
 		var mat *assets.Material
 		if int(sub.Material) < len(mesh.Materials) {
@@ -116,7 +116,29 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 			a.Close(r)
 			return nil, fmt.Errorf("%s: missing material", name)
 		}
-		d := mat.MaterialDesc(nil)
+		for _, guid := range mat.Dependencies() {
+			if a.textures[guid] != 0 {
+				continue
+			}
+			o, _, err := decode(p, guid)
+			if err != nil {
+				a.Close(r)
+				return nil, err
+			}
+			tex, ok := o.(*assets.Texture)
+			if !ok {
+				a.Close(r)
+				return nil, fmt.Errorf("%s: expected texture %s", name, guid)
+			}
+			data := tex.TextureData()
+			id, err := r.UploadTexture(&data)
+			if err != nil {
+				a.Close(r)
+				return nil, err
+			}
+			a.textures[guid] = id
+		}
+		d := mat.MaterialDesc(func(g assets.GUID) gfx.TextureID { return a.textures[g] })
 		mid, err := r.CreateMaterial(&d)
 		if err != nil {
 			a.Close(r)
@@ -130,6 +152,9 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 func (a *Actor) Close(r gfx.Renderer) {
 	for _, id := range a.materials {
 		_ = r.DestroyMaterial(id)
+	}
+	for _, id := range a.textures {
+		_ = r.DestroyTexture(id)
 	}
 	_ = r.DestroyMesh(a.mesh)
 }
@@ -149,12 +174,9 @@ func (a *Actor) AppendPose(p *gfx.FramePacket, pose []mgl32.Mat4, transform mgl3
 }
 
 func (a *Actor) appendSkin(p *gfx.FramePacket, transform mgl32.Mat4) {
-	n := len(p.Palettes)
-	p.Palettes = slices.Grow(p.Palettes, 1)[:n+1]
-	pal := &p.Palettes[n]
-	pal.Count = uint32(len(a.Binding.Joints))
-	anim.GatherPalette(&a.Binding, a.skin, pal.Matrices[:])
+	palette, joints := p.AddPalette(len(a.Binding.Joints))
+	anim.GatherPalette(&a.Binding, a.skin, joints)
 	for i, mat := range a.materials {
-		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: uint32(n + 1), Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
+		p.Instances = append(p.Instances, gfx.Instance{Mesh: a.mesh, Palette: palette, Material: mat, Submesh: uint32(i), Transform: transform, Color: mgl32.Vec4{1, 1, 1, 1}})
 	}
 }

@@ -180,8 +180,14 @@ func TestInspectorSchemaSelection(t *testing.T) {
 		if f.Component == gfx.SceneLightComponentID && f.Schema.Name == "type" {
 			e.fields.selected = i
 			e.shortcut(key(platform.KeyEnter))
-			if len(e.fields.rows) != 2 || e.fields.rows[1].Label != "Spot" {
-				t.Fatal("light enum")
+			want := [...]string{"Point", "Spot", "Rect", "Disc"}
+			if len(e.fields.rows) != len(want) {
+				t.Fatalf("light enum has %d entries, want %d", len(e.fields.rows), len(want))
+			}
+			for j, label := range want {
+				if got := e.fields.rows[j].Label; got != label {
+					t.Fatalf("light type %d = %q, want %q", j, got, label)
+				}
 			}
 			e.shortcut(key(platform.KeyDown))
 			e.shortcut(key(platform.KeyEnter))

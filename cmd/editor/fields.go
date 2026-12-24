@@ -19,6 +19,7 @@ import (
 type schemaPanel struct {
 	array    *arrayDraft
 	scrub    *fieldScrub
+	drop     *fieldDrop
 	flags    *flagChanges
 	back     *schemaPanel
 	choices  []referenceChoice
@@ -107,6 +108,9 @@ func (p *schemaPanel) packet(w, h int) *ui.FieldPanel {
 		}
 		out.Rows = append(out.Rows, line)
 	}
+	if p.drop != nil {
+		p.drop.preview(out)
+	}
 	return out
 }
 
@@ -115,19 +119,20 @@ func (e *editor) fieldPointer(ev core.InputEvent, x, y float32) {
 		return
 	}
 	p := e.fields
-	if ev.Kind == core.InputScroll && p.history == nil && p.scrub == nil {
+	if ev.Kind == core.InputScroll && p.history == nil && p.scrub == nil && p.drop == nil {
 		p.selected = max(0, min(p.rowCount()-1, p.selected+int(ev.Y*3)))
 		p.message = ""
 		e.layer = nil
 		return
 	}
-	if p.scrub == nil && (ev.Kind != core.InputPress || ev.Code != 0) {
+	if p.drop == nil && p.scrub == nil && (ev.Kind != core.InputPress || ev.Code != 0) {
 		return
 	}
 	if e.win != nil {
 		w, h := e.win.FramebufferSize()
 		if w <= 0 || h <= 0 {
-			p.scrub = nil
+			p.scrub, p.drop = nil, nil
+			e.layer = nil
 			return
 		}
 		x *= float32(e.width) / float32(w)
@@ -139,7 +144,17 @@ func (e *editor) fieldPointer(ev core.InputEvent, x, y float32) {
 	}
 	page := p.packet(e.width, e.height)
 	bounds := page.Bounds(e.width, e.height)
-	if !image.Pt(int(x), int(y)).In(bounds) {
+	pt := image.Pt(int(x), int(y))
+	if p.drop != nil {
+		if ev.Kind == core.InputPointer || ev.Kind == core.InputRelease && ev.Code == 0 {
+			e.moveFieldDrop(pt, page, bounds, ev.Kind == core.InputRelease)
+		}
+		return
+	}
+	if !pt.In(bounds) {
+		if e.beginFieldDrop(pt) {
+			return
+		}
 		e.fields = nil
 		e.layer = nil
 		return
@@ -178,9 +193,9 @@ func (e *editor) fieldKey(k chord) {
 	f := p.row(p.selected)
 	e.layer = nil
 	p.message = ""
-	if p.scrub != nil {
+	if p.scrub != nil || p.drop != nil {
 		if k.key == platform.KeyEscape {
-			p.scrub = nil
+			p.scrub, p.drop = nil, nil
 		}
 		return
 	}

@@ -11,7 +11,6 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/animation"
 	"github.com/trogonengine/core"
 	"github.com/trogonengine/core/contracts/physics"
 	"github.com/trogonengine/core/contracts/world"
@@ -55,6 +54,14 @@ type Frame struct {
 	Value                      float32
 }
 
+// Valid checks the command and numeric ranges independent of game state.
+// Tick ordering and whether the command can run are checked separately.
+func (f Frame) Valid() bool {
+	return f.Command <= BeginDialogue && f.Value >= 0 && f.Value <= 1 &&
+		math.Hypot(float64(f.Right), float64(f.Forward)) <= 1.000001 &&
+		math.Abs(float64(f.Yaw)) <= 1e6 && math.Abs(float64(f.Pitch)) <= 1e6
+}
+
 // Actions applies input settings before recording, never on replay.
 func Actions(m *core.ActionMap, a core.ActionSnapshot, p settings.Preferences, focusLost bool) Frame {
 	const radiansPerUnit = .0025
@@ -82,8 +89,8 @@ type Session struct {
 	depot     depotRuntime
 	yard      yardRuntime
 	dormant   dormantRooms
-	rig       anim.Rig
-	handR     int
+	actor     *keeperRig
+	tender    *tenderRig
 	blocks    []Block
 	inventory *rooms.Stock
 	seals     [2]Block
@@ -96,6 +103,7 @@ type Session struct {
 	jobs           *core.FixedJobs[nav.Path]
 	app            *core.App
 	w              *core.World
+	startName      string // named spawn selected before tick one
 	profile        settings.Preferences
 	keeper         world.Entity
 	hall           Hall
@@ -136,6 +144,9 @@ func newLevel(seed uint64, p settings.Preferences, sources *rooms.Bundle, sluice
 		return nil, err
 	}
 	s.app = core.NewApp(store.NewSimulation(), yard, collision.New(), s)
+	if err := s.app.SetSystemWorkers(systemWorkers()); err != nil {
+		return nil, err
+	}
 	if err := s.app.Start(); err != nil {
 		return nil, err
 	}
@@ -163,15 +174,18 @@ func (s *Session) Build(app *core.App) error {
 	if err := components.Register(app); err != nil {
 		return err
 	}
+	// Both systems cast through the world's physics.Space and keep the
+	// session's own state, neither of which a declaration names, so they
+	// run alone when systems run in parallel.
 	systems := app.MustResource[world.Systems]()
 	if err := systems.AddSystem(core.FixedUpdate, world.System{
-		Decl: core.System{Name: "hall.mechanisms", Before: []string{"world.propagate"}, Writes: core.Types(core.T[world.Transform]())},
+		Decl: core.System{Name: "hall.mechanisms", Before: []string{"world.propagate"}, Writes: core.Types(core.T[world.Transform]()), Alone: true},
 		Run:  s.mechanisms,
 	}); err != nil {
 		return err
 	}
 	return systems.AddSystem(core.FixedUpdate, world.System{
-		Decl: core.System{Name: "keeper.move", After: []string{"world.propagate"}, Before: []string{physics.SystemStep}, Reads: core.Types(core.T[world.Transform]()), Writes: core.Types(core.T[physics.CharacterBody]())},
+		Decl: core.System{Name: "keeper.move", After: []string{"world.propagate"}, Before: []string{physics.SystemStep}, Reads: core.Types(core.T[world.Transform]()), Writes: core.Types(core.T[physics.CharacterBody]()), Alone: true},
 		Run:  s.move,
 	})
 }
@@ -260,6 +274,10 @@ func (s *Session) load(sources *rooms.Bundle) error {
 	s.bindRooms()
 	s.contentHash = rooms.ContentHash(sources)
 	if err := s.loadKeeper(); err != nil {
+		return err
+	}
+	var err error
+	if s.tender, err = loadTender(); err != nil {
 		return err
 	}
 	if s.sluice != nil {
@@ -363,9 +381,7 @@ func (s *Session) move(ctx *core.SystemCtx, w *core.World, st world.Store) {
 
 // Step accepts exactly one sequential input frame including menu ticks.
 func (s *Session) Step(f Frame) error {
-	if f.Tick != s.frame.Tick+1 || f.Command > BeginDialogue || !(f.Value >= 0 && f.Value <= 1) ||
-		!(math.Hypot(float64(f.Right), float64(f.Forward)) <= 1.000001) ||
-		!(math.Abs(float64(f.Yaw)) <= 1e6 && math.Abs(float64(f.Pitch)) <= 1e6) {
+	if f.Tick != s.frame.Tick+1 || !f.Valid() {
 		return fmt.Errorf("invalid action frame %d after %d", f.Tick, s.frame.Tick)
 	}
 	if f.Command == BeginDialogue {
@@ -405,6 +421,7 @@ func (s *Session) Step(f Frame) error {
 		return err
 	}
 	s.animate()
+	s.animateTender()
 	if s.sluice != nil {
 		if err := s.updateSluice(); err != nil {
 			return err

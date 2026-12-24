@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -34,11 +35,15 @@ func (e *editor) agentFarm() *agentapi.Farm {
 		workers = max(1, runtime.NumCPU()/2) // the human is working here
 	}
 	p := playtest.NewProject(root, e.file)
-	farm := playtest.Farm{Command: []string{exe, "-agent-farm-worker", "-project", root, "-scene", e.file}, Workers: workers, Pool: &playtest.Pool{}}
-	if _, err := p.Bundle(nil); err != nil {
+	farm := playtest.Farm{Command: []string{exe, "-agent-farm-worker", "-project", root}, Workers: workers, Pool: &playtest.Pool{}}
+	if _, err := p.Bundle(nil); errors.Is(err, rooms.ErrNotLevel) {
+		// Choose the source here. A worker must never switch to the built-in
+		// level if the project's files change between dispatch and startup.
+		farm.Command = append(farm.Command, "-scene=")
 		est := &playtest.TickEstimate{Host: playtest.NewHost(root, rooms.Sources)}
 		return &agentapi.Farm{Dir: p.Dir, Run: farm.Run, Ticks: est.Ticks}
 	}
+	farm.Command = append(farm.Command, "-scene", e.file)
 	f := &playtest.ProjectFarm{Project: p, Farm: farm}
 	return &agentapi.Farm{Dir: p.Dir, Run: f.Run, Ticks: f.Ticks}
 }
@@ -49,9 +54,8 @@ func serveAgentFarm(root, file string) (bool, error) {
 	if !*agentFlags.farmWorker {
 		return false, nil
 	}
-	p := playtest.NewProject(root, file)
-	if _, err := p.Bundle(nil); err != nil {
+	if file == "" {
 		return true, playtest.ServeWorker(context.Background(), rooms.Sources, os.Stdin, os.Stdout)
 	}
-	return true, p.ServeWorker(context.Background(), os.Stdin, os.Stdout)
+	return true, playtest.NewProject(root, file).ServeWorker(context.Background(), os.Stdin, os.Stdout)
 }

@@ -1,4 +1,4 @@
-//go:build !(linux || darwin || freebsd || netbsd || openbsd || dragonfly)
+//go:build !js && !windows && !(linux || darwin || freebsd || netbsd || openbsd || dragonfly)
 
 package main
 
@@ -9,6 +9,5 @@ import (
 
 var errRunning = errors.New("The Waterworks is already running")
 
-// lockInstance is a no-op until the Windows lock lands with M7.9. A browser
-// needs none.
+// lockInstance is a no-op on platforms without a file lock.
 func lockInstance(string) (*os.File, error) { return nil, nil }

@@ -1,5 +1,8 @@
 {
   "game.title": "The Waterworks",
+  "save.recovered": "Último jogo salvo recuperado",
+  "save.unavailable": "Não é possível salvar",
+  "save.unsupported": "Formato incompatível. Gravação desativada.",
   "menu.new": "Novo jogo",
   "menu.continue": "Continuar",
   "menu.settings": "Configurações",
@@ -113,6 +116,7 @@
   "menu.damaged": "Continuar · os jogos salvos estão danificados",
   "menu.newer": "Continuar · o jogo salvo é de uma versão mais nova",
   "pause.saved": "Salvo",
+  "settings.graphics": "Gráficos avançados",
   "settings.display": "Tela",
   "settings.controls": "Controles",
   "settings.language": "Idioma",
@@ -121,6 +125,11 @@
   "video.resolution.value": "Resolução 3D · {value}%",
   "video.shadows": "Sombras",
   "video.ssao": "Oclusão de ambiente",
+  "video.hardware": "Raios por hardware",
+  "video.rays.requires": "Raios exigem qualidade padrão ou alta, sombras e SSAO.",
+  "video.rays.fallback": "Sem suporte a raios no hardware, usa cálculo por shader.",
+  "video.geometry": "Geometria sob demanda",
+  "video.virtual": "Texturas virtuais",
   "video.bloom": "Brilho difuso",
   "video.keep": "Manter alterações",
   "video.keep.left": {

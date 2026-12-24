@@ -32,6 +32,7 @@ const (
 	Credits
 	Confirm
 	Notice
+	Graphics
 )
 
 // SaveState tells the main menu what Continue can do.
@@ -239,7 +240,7 @@ func (m *Menu) list(p *settings.Preferences) list {
 		l.button("menu.settings", "pause.exit", "menu.quit")
 	case Settings:
 		l.title = "menu.settings"
-		l.button("settings.audio", "settings.video", "settings.display", "settings.controls", "settings.language", "settings.access", "settings.back")
+		l.button("settings.audio", "settings.video", "settings.display", "settings.controls", "settings.language", "settings.access", "settings.graphics", "settings.back")
 	case Audio:
 		l.title = "settings.audio"
 		l.slider("audio.master", p.Master)
@@ -249,7 +250,7 @@ func (m *Menu) list(p *settings.Preferences) list {
 		l.slider("audio.voice", p.Voice)
 		l.toggle("audio.mute", p.MuteUnfocused)
 		l.button("settings.back")
-	case Video, Display:
+	case Video, Display, Graphics:
 		m.videoList(&l, p)
 	case Controls:
 		l.title = "settings.controls"
@@ -357,6 +358,8 @@ func (m *Menu) parent() (Screen, string) {
 		return Settings, "settings.audio"
 	case Video:
 		return Settings, "settings.video"
+	case Graphics:
+		return Settings, "settings.graphics"
 	case Display:
 		return Settings, "settings.display"
 	case Controls:
@@ -390,7 +393,7 @@ func (m *Menu) show(screen Screen, key string, p *settings.Preferences) {
 }
 
 func (m *Menu) leave(p *settings.Preferences) Result {
-	if m.trial && (m.screen == Video || m.screen == Display) {
+	if m.trial && (m.screen == Video || m.screen == Display || m.screen == Graphics) {
 		m.ask(confirmVideo, p)
 		return Result{}
 	}
@@ -544,7 +547,7 @@ func (m *Menu) act(r row, delta int, activate bool, p *settings.Preferences) Res
 		if res, ok := m.volume(r.key, delta, p); ok {
 			return res
 		}
-	case Video, Display:
+	case Video, Display, Graphics:
 		if res, ok := m.video(r.key, delta, activate, p); ok {
 			return res
 		}
@@ -615,6 +618,8 @@ func (m *Menu) act(r row, delta int, activate bool, p *settings.Preferences) Res
 		m.open(Audio)
 	case "settings.video":
 		m.show(Video, "video."+p.Preset, p)
+	case "settings.graphics":
+		m.show(Graphics, "", p)
 	case "settings.display":
 		m.show(Display, "", p)
 	case "settings.controls":

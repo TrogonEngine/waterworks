@@ -5,7 +5,6 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/animation"
 	"github.com/trogonengine/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/game/characters"
 	"github.com/trogonengine/waterworks/game/session"
@@ -36,7 +35,7 @@ func (a *actors) load(r gfx.Renderer) error {
 		return err
 	}
 	a.renderer, a.keeper, a.tender = r, keeper, tender
-	a.previous = make([]mgl32.Mat4, len(keeper.Rig.Joints))
+	a.previous = make([]mgl32.Mat4, max(len(keeper.Rig.Joints), len(tender.Rig.Joints)))
 	a.pose = make([]mgl32.Mat4, len(a.previous))
 	return nil
 }
@@ -81,25 +80,15 @@ func (a *actors) append(p *gfx.FramePacket, s *session.Session, alpha float32, c
 		model.SetCol(3, a.feet.Vec4(1))
 		a.keeper.AppendPose(p, a.pose, model)
 	}
-	velocity, wait := s.TenderMotion()
+	velocity, _ := s.TenderMotion()
 	if velocity.LenSqr() > .001 {
 		a.tenderYaw = float32(math.Atan2(float64(-velocity[0]), float64(-velocity[2])))
 	}
 	if cull && !visible(p.Views, a.npc.Add(point{0, .6, 0}), 1) {
 		return
 	}
-	clip, tick := "awake_idle", s.SimulationTick()
-	if wait > 0 {
-		clip, tick = "inspect", uint64(120-wait)
-	} else if velocity.LenSqr() > .001 {
-		clip = "walk"
-	}
-	for i, c := range a.tender.Rig.Clips {
-		if c.Name == clip {
-			model := mgl32.HomogRotate3DY(a.tenderYaw)
-			model.SetCol(3, a.npc.Vec4(1))
-			a.tender.Append(p, anim.Clock{Started: true, Current: uint16(i), Time: (tick % uint64(c.Duration)) * anim.One}, model)
-			return
-		}
-	}
+	s.TenderPose(alpha, a.previous, a.pose)
+	model := mgl32.HomogRotate3DY(a.tenderYaw)
+	model.SetCol(3, a.npc.Vec4(1))
+	a.tender.AppendPose(p, a.pose, model)
 }
