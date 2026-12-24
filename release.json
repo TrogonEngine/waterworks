@@ -1,0 +1,10 @@
+{
+  "name": "waterworks",
+  "title": "The Waterworks",
+  "maintainer": "TrogonEngine <trogonengine@users.noreply.github.com>",
+  "icon": "cmd/release/icon.png",
+  "package": "cmd/game",
+  "check": [
+    "-version"
+  ]
+}

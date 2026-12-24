@@ -1,0 +1,12 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  game:
+    uses: TrogonEngine/trogon/.github/workflows/game.yml@main
