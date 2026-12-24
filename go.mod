@@ -22,7 +22,7 @@ require (
 	github.com/trogonengine/mods v0.1.0 // indirect
 	github.com/trogonengine/platform v0.56.1-0.20261224125420-cab86b5d3ad8 // indirect
 	github.com/trogonengine/shader v0.22.9-0.20261221153513-71211c0b575c // indirect
-	github.com/trogonengine/ui/style v0.0.0-20261224125922-cdfee506de61 // indirect
+	github.com/trogonengine/ui/style v0.0.0-20261224131907-19f726f1ca1b // indirect
 )
 
 require (
@@ -42,7 +42,7 @@ require (
 	github.com/trogonengine/render v0.1.2-0.20261224125937-3e84dafe9380
 	github.com/trogonengine/text v0.1.1
 	github.com/trogonengine/trogon v0.1.2-0.20261224011717-66ff9176ca75
-	github.com/trogonengine/ui v0.0.0-20261224125922-cdfee506de61
+	github.com/trogonengine/ui v0.0.0-20261224131907-19f726f1ca1b
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
 	golang.org/x/text v0.41.0
