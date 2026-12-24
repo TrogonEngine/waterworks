@@ -102,7 +102,7 @@ func (y *yardApp) draw(p *gfx.FramePacket) (*image.NRGBA, uint64) {
 }
 
 func requireVulkanGoldens(t *testing.T) {
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		if b == gfx.BackendVulkan {
 			return
 		}

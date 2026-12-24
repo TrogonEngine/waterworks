@@ -22,7 +22,7 @@ import (
 // of the same packet. Reversing the order must change the plume, not
 // just some distant dust speck elsewhere in the room.
 func TestGoldenClerestory(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable Vulkan for glass")
 	}
 	const w, h = 640, 360

@@ -14,7 +14,7 @@ import (
 // Use the same entry and sluice waypoints as the window bench. Later
 // rooms have their own scenarios and capture routes.
 func TestRunsAtBaselineLimits(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("run with GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	f, err := os.Open("../../testdata/scenarios/refgame/slice.json")

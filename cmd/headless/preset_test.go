@@ -17,7 +17,7 @@ import (
 // Compare the normal Low view against an exact-sized reference. Padding
 // varies by pass, so this catches bilinear sampling outside the viewport.
 func TestGoldenLowRooms(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
@@ -75,7 +75,7 @@ func TestGoldenLowRooms(t *testing.T) {
 // Steam is a transparent billboard batch after the opaque pass. Resolving
 // the HDR image too early loses the plume even when the scene looks lit.
 func TestGoldenMultisampleSteam(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

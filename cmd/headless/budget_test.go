@@ -227,7 +227,7 @@ func testLecternBudget(t *testing.T) {
 // the cap at the device boundary so a retry after a failed allocation
 // cannot pass as a successful preflight.
 func TestGoldenMapBudget(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable Vulkan for room 6")
 	}
 	const w, h = 320, 180

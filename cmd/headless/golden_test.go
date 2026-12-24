@@ -31,7 +31,8 @@ import (
 // compare it with a committed reference, with a tolerance, never byte for
 // byte across backends.
 //
-// It always runs on the software backend, which needs no driver. Other
+// It runs on the software backend, which needs no driver, unless
+// GOD3_TEST_SOFTWARE=0 (then only TestGolden does). Other
 // backends run when listed in GOD3_GOLDEN_BACKENDS (comma-separated, for
 // example "vulkan"); a backend with no adapter here is skipped, unless
 // GOD3_GOLDEN_REQUIRE=1, which CI sets so a missing driver fails the job.
@@ -56,12 +57,24 @@ const (
 	minSSIM        = 0.99  // mean structural similarity on luma
 )
 
-func goldenBackends() []gfx.Backend {
-	out := []gfx.Backend{gfx.BackendSoftware}
+// goldenBackends lists the backends to draw on, and skips t when there is
+// none. GOD3_TEST_SOFTWARE=0 leaves the software backend out, as CI does:
+// its interpreter takes minutes, and the pictures that count are the
+// graphics card's. -update always draws in software, which makes the
+// references.
+func goldenBackends(t testing.TB) []gfx.Backend {
+	t.Helper()
+	var out []gfx.Backend
+	if *update || os.Getenv("GOD3_TEST_SOFTWARE") != "0" {
+		out = append(out, gfx.BackendSoftware)
+	}
 	for _, b := range strings.Split(os.Getenv("GOD3_GOLDEN_BACKENDS"), ",") {
 		if b = strings.TrimSpace(b); b != "" && b != string(gfx.BackendSoftware) {
 			out = append(out, gfx.Backend(b))
 		}
+	}
+	if len(out) == 0 {
+		t.Skip("GOD3_TEST_SOFTWARE=0 and GOD3_GOLDEN_BACKENDS names no other backend")
 	}
 	return out
 }
@@ -83,8 +96,17 @@ type goldenCase struct {
 // every pass in an interpreter.
 const m2Width, m2Height = 256, 144
 
+// TestGolden draws in software even with GOD3_TEST_SOFTWARE=0: the game
+// falls back to that backend on a computer without a usable card.
 func TestGolden(t *testing.T) {
-	for _, b := range goldenBackends() {
+	backends := []gfx.Backend{gfx.BackendSoftware}
+	if os.Getenv("GOD3_GOLDEN_BACKENDS") != "" {
+		backends = goldenBackends(t)
+		if !slices.Contains(backends, gfx.BackendSoftware) {
+			backends = append(backends, gfx.BackendSoftware)
+		}
+	}
+	for _, b := range backends {
 		t.Run(string(b), func(t *testing.T) {
 			testGolden(t, b, goldenCase{name: goldenName, scene: "cubes", width: goldenWidth, height: goldenHeight})
 		})
@@ -96,7 +118,7 @@ func TestGolden(t *testing.T) {
 // renderer. It must match the hand-built scene's golden image.
 func TestGoldenWorld(t *testing.T) {
 	skipUnderRace(t)
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) {
 			testGolden(t, b, goldenCase{name: goldenName, scene: "world", width: goldenWidth, height: goldenHeight})
 		})
@@ -120,7 +142,7 @@ func TestGoldenM2(t *testing.T) {
 		{name: "m3-gi", scene: "gi"},
 		{name: "m3-clusters", scene: "clusters"},
 	}
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		for _, c := range cases {
 			c.width, c.height = m2Width, m2Height
 			t.Run(string(b)+"/"+c.scene, func(t *testing.T) { testGolden(t, b, c) })
@@ -133,7 +155,7 @@ func TestGoldenM2(t *testing.T) {
 // without BC): the two must agree within the golden tolerance.
 func TestGoldenBCDecode(t *testing.T) {
 	skipUnderRace(t)
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) {
 			gpu := renderGolden(t, b, goldenCase{scene: "textures", width: m2Width, height: m2Height})
 			cpu := renderGolden(t, b, goldenCase{scene: "textures-rgba8", width: m2Width, height: m2Height})
@@ -185,7 +207,7 @@ func TestGoldenErrorMaterial(t *testing.T) {
 		// Leave the error image for the golden comparison.
 		return nil
 	}
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) {
 			res := renderGolden(t, b, goldenCase{name: "m2-error-fixed", scene: "error", width: m2Width, height: m2Height, render: reload})
 			if res == nil {
@@ -621,7 +643,7 @@ func TestOcclusionCulling(t *testing.T) {
 		}
 		return out
 	}
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) {
 			on, off := draw(t, b, true), draw(t, b, false)
 			if !bytes.Equal(on, off) {
@@ -696,7 +718,7 @@ func TestGoldenTargetBuckets(t *testing.T) {
 			t.Fatalf("%s differs: %s; images in %s", what, d, out)
 		}
 	}
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) {
 			exact := renderGolden(t, b, goldenCase{scene: "lighting", width: w, height: h, bucket: 1, render: strong})
 			if exact == nil {

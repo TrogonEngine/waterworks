@@ -21,7 +21,7 @@ import (
 // Use two real session positions to drive the same streaming queue as Play.
 // Only the view cycles here, not the simulation or a full door traversal.
 func TestStoreGPUCycles(t *testing.T) {
-	if testing.Short() || !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if testing.Short() || !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("200 cycles require GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

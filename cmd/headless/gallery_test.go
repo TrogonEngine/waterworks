@@ -15,7 +15,7 @@ import (
 )
 
 func TestGoldenGallerySwitches(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan for gallery captures")
 	}
 	f, err := os.Open("../../testdata/scenarios/refgame/gallery.json")

@@ -114,7 +114,7 @@ func TestSkinningLimit(t *testing.T) {
 	}
 	const tile = 48
 	references := map[string]*image.NRGBA{}
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			capture := func(label string, img *image.NRGBA) {
 				if dir := os.Getenv("GOD3_GOLDEN_OUT"); dir != "" {

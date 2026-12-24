@@ -56,7 +56,7 @@ func TestGoldenAnimationEvents(t *testing.T) {
 		return events
 	}
 	want := trace(gfx.BackendNull, 3)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
