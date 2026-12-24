@@ -20,7 +20,7 @@ import (
 // Keep simulation and exposure fixed. Advance one 60 Hz step at 1.2 m/s
 // along the pump walkway, looking past the central gauge.
 func TestGoldenWalkwayShimmer(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

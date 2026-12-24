@@ -93,7 +93,7 @@ func (c roomDraws) check(room, limit int) error {
 
 func TestRoomDrawCounts(t *testing.T) {
 	t.Run("null", func(t *testing.T) { measureRoomDraws(t, gfx.BackendNull) })
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend == gfx.BackendSoftware {
 			t.Run(string(backend), func(t *testing.T) {
 				skipUnderRace(t)

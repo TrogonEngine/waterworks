@@ -25,7 +25,7 @@ import (
 // occlusion culling.
 func TestGoldenStoreMeshletCulling(t *testing.T) {
 	const w, h = 1280, 720
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
@@ -96,7 +96,7 @@ func TestGoldenStoreMeshletCulling(t *testing.T) {
 // second view may have them, beside the sample on both sides.
 func TestGoldenStoreFocus(t *testing.T) {
 	const w, h = 1280, 720
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

@@ -41,7 +41,7 @@ const (
 // four fixed cameras, each facing one board from the gallery's middle,
 // count every chase frame.
 func TestGoldenGalleryFlashes(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	player := flashRun(t, "gallery", -1)
@@ -121,7 +121,7 @@ func TestGoldenPlaythroughFlashes(t *testing.T) {
 	if testing.Short() {
 		t.Skip("draws every tick of the playthrough")
 	}
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	all := flashRun(t, "playthrough", -1)

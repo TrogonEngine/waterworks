@@ -19,7 +19,7 @@ import (
 // shrink must neither filter the scene nor expose its allocation bucket.
 func TestGoldenViewportPanel(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			check := func(err error) {
 				t.Helper()

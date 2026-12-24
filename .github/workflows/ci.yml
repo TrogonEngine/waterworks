@@ -14,11 +14,51 @@ concurrency:
   group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# The parts of tools/check.sh run on separate machines at the same time.
 jobs:
-  check:
-    if: github.event.repository.visibility == 'public'
+  part:
+    name: ${{ matrix.name }}
+    if: github.event.repository.visibility == 'public' && github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: '0'
+      GOWORK: 'off'
+      GOFLAGS: -timeout=30m
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: lint
+            args: -part lint
+          - name: test
+            args: -part test
+          - name: build linux, js
+            args: -part build -targets "linux/amd64 linux/arm64 js/wasm"
+          - name: build windows, darwin
+            args: -part build -targets "windows/amd64 windows/arm64 darwin/amd64 darwin/arm64"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.1'
+          cache: false
+      # These machines have no graphics card, and drawing the test pictures in
+      # software took a third of the run. Run them on a card before a merge
+      # (docs/getting-started.md, "Run checks").
+      - name: Run this part of the checks
+        env:
+          GOD3_TEST_SOFTWARE: '0'
+        run: bash tools/check.sh -short ${{ matrix.args }}
+      - run: git diff --exit-code -- go.mod go.sum
+
+  simulate:
+    if: github.event.repository.visibility == 'public' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       CGO_ENABLED: '0'
       GOWORK: 'off'
@@ -33,12 +73,10 @@ jobs:
           go-version: '1.27.1'
           cache: false
       - name: Run 1,000 seeds per route and check scenario mutations
-        if: github.event_name != 'pull_request'
         run: |
           echo "Waterworks $GITHUB_SHA / linux-amd64 / headless simulation / seeds 0-999"
           go test -count=1 -v ./game/session -run '^Test(DropAnywhere|SluiceFallthrough|EveryScenarioMutationFails)$'
       - name: Replay every route and export the first failure
-        if: github.event_name != 'pull_request'
         run: |
           go run ./cmd/playtest -report playtest-failure.json > playtest.jsonl || {
             cat playtest.jsonl
@@ -55,16 +93,28 @@ jobs:
           path: playtest-failure.json
           retention-days: 30
       - name: Time the whole game and the depot's fixed tick
-        if: github.event_name != 'pull_request'
         env:
           GOD3_TEST_TIMING: '1'
         run: |
           go test -count=1 -v ./game/autopilot -run '^TestPlaythrough$'
           go test -count=1 -v ./game/session -run '^TestDepotTickBudget$'
-      - name: Check builds, replay and short tests
-        if: github.event_name != 'schedule'
-        run: bash tools/check.sh -short
-      - run: git diff --exit-code -- go.mod go.sum
+
+  # One result for all the parts.
+  check:
+    if: always() && github.event.repository.visibility == 'public'
+    needs: [part, simulate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every part that ran to pass
+        env:
+          PART: ${{ needs.part.result }}
+          SIMULATE: ${{ needs.simulate.result }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "part: $PART, simulate: $SIMULATE"
+          [ "$PART" = success ] || { [ "$PART" = skipped ] && [ "$EVENT" = schedule ]; } || exit 1
+          [ "$SIMULATE" = success ] || { [ "$SIMULATE" = skipped ] && [ "$EVENT" = pull_request ]; } || exit 1
 
   # Agent commits may not change tools/, CI configuration, lint
   # allowlists or the architecture tests (arch_game_imports_test.go, the

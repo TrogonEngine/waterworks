@@ -14,7 +14,7 @@ import (
 
 func TestGoldenSkinned(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			r := renderGolden(t, backend, goldenCase{scene: "m3-skinned", width: 320, height: 180})
 			if r == nil {

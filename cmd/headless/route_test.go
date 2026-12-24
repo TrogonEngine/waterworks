@@ -55,7 +55,7 @@ func readValveSymbols(img *image.NRGBA) ([3]int, bool) {
 }
 
 func TestGoldenRouteLectern(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
@@ -79,7 +79,7 @@ func TestGoldenRouteLectern(t *testing.T) {
 }
 
 func TestGoldenStoreDrawBudget(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
@@ -99,7 +99,7 @@ func TestGoldenStoreDrawBudget(t *testing.T) {
 // Steam scatters blue light over the tan ceiling above pump C. Compare
 // two small patches on the same surface to tolerate driver rounding.
 func TestGoldenPumpSteam(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

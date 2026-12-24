@@ -23,7 +23,7 @@ import (
 // extractor and change only the irradiance pointer on a frozen packet.
 func TestGoldenRoomGI(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendSoftware && backend != gfx.BackendVulkan {
 			continue
 		}

@@ -25,7 +25,7 @@ func TestPickUnderCursor(t *testing.T) {
 	defer sim.Close()
 	stock := sim.Inventory()
 	const w, h = 97, 61
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			res, err := headless.RenderScene(headless.Options{Backend: backend, Width: w, Height: h, ShadowSize: 64, Render: func(r *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {
 				bottle, err := r.CreateMesh(testscene.BottleMesh())

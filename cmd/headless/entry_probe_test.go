@@ -18,7 +18,7 @@ import (
 // Use the gameplay camera at spawn. Rendering an identical packet without
 // the probe separates its contribution from pose, exposure and camera motion.
 func TestGoldenEntryProbe(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

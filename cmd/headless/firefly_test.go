@@ -19,7 +19,7 @@ import (
 func TestBloomFireflyClamp(t *testing.T) {
 	skipUnderRace(t)
 	const size = 64
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			var frames [][]byte
 			draw := func(r *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {
@@ -72,7 +72,7 @@ func TestBloomFireflyClamp(t *testing.T) {
 func TestGoldenSpecularWidth(t *testing.T) {
 	skipUnderRace(t)
 	const size = 65
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			var peak [4]byte
 			draw := func(r *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {

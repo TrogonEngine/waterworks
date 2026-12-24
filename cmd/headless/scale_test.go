@@ -28,7 +28,7 @@ func (s scaleSurface) AcquireSurface() (gfx.SurfaceTexture, bool, error) { retur
 
 func TestGoldenResolutionScale(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			check := func(err error) {
 				t.Helper()

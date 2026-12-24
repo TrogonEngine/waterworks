@@ -120,7 +120,7 @@ func checkTextHUD(t *testing.T, name string, img *image.NRGBA, hud *image.RGBA, 
 func TestGoldenTextHUD(t *testing.T) {
 	skipUnderRace(t)
 	en, pt := textHUD(t, "en"), textHUD(t, "pt-BR")
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			app := core.NewApp(headless.DevicePlugin(headless.Options{Backend: backend}))
 			if err := app.Start(); err != nil {

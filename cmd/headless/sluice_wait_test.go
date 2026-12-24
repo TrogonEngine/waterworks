@@ -25,7 +25,7 @@ import (
 
 // Keep the real sluice request pending while inspecting the door sign.
 func TestGoldenSluiceWait(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

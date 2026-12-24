@@ -53,7 +53,7 @@ import (
 // a failure.
 func TestGoldenShadowsMovingCamera(t *testing.T) {
 	skipUnderRace(t)
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) { testShadowsMovingCamera(t, b) })
 	}
 }

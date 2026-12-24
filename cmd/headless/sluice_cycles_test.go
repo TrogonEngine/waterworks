@@ -21,7 +21,7 @@ import (
 // Rewind between the entry and the open door to rooms 2 and 3. Then traverse the store
 // route normally, comparing room 3 to itself with the pumps running.
 func TestSluiceGPUCycles(t *testing.T) {
-	if testing.Short() || !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if testing.Short() || !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("requires GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

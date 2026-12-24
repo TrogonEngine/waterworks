@@ -21,7 +21,7 @@ import (
 // A background change alone cannot pass: compare a crop inside the floor.
 func TestGoldenEntrySky(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendSoftware && backend != gfx.BackendVulkan {
 			continue
 		}

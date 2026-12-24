@@ -19,7 +19,7 @@ import (
 // after tone mapping in linear space, then encoded for the surface.
 func TestGoldenHUDFade(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			check := func(err error) {
 				t.Helper()

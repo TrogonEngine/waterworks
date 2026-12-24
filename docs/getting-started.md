@@ -191,6 +191,14 @@ bash examples/pumps/demo.sh
 bash tools/check.sh -short
 ```
 
+CI has no graphics card and draws one test picture only. Before a merge, compare the pictures on a card:
+
+```sh
+GOD3_TEST_SOFTWARE=0 GOD3_GOLDEN_BACKENDS=vulkan GOD3_GOLDEN_REQUIRE=1 go test -count=1 ./cmd/headless
+```
+
+`GOD3_TEST_SOFTWARE=0` leaves out the software renderer, which takes minutes. Without it, the tests draw in software too.
+
 - [Replay scenarios](../cmd/playtest) or [test step heights](../cmd/traversal) from the command line.
 - [Replay a blocked fuse drop](placement-replay.md) from a single seed.
 - [Trace patrol paths, compare 64 animated characters and recover interrupted edits](route-and-recovery.md).

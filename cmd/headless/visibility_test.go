@@ -24,7 +24,7 @@ import (
 // an open south side, so background is legal through the doorway alone.
 // Use the depth-tested entity pass to distinguish sky from dark masonry.
 func TestGoldenSouthDoor(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	f, err := os.Open("../../testdata/scenarios/refgame/slice.json")
