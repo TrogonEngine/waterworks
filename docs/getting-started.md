@@ -163,6 +163,16 @@ Keep the file names intact so the desktop can match the game window to its launc
 
 The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
 
+### Release for Linux and Windows
+
+Push a tag such as `v0.2.0` to publish Linux and Windows archives and installers on its GitHub release. To build the same files locally, commit your changes and run this from the repository, with the SDK checkout beside it.
+
+```sh
+python3 -B ../trogon/packaging/game.py build . ../waterworks-dist
+```
+
+The [release guide](https://github.com/TrogonEngine/trogon/blob/main/packaging/README.md) covers the settings in `release.json`.
+
 ## Run the browser demo
 
 `CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 and serves them at http://127.0.0.1:8080/. Open that address in a browser with WebGPU. Saves stay in the browser.
