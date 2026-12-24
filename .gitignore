@@ -1,10 +1,60 @@
+# Commands built at the repository root. Folders with these names stay visible.
+/canary
+/editor
+/fuzz
+/gen
+/headless
+/pgo
+/playtest
+/release
+/scenefmt
+/traversal
+/web
+!/*/
+
+# Engine state: bake cache, journals, sessions and reports
+.engine/
 *.tmp.*
 *.conflict.json
 
-.engine/
+# Go build, test and profile output
+*.exe
+*.exe~
+*.test
+*.out
+*.prof
+*.pprof
+*.coverprofile
+/coverage.txt
+/coverage.html
+__debug_bin*
 
-# Local Go binaries
-/gen
-/headless
+# Local workspace: the shared go.work lives beside the repositories
+/go.work
+/go.work.sum
 
-/editor
+# Packages and scratch output
+/dist/
+/tmp/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local settings and editors
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

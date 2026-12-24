@@ -63,6 +63,7 @@ type Actor struct {
 	Nodes       []assets.ModelNode
 	mesh        gfx.MeshID
 	materials   []gfx.MaterialID
+	textures    map[assets.GUID]gfx.TextureID
 	model, skin []mgl32.Mat4
 }
 
@@ -103,7 +104,7 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 	if err != nil {
 		return nil, err
 	}
-	a := &Actor{Rig: rig, Binding: binding, Nodes: model.Nodes, mesh: id, model: make([]mgl32.Mat4, len(rig.Joints)), skin: make([]mgl32.Mat4, len(rig.Joints))}
+	a := &Actor{textures: make(map[assets.GUID]gfx.TextureID), Rig: rig, Binding: binding, Nodes: model.Nodes, mesh: id, model: make([]mgl32.Mat4, len(rig.Joints)), skin: make([]mgl32.Mat4, len(rig.Joints))}
 	for _, sub := range mesh.Submeshes {
 		var mat *assets.Material
 		if int(sub.Material) < len(mesh.Materials) {
@@ -115,7 +116,29 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 			a.Close(r)
 			return nil, fmt.Errorf("%s: missing material", name)
 		}
-		d := mat.MaterialDesc(nil)
+		for _, guid := range mat.Dependencies() {
+			if a.textures[guid] != 0 {
+				continue
+			}
+			o, _, err := decode(p, guid)
+			if err != nil {
+				a.Close(r)
+				return nil, err
+			}
+			tex, ok := o.(*assets.Texture)
+			if !ok {
+				a.Close(r)
+				return nil, fmt.Errorf("%s: expected texture %s", name, guid)
+			}
+			data := tex.TextureData()
+			id, err := r.UploadTexture(&data)
+			if err != nil {
+				a.Close(r)
+				return nil, err
+			}
+			a.textures[guid] = id
+		}
+		d := mat.MaterialDesc(func(g assets.GUID) gfx.TextureID { return a.textures[g] })
 		mid, err := r.CreateMaterial(&d)
 		if err != nil {
 			a.Close(r)
@@ -129,6 +152,9 @@ func Load(r gfx.Renderer, name string) (*Actor, error) {
 func (a *Actor) Close(r gfx.Renderer) {
 	for _, id := range a.materials {
 		_ = r.DestroyMaterial(id)
+	}
+	for _, id := range a.textures {
+		_ = r.DestroyTexture(id)
 	}
 	_ = r.DestroyMesh(a.mesh)
 }
