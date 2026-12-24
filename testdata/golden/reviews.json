@@ -8,10 +8,10 @@
     "m2-room-probe.png": "045e875cb7aeee3c7fe00870a3f9537aa64e9176564c71ce4e1e2d4db0d1e656",
     "m2-shadows.png": "0124c8242a7ace98e04a30fd62f77010d908b04c905b02987017e85ed16a2f6c",
     "m2-textures.png": "4ec9862e9ed22fc31268c0407cc9161ec96100a1d314ca4caebc5168c139be9d",
-    "m3-clusters.png": "4eabcc3153470e8ff1209b4a4839c3b3eb5bc642b921de57f6d18c6a46160186",
+    "m3-clusters.png": "7c30ffc172f81a5c4756f0961357b6ff2a2fda206e73eab4f8745b9eda4f8870",
     "m3-gi.png": "0be107288b1c36b690d4a54e654bafb7b38ef9dfcb0fbdf7f6ed76971cfc1094",
     "m3-lighting.png": "b4dab30c90d2aa5a5a6f790058f10e08781ac3e8d48c8da22832b7bb40e87c16",
-    "m3-raytrace.png": "d02e4022f8d2333f8134280167f075e20ca25dd14cd805ac4f9a96ff324c02c7"
+    "m3-raytrace.png": "d46f0be7b24ae8525604f81c54b29350db6b0fcb547a12173c17bd1b29e36d0e"
   },
   "changes": [
     {
@@ -89,6 +89,20 @@
       "before": "0bc82cd194641a61b37d10abe6b75ffd95c5fdeaecf053af9cbac4d777e0b5eb",
       "after": "4eabcc3153470e8ff1209b4a4839c3b3eb5bc642b921de57f6d18c6a46160186",
       "reason": "The renderer update from v0.1.0 to 4c053dc biases and filters shadow edges differently (not isolated to one commit). A few isolated pixels at rock outlines differ; the rocks, their placement and shading match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-raytrace.png",
+      "before": "d02e4022f8d2333f8134280167f075e20ca25dd14cd805ac4f9a96ff324c02c7",
+      "after": "d46f0be7b24ae8525604f81c54b29350db6b0fcb547a12173c17bd1b29e36d0e",
+      "reason": "Render 02d2b45 stops traced sunlight from leaking around edges. The light rim on the shaded side of the two spheres and of the pillars is gone; shapes, shadows and light pools match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-clusters.png",
+      "before": "4eabcc3153470e8ff1209b4a4839c3b3eb5bc642b921de57f6d18c6a46160186",
+      "after": "7c30ffc172f81a5c4756f0961357b6ff2a2fda206e73eab4f8745b9eda4f8870",
+      "reason": "Render bc05005 biases the sun's shadows by up to three texels, so sunlit surfaces no longer get dark pixels where they meet the ground. 46 pixels at the edges of rocks and shadows are brighter; rocks, shadows and sky match.",
       "reviewer": "Claude (automated local image review)"
     }
   ]

@@ -23,6 +23,7 @@ type gameLoad struct {
 	progress atomic.Uint32 // float32 bits
 	prepare  func(*gameLoad) (*save.Journal, error)
 	done     chan loadedGame // nil until pollLoad starts it
+	entered  func()          // called before the first tick, may be nil
 	previous bool            // the newest save was damaged
 	swapping bool
 }
@@ -152,6 +153,9 @@ func (c *client) pollLoad() {
 				return
 			}
 			c.enter()
+			if l.entered != nil {
+				l.entered()
+			}
 			if l.previous {
 				c.menu.Warn("previous", "")
 			}

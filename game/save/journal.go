@@ -2,6 +2,7 @@ package save
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -87,6 +88,10 @@ type RestoreOptions struct {
 	// Progress runs about every ten seconds of play, with the fraction
 	// done. An error cancels the restore.
 	Progress func(float32) error
+	// Changed is for a build with other rules than the one that saved, while
+	// somebody works on them. The same actions then lead to another state, and
+	// that is no error. It is one if the session refuses an action.
+	Changed bool
 }
 
 // Restore replays f into a fresh session and returns it with its journal,
@@ -128,29 +133,55 @@ func Restore(f *File, opts ...RestoreOptions) (*Journal, error) {
 			return fail(fmt.Errorf("%w: %w", ErrDiverged, err))
 		}
 	}
-	for i, fr := range f.Frames {
+	if err := j.replay(f, o); err != nil {
+		return fail(err)
+	}
+	return j, nil
+}
+
+// Extend plays on to the state of f, which is a later save of the same game.
+// It reports false, and changes nothing, if the game of f went another way,
+// such as after a new start. After an error the session is of no use.
+func (j *Journal) Extend(f *File, opts ...RestoreOptions) (bool, error) {
+	n := len(j.frames)
+	if !j.Complete() || len(f.Frames) < n || f.Seed != j.seed || f.Streaming != j.streaming || f.Audio != j.audio || f.Start != j.start ||
+		!slices.Equal(f.Frames[:n], j.frames) {
+		return false, nil
+	}
+	var o RestoreOptions
+	if len(opts) > 0 {
+		o = opts[0]
+	}
+	return true, j.replay(f, o)
+}
+
+// replay steps the frames of f that the session has not had.
+func (j *Journal) replay(f *File, o RestoreOptions) error {
+	s := j.s
+	for i := len(j.frames); i < len(f.Frames); i++ {
+		fr := f.Frames[i]
 		if o.Progress != nil && i%600 == 0 {
 			if err := o.Progress(float32(i) / float32(len(f.Frames))); err != nil {
-				return fail(err)
+				return err
 			}
 		}
 		if fr.Command == session.ActivateSluice {
 			if req, ok := s.PendingRoom(); ok {
 				room, err := req.Prepare()
 				if err != nil {
-					return fail(err)
+					return err
 				}
 				if err := s.StageRoom(room); err != nil {
-					return fail(err)
+					return err
 				}
 			}
 		}
 		if err := j.Step(fr); err != nil {
-			return fail(fmt.Errorf("%w: tick %d: %w", ErrDiverged, fr.Tick, err))
+			return fmt.Errorf("%w: tick %d: %w", ErrDiverged, fr.Tick, err)
 		}
 	}
-	if s.Tick() != f.Tick || s.Hash() != f.Hash {
-		return fail(fmt.Errorf("%w: tick %d hash %016x, saved %016x by %q", ErrDiverged, s.Tick(), s.Hash(), f.Hash, f.Label))
+	if !o.Changed && (s.Tick() != f.Tick || s.Hash() != f.Hash) {
+		return fmt.Errorf("%w: tick %d hash %016x, saved %016x by %q", ErrDiverged, s.Tick(), s.Hash(), f.Hash, f.Label)
 	}
-	return j, nil
+	return nil
 }
