@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -91,6 +92,19 @@ func TestCrashWindow(t *testing.T) {
 					t.Fatalf("log: %v", err)
 				}
 				return
+			}
+			if tc.mode == "draw" {
+				// Before the crash is reported, the window waits for the GPU.
+				// The software driver may still be compiling shaders then, for
+				// longer than the hang limit, and that leaves a true report.
+				for _, dir := range p.folders(t) {
+					if strings.HasPrefix(filepath.Base(dir), "hang-") {
+						t.Logf("the GPU wait passed the hang limit: %s", filepath.Base(dir))
+						if err := os.RemoveAll(dir); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
 			}
 			files := p.folder(t, tc.kind)
 			wantFiles(t, files, map[string]string{

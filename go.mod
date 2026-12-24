@@ -41,7 +41,7 @@ require (
 	github.com/trogonengine/playtest v0.1.0
 	github.com/trogonengine/render v0.1.2-0.20261223211135-4c053dc0c07a
 	github.com/trogonengine/text v0.1.1
-	github.com/trogonengine/trogon v0.1.2-0.20261223221740-137920b1f3ce
+	github.com/trogonengine/trogon v0.1.2-0.20261224011717-66ff9176ca75
 	github.com/trogonengine/ui v0.0.0-20261221184452-d39a9c2061fd
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0

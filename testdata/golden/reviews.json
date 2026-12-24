@@ -3,15 +3,15 @@
     "headless-cubes.png": "b52827011fa10016d7e8e4ab21b834868fe7d86ea67a352df792c6cda3ee39a7",
     "m2-error-fixed.png": "70d417a21254ba941b7aa361f2a0681dd0bcec65ef0a83b9cfb6fea6fb3384d0",
     "m2-error.png": "97d420d6511f53b124b3c01645ef3eee1bb5bb56e7d5ffe3e32ae5fd07636d39",
-    "m2-pbr.png": "42a9d63fee6d2a254806de21c7c019ee0a466e6d9203beca261c148d59adf50b",
+    "m2-pbr.png": "fdece6e4b6cd6fd706cf8ad40cc8455d212756d2e4fbd0c6db223a6dd3278df2",
     "m2-room-noprobe.png": "4f75da4a4f37e2509c0f747a57547733d4b81c2223cf5483f1c70ed80874e2e0",
     "m2-room-probe.png": "045e875cb7aeee3c7fe00870a3f9537aa64e9176564c71ce4e1e2d4db0d1e656",
-    "m2-shadows.png": "8674cee33402c9cca27183122b1628f85fca082e38340524120d50cb493ab1bf",
+    "m2-shadows.png": "0124c8242a7ace98e04a30fd62f77010d908b04c905b02987017e85ed16a2f6c",
     "m2-textures.png": "4ec9862e9ed22fc31268c0407cc9161ec96100a1d314ca4caebc5168c139be9d",
-    "m3-clusters.png": "0bc82cd194641a61b37d10abe6b75ffd95c5fdeaecf053af9cbac4d777e0b5eb",
-    "m3-gi.png": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
-    "m3-lighting.png": "d5ab0bbe530ae4580c329da87628fc35ee6c1b636b2a1589196aa084684ec30b",
-    "m3-raytrace.png": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df"
+    "m3-clusters.png": "4eabcc3153470e8ff1209b4a4839c3b3eb5bc642b921de57f6d18c6a46160186",
+    "m3-gi.png": "0be107288b1c36b690d4a54e654bafb7b38ef9dfcb0fbdf7f6ed76971cfc1094",
+    "m3-lighting.png": "b4dab30c90d2aa5a5a6f790058f10e08781ac3e8d48c8da22832b7bb40e87c16",
+    "m3-raytrace.png": "d02e4022f8d2333f8134280167f075e20ca25dd14cd805ac4f9a96ff324c02c7"
   },
   "changes": [
     {
@@ -48,6 +48,48 @@
       "after": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df",
       "reason": "Renderer c636e6a9 includes scene lights and previous-frame radiance in ray-traced reflections. Compared the prior image with software and RTX 3070 Ti Vulkan captures. Both now show the blue highlight on the reflective sphere. Geometry and shadow placement remain consistent.",
       "reviewer": "Codex (automated local image review)"
+    },
+    {
+      "image": "m2-pbr.png",
+      "before": "42a9d63fee6d2a254806de21c7c019ee0a466e6d9203beca261c148d59adf50b",
+      "after": "fdece6e4b6cd6fd706cf8ad40cc8455d212756d2e4fbd0c6db223a6dd3278df2",
+      "reason": "Render a742409 restores the energy that rough metals lost to multiple scattering. The two roughest gold spheres are brighter; the red dielectrics, shadows and geometry match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m2-shadows.png",
+      "before": "8674cee33402c9cca27183122b1628f85fca082e38340524120d50cb493ab1bf",
+      "after": "0124c8242a7ace98e04a30fd62f77010d908b04c905b02987017e85ed16a2f6c",
+      "reason": "The renderer update from v0.1.0 to 4c053dc biases and filters shadow edges differently (not isolated to one commit). Only the outline of the spot light shadow under the sphere moves; light pools, pillars and long shadows match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-lighting.png",
+      "before": "d5ab0bbe530ae4580c329da87628fc35ee6c1b636b2a1589196aa084684ec30b",
+      "after": "b4dab30c90d2aa5a5a6f790058f10e08781ac3e8d48c8da22832b7bb40e87c16",
+      "reason": "The renderer update from v0.1.0 to 4c053dc biases and filters shadow edges differently (not isolated to one commit). The differences follow shadow outlines and the rim of the glossy sphere; lights and geometry match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-raytrace.png",
+      "before": "b1e37ea47ad84ba7a81b0a2c259f0853201364d766c7d3a6d8a7ba632fe830df",
+      "after": "d02e4022f8d2333f8134280167f075e20ca25dd14cd805ac4f9a96ff324c02c7",
+      "reason": "The renderer update from v0.1.0 to 4c053dc draws steadier ray-traced shadows (not isolated to one commit). The grain in the long shadows and on the dark sphere is gone; shadow placement, lights and reflections match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-gi.png",
+      "before": "d6d00eae8e534bb0a624d8cac67f99f7cae86bb6b08d6ec33b331820c97498e3",
+      "after": "0be107288b1c36b690d4a54e654bafb7b38ef9dfcb0fbdf7f6ed76971cfc1094",
+      "reason": "Trogon 66ff917 draws this room with smoother corner occlusion and more rays per probe. The dark steps along the corners and the blotches on the walls are gone; the light and colour bleeding match.",
+      "reviewer": "Claude (automated local image review)"
+    },
+    {
+      "image": "m3-clusters.png",
+      "before": "0bc82cd194641a61b37d10abe6b75ffd95c5fdeaecf053af9cbac4d777e0b5eb",
+      "after": "4eabcc3153470e8ff1209b4a4839c3b3eb5bc642b921de57f6d18c6a46160186",
+      "reason": "The renderer update from v0.1.0 to 4c053dc biases and filters shadow edges differently (not isolated to one commit). A few isolated pixels at rock outlines differ; the rocks, their placement and shading match.",
+      "reviewer": "Claude (automated local image review)"
     }
   ]
 }
