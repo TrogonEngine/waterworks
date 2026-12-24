@@ -39,7 +39,7 @@ require (
 	github.com/trogonengine/navigation v0.1.1
 	github.com/trogonengine/physics v0.1.2-0.20261223223617-f83d2f17c5eb
 	github.com/trogonengine/playtest v0.1.1
-	github.com/trogonengine/render v0.1.2-0.20261224182407-113990325ea1
+	github.com/trogonengine/render v0.2.1-0.20261224211333-dfb2b5265c6a
 	github.com/trogonengine/text v0.1.2
 	github.com/trogonengine/trogon v0.3.1-0.20261224184836-eb6a1aec7a57
 	github.com/trogonengine/ui v0.0.0-20261224181037-f2d3c7070044
