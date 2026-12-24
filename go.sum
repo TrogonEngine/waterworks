@@ -66,8 +66,8 @@ github.com/trogonengine/shader v0.22.9-0.20261221153513-71211c0b575c h1:beU+Ip4+
 github.com/trogonengine/shader v0.22.9-0.20261221153513-71211c0b575c/go.mod h1:tR5IY0cqL53eEB949soepbo3reE009/Xd/W7OEhY2cY=
 github.com/trogonengine/text v0.1.1 h1:CB98f7dfU6w/s+tNm3pFAIlAACsAIr8yznUxXMWHcvs=
 github.com/trogonengine/text v0.1.1/go.mod h1:2D59Dw4LKN0ADKrNhSUzY9pMe8QW4zUHwAUwzElfq0c=
-github.com/trogonengine/trogon v0.1.2-0.20261223221740-137920b1f3ce h1:UBEAmHNcuEzVgctq99HaJfBseGASYwYFKV5fmml7IeI=
-github.com/trogonengine/trogon v0.1.2-0.20261223221740-137920b1f3ce/go.mod h1:n/9Y+uMXNCNbQhRVIn7NqQfoQwQN1ZfTOTuD90klAYs=
+github.com/trogonengine/trogon v0.1.2-0.20261224011717-66ff9176ca75 h1:S0Bt2T1Hv7HuVWwmck3CiU1aspxLdF5bDgSjfXnLypo=
+github.com/trogonengine/trogon v0.1.2-0.20261224011717-66ff9176ca75/go.mod h1:F03fhpqYMVwMQbevIqU3dGGADli9ys+4nRO4mZRyoW4=
 github.com/trogonengine/ui v0.0.0-20261221184452-d39a9c2061fd h1:FpkOQG15ceXLyXbprSJJl4G4mUw8g3hYBkq5p5DyrvA=
 github.com/trogonengine/ui v0.0.0-20261221184452-d39a9c2061fd/go.mod h1:/VFwM186+myY8yZZB/vTlhzrXDbKqR2nY+qgvGQid3c=
 github.com/trogonengine/ui/style v0.0.0-20261221184452-d39a9c2061fd h1:W4f4/m7pe3CR+kJgMCSLwpYaeimaIPhTegDXXgJKMxA=
