@@ -16,7 +16,7 @@ require (
 	github.com/qmuntal/gltf v0.29.0 // indirect
 	github.com/trogonengine/canvas v0.1.2-0.20261224125631-afc80b66bdf4 // indirect
 	github.com/trogonengine/goffi v0.6.9-0.20261221175308-7685795abdbd // indirect
-	github.com/trogonengine/gpu v0.1.1-0.20261224175106-2813c181e3c5 // indirect
+	github.com/trogonengine/gpu v0.1.1-0.20261225022158-2e8a436c7b51 // indirect
 	github.com/trogonengine/platform v0.56.1-0.20261224125420-cab86b5d3ad8 // indirect
 	github.com/trogonengine/shader v0.22.9-0.20261224174124-dcedd688f208 // indirect
 	github.com/trogonengine/ui/style v0.0.0-20261224131907-19f726f1ca1b // indirect
@@ -26,7 +26,7 @@ require (
 require (
 	github.com/go-gl/mathgl v1.2.0
 	github.com/trogonengine/audio v0.1.1-0.20261221181543-feb5eafed152
-	github.com/trogonengine/trogon v0.3.1-0.20261225024524-7d6a6fda1e9a
+	github.com/trogonengine/trogon v0.4.0
 	github.com/trogonengine/ui v0.0.0-20261224181037-f2d3c7070044
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
