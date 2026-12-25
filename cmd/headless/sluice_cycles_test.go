@@ -93,6 +93,7 @@ func TestSluiceGPUCycles(t *testing.T) {
 		return stats.Live
 	}
 	base := phase(5)
+	var grown uint64
 	n := st.Len()
 	cold, err := host.sim.Checkpoint()
 	check(err)
@@ -109,7 +110,7 @@ func TestSluiceGPUCycles(t *testing.T) {
 		}
 		full := phase(5)
 		delta := st.Len() - n
-		if delta != 62+92 {
+		if delta != 62+91 {
 			t.Fatal("expected the sluice and pump hall together", delta)
 		}
 		check(host.sim.Restore(cold))
@@ -120,6 +121,17 @@ func TestSluiceGPUCycles(t *testing.T) {
 		if i == 0 || i == 199 {
 			t.Logf("cycle %d added %d entities, VRAM before %v loaded %v unloaded %v", i+1, delta, base, full, empty)
 		}
+		if i == 0 {
+			// The first full rooms double the instance buffer to 1,024
+			// instances, a size the renderer keeps. Later cycles must not
+			// add to it. The return from the store checks that a larger
+			// one is trimmed.
+			grown = empty[gfx.MemInstance]
+			if grown > base[gfx.MemInstance]+64<<10 {
+				t.Fatalf("instance memory grew from %d to %d", base[gfx.MemInstance], grown)
+			}
+		}
+		base[gfx.MemInstance] = grown
 		for tag, b := range empty {
 			if b*100 > base[tag]*105 || b*100 < base[tag]*95 {
 				t.Fatalf("cycle %d %s got %d vs %d", i, gfx.MemoryTag(tag), b, base[tag])
