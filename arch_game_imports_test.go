@@ -15,8 +15,8 @@ package waterworks_test
 //
 // The lint stops accidents by cooperative agents. It is not a security
 // boundary: os.StartProcess, go:linkname, assembly and generated code all
-// get around an import list. This file is a guard file: agents cannot change
-// it (trogon/docs/agent-guards.md).
+// get around an import list. See
+// trogon/docs/agent-guards.md.
 
 import (
 	"bytes"
