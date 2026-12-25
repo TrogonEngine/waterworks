@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/render/null"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/render/null"
 )
 
 func TestAdvancedGraphicsRendererSettings(t *testing.T) {

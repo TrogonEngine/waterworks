@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/waterworks/cmd/internal/dbus/dbustest"
 )
 

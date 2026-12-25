@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/settings"
 )

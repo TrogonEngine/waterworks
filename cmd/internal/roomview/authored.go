@@ -3,10 +3,10 @@ package roomview
 import (
 	"bytes"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/world"
-	store "github.com/trogonengine/core/world"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	store "github.com/trogonengine/trogon/core/world"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

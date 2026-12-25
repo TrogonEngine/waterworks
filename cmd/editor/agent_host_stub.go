@@ -6,7 +6,7 @@ import (
 	"flag"
 	"log/slog"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 )
 
 // addAgentFlags registers nothing: the agent API is only in builds with

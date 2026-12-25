@@ -7,9 +7,9 @@ import (
 	"strings"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/world"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi/layout"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/game/rooms"

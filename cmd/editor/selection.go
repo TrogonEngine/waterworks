@@ -3,7 +3,7 @@ package main
 import (
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 )
 
 func (e *editor) pageSize() int {

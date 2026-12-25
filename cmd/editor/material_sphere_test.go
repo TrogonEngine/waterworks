@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/editor/browser"
-	widgets "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/editor/browser"
+	widgets "github.com/trogonengine/trogon/editor/ui"
 )
 
 func materialSphereFixture(t *testing.T) (*editor, *os.Root, browser.Item, browser.Item) {

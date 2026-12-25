@@ -5,8 +5,8 @@ package main
 import (
 	"uuid"
 
-	"github.com/trogonengine/agents/agentapi"
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/agents/agentapi"
+	"github.com/trogonengine/trogon/core"
 )
 
 // humanSelection answers agentapi.Config.HumanSelection: the rows marked

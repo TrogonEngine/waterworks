@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	diag "github.com/trogonengine/diagnostics"
+	diag "github.com/trogonengine/trogon/diagnostics"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 

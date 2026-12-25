@@ -16,16 +16,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/physics"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/core/contracts/world/worldtest"
-	"github.com/trogonengine/editor/browser"
-	"github.com/trogonengine/editor/inspector"
-	"github.com/trogonengine/editor/material"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/physics"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/core/contracts/world/worldtest"
+	"github.com/trogonengine/trogon/editor/browser"
+	"github.com/trogonengine/trogon/editor/inspector"
+	"github.com/trogonengine/trogon/editor/material"
 )
 
 // Run only on an isolated 1440x900 Xvfb display. The capture includes

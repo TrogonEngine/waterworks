@@ -119,7 +119,7 @@ An editor built with `-tags agentapi` lets an MCP client edit the open scene whi
 go run -tags agentapi ./cmd/editor -agent-socket /tmp/agent.sock -token-file tokens.json
 ```
 
-Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "…", "scopes": ["read", "capture", "edit:game/rooms/waterworks.scene"]}]}`, the last scope naming the open scene. Point the client at [`mcp-bridge`](https://github.com/TrogonEngine/agents/tree/main/cmd/mcp-bridge) with the same socket and token file.
+Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "…", "scopes": ["read", "capture", "edit:game/rooms/waterworks.scene"]}]}`, the last scope naming the open scene. Point the client at [`mcp-bridge`](https://github.com/TrogonEngine/trogon/tree/main/agents/cmd/mcp-bridge) with the same socket and token file.
 
 What the agent selects gets a halo with its name, and a change glows for a moment. While it works the viewport's border lights up, a bar says what it last did, and the agent trace lists each change. **Pause** on the bar holds every agent in the scene until you press **Resume**. The agent also sees what you selected, so you can say "make this bigger". Moves, turns and resizes are saved with the scene. Ctrl+Z takes back only your own edits; ask the agent to undo its own.
 

@@ -4,7 +4,7 @@ import (
 	"flag"
 	"fmt"
 
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/render"
 )
 
 // AntiAliasing registers the same override for all Waterworks render hosts.

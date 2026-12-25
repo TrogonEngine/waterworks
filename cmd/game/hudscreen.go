@@ -8,7 +8,7 @@ import (
 	"slices"
 	"time"
 
-	viewui "github.com/trogonengine/core/contracts/ui"
+	viewui "github.com/trogonengine/trogon/core/contracts/ui"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
 

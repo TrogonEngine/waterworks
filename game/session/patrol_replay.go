@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/trogonengine/navigation"
+	"github.com/trogonengine/trogon/navigation"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 

@@ -6,7 +6,7 @@ import (
 	"io/fs"
 	"syscall/js"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 	menu "github.com/trogonengine/waterworks/game/ui"

@@ -5,8 +5,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/ui"
-	toolkit "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	toolkit "github.com/trogonengine/trogon/editor/ui"
 )
 
 // Capture both passes without a GPU. Offset the panel so passing window

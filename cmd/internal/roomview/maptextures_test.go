@@ -5,7 +5,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/game/mapart"
 )
 

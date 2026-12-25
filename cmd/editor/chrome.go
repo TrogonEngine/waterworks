@@ -4,9 +4,9 @@ import (
 	"image"
 	"math"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/world"
 )
 
 func (r entry) icon() ui.EntityIcon {

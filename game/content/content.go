@@ -9,8 +9,8 @@
 package content
 
 import (
-	"github.com/trogonengine/assets/pak"
-	contract "github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/trogon/assets/pak"
+	contract "github.com/trogonengine/trogon/core/contracts/assets"
 )
 
 //go:generate go run ../internal/pakbake/gen

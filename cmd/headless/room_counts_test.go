@@ -8,13 +8,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/perf"
-	"github.com/trogonengine/core/contracts/world"
-	diag "github.com/trogonengine/diagnostics"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/perf"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	diag "github.com/trogonengine/trogon/diagnostics"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/session"
 )
 

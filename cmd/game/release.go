@@ -7,10 +7,10 @@ import (
 	"io/fs"
 	"time"
 
-	"github.com/trogonengine/core"
-	diag "github.com/trogonengine/diagnostics"
-	audio "github.com/trogonengine/mixer"
-	"github.com/trogonengine/render/window"
+	"github.com/trogonengine/trogon/core"
+	diag "github.com/trogonengine/trogon/diagnostics"
+	audio "github.com/trogonengine/trogon/mixer"
+	"github.com/trogonengine/trogon/render/window"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )

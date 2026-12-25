@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	runner "github.com/trogonengine/playtest"
+	runner "github.com/trogonengine/trogon/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"

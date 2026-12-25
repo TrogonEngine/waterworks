@@ -19,35 +19,35 @@
   ],
   "third_party": [
     {
-      "path": "github.com/trogonengine/text/fonts/Inter-Regular.ttf",
+      "path": "github.com/trogonengine/trogon/text/fonts/Inter-Regular.ttf",
       "source": "https://github.com/rsms/inter",
       "author": "The Inter Project Authors",
       "licence": "OFL-1.1",
       "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
     },
     {
-      "path": "github.com/trogonengine/text/fonts/Inter-Bold.ttf",
+      "path": "github.com/trogonengine/trogon/text/fonts/Inter-Bold.ttf",
       "source": "https://github.com/rsms/inter",
       "author": "The Inter Project Authors",
       "licence": "OFL-1.1",
       "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
     },
     {
-      "path": "github.com/trogonengine/text/fonts/NotoSansArabic.ttf",
+      "path": "github.com/trogonengine/trogon/text/fonts/NotoSansArabic.ttf",
       "source": "https://github.com/notofonts/arabic",
       "author": "The Noto Project Authors",
       "licence": "OFL-1.1",
       "sha256": "3fae4d7239d1faa55b234bda8091019a5251ff79df40d5e29367d84bed2a8138"
     },
     {
-      "path": "github.com/trogonengine/text/fonts/NotoSansDevanagari.ttf",
+      "path": "github.com/trogonengine/trogon/text/fonts/NotoSansDevanagari.ttf",
       "source": "https://github.com/notofonts/devanagari",
       "author": "The Noto Project Authors",
       "licence": "OFL-1.1",
       "sha256": "ffb0d05ef3d8e6d0c3d7c9380099127b003854242c11d0751b6a2e85e1f8f1b5"
     },
     {
-      "path": "github.com/trogonengine/text/fonts/NotoSansHebrew.ttf",
+      "path": "github.com/trogonengine/trogon/text/fonts/NotoSansHebrew.ttf",
       "source": "https://github.com/notofonts/hebrew",
       "author": "The Noto Project Authors",
       "licence": "OFL-1.1",

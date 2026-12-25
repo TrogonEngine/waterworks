@@ -1,7 +1,7 @@
 package roomview
 
 import (
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi"
 )
 

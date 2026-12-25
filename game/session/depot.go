@@ -10,11 +10,11 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/physics"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/core/script"
-	"github.com/trogonengine/navigation"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/physics"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/core/script"
+	"github.com/trogonengine/trogon/navigation"
 	"github.com/trogonengine/waterworks/game/objective"
 	"github.com/trogonengine/waterworks/game/rooms"
 )

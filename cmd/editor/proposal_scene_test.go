@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/trogonengine/agents/proposal"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/editor/inspector"
+	"github.com/trogonengine/trogon/agents/proposal"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/editor/inspector"
 )
 
 func selectedProposalBlock(t *testing.T) (*editor, proposalTarget) {

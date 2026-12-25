@@ -7,7 +7,7 @@ import (
 	"image"
 	"os"
 
-	"github.com/trogonengine/editor/uiscreen"
+	"github.com/trogonengine/trogon/editor/uiscreen"
 	"github.com/trogonengine/ui/screen"
 	"github.com/trogonengine/waterworks/cmd/internal/gamelook"
 )

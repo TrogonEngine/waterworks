@@ -3,7 +3,7 @@ package roomview
 import (
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
