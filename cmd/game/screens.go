@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	viewui "github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/text/shape"
+	viewui "github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/text/shape"
 	"github.com/trogonengine/ui/event"
 	"github.com/trogonengine/ui/geometry"
 	"github.com/trogonengine/ui/offscreen"

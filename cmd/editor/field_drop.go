@@ -4,8 +4,8 @@ import (
 	"image"
 	"slices"
 
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/editor/browser"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/editor/browser"
 )
 
 // Capture the card itself, never its index in a changing browser page.

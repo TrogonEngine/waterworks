@@ -7,12 +7,12 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/perf"
-	diag "github.com/trogonengine/diagnostics"
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/render/null"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/perf"
+	diag "github.com/trogonengine/trogon/diagnostics"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/render/null"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

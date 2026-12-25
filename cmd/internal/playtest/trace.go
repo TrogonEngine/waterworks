@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	runner "github.com/trogonengine/playtest"
+	runner "github.com/trogonengine/trogon/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"
 )

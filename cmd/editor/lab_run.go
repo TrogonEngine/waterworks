@@ -10,9 +10,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/trogonengine/agents/proposal"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/agents/proposal"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/cmd/internal/traversal"
 	"github.com/trogonengine/waterworks/game/rooms"

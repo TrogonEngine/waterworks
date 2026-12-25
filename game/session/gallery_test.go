@@ -7,7 +7,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/trogonengine/core/script"
+	"github.com/trogonengine/trogon/core/script"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

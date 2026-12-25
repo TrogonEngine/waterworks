@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/gfx"
-	base "github.com/trogonengine/render/testscene"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	base "github.com/trogonengine/trogon/render/testscene"
 	"github.com/trogonengine/waterworks/game/rooms"
 )
 

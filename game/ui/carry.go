@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/trogonengine/core/contracts/ui"
+import "github.com/trogonengine/trogon/core/contracts/ui"
 
 // What the HUD shows in the player's hands.
 const (

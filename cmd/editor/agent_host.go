@@ -28,10 +28,10 @@ import (
 	"path/filepath"
 	"uuid"
 
-	"github.com/trogonengine/agents/agentapi"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/editor/document"
-	collision "github.com/trogonengine/physics"
+	"github.com/trogonengine/trogon/agents/agentapi"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/editor/document"
+	collision "github.com/trogonengine/trogon/physics"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 

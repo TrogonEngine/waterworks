@@ -3,7 +3,7 @@ package roomview
 import (
 	"testing"
 
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core/contracts/world"
 )
 
 func TestDoorSignalSilhouettes(t *testing.T) {

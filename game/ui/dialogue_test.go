@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/trogonengine/core"
-	panel "github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon/core"
+	panel "github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"

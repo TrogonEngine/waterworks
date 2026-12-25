@@ -9,11 +9,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/render/wgpu"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/render/wgpu"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 

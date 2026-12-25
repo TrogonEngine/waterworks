@@ -11,10 +11,10 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 	"uuid"
 
-	"github.com/trogonengine/assets"
-	"github.com/trogonengine/core"
-	contract "github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/trogon/assets"
+	"github.com/trogonengine/trogon/core"
+	contract "github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/physics"
 	"github.com/trogonengine/waterworks/game/objective"
 	"github.com/trogonengine/waterworks/game/rooms"
 )

@@ -4,9 +4,9 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/editor/inspector"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/editor/inspector"
 )
 
 type fieldScrub struct {

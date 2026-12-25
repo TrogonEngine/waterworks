@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/platform"
 	"github.com/trogonengine/ui/hot"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )
