@@ -6,10 +6,10 @@ import (
 	"image"
 	"unicode"
 
-	"github.com/trogonengine/agents/proposal"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/agents/proposal"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 )
 

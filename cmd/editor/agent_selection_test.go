@@ -14,8 +14,8 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/agent"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/agent"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/cmd/internal/agenthost"
 )
 

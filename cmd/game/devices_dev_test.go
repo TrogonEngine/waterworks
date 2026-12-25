@@ -6,7 +6,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/platform"
 	"github.com/trogonengine/waterworks/game/session"
 	menu "github.com/trogonengine/waterworks/game/ui"
 )

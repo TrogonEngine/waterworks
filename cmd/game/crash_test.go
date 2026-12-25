@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	diag "github.com/trogonengine/diagnostics"
+	"github.com/trogonengine/trogon/core"
+	diag "github.com/trogonengine/trogon/diagnostics"
 	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/game/save"
 	"github.com/trogonengine/waterworks/game/session"

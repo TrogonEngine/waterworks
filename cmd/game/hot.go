@@ -9,8 +9,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/render/window"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/render/window"
 	"github.com/trogonengine/ui/hot"
 	"github.com/trogonengine/waterworks/game/save"
 	menu "github.com/trogonengine/waterworks/game/ui"

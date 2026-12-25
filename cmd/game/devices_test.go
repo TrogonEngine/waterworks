@@ -8,9 +8,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
 	"github.com/trogonengine/waterworks/game/save"

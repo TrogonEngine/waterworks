@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	contract "github.com/trogonengine/core/contracts/ui"
+	contract "github.com/trogonengine/trogon/core/contracts/ui"
 )
 
 // TestDocumentRTL lays out a book page in Arabic and Hebrew through the

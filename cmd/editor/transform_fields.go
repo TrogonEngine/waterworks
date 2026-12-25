@@ -1,9 +1,9 @@
 package main
 
 import (
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/editor/inspector"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/editor/inspector"
 )
 
 func (t tool) transformField() core.FieldSchema {

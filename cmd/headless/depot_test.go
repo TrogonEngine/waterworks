@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 )
 
 // Room 7: with all sixty tenders awake in view, the skinned palettes stay

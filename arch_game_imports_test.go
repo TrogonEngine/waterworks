@@ -58,15 +58,15 @@ type gameModule struct {
 // gameModules lists the modules game/ may import, taken from what it imports
 // today. A module covers all of its packages.
 var gameModules = map[string]gameModule{
-	"github.com/go-gl/mathgl":            {why: "vector math, the type contracts/ use"},
-	"github.com/trogonengine/core":       {why: "Tier 0 and the contracts: App, world, scripts, components"},
-	"github.com/trogonengine/animation":  {why: "animation playback the characters drive"},
-	"github.com/trogonengine/physics":    {why: "the physics simulation gameplay queries"},
-	"github.com/trogonengine/navigation": {why: "path finding for characters"},
-	"github.com/trogonengine/assets":     {why: "the bake library, for the bake tools under game/internal"},
-	"github.com/trogonengine/editor":     {why: "editor documents, merge and null UI, to test rooms and the UI", testOnly: true},
-	"github.com/trogonengine/mixer":      {why: "offline mixing and null output in sound tests", testOnly: true},
-	"github.com/trogonengine/text":       {why: "localized UI and input tests", testOnly: true},
+	"github.com/go-gl/mathgl":                   {why: "vector math, the type contracts/ use"},
+	"github.com/trogonengine/trogon/core":       {why: "Tier 0 and the contracts: App, world, scripts, components"},
+	"github.com/trogonengine/trogon/animation":  {why: "animation playback the characters drive"},
+	"github.com/trogonengine/trogon/physics":    {why: "the physics simulation gameplay queries"},
+	"github.com/trogonengine/trogon/navigation": {why: "path finding for characters"},
+	"github.com/trogonengine/trogon/assets":     {why: "the bake library, for the bake tools under game/internal"},
+	"github.com/trogonengine/trogon/editor":     {why: "editor documents, merge and null UI, to test rooms and the UI", testOnly: true},
+	"github.com/trogonengine/trogon/mixer":      {why: "offline mixing and null output in sound tests", testOnly: true},
+	"github.com/trogonengine/trogon/text":       {why: "localized UI and input tests", testOnly: true},
 }
 
 // gameImportException lets one file import one package the rules deny.
@@ -78,7 +78,7 @@ type gameImportException struct {
 // gameImportExceptions names the files that may import a denied package,
 // with the reason. Each entry must still be needed.
 var gameImportExceptions = map[gameImportException]string{
-	{"game/components/components_test.go", "os/exec"}: "runs `go list -m` to find core's directory for the schema-lock check",
+	{"game/components/components_test.go", "os/exec"}: "runs `go list` to find core's directory for the schema-lock check",
 	{"game/autopilot/scenario_test.go", "reflect"}:    "reflect.DeepEqual compares a scenario before and after a round trip",
 }
 
@@ -122,8 +122,8 @@ func TestGameImportRulesCatchViolations(t *testing.T) {
 	}{
 		{"standard library", gameFile{rel: "game/x/x.go", imports: []string{"fmt", "math", "encoding/json", "os"}}, ""},
 		{"own module", gameFile{rel: "game/x/x.go", imports: []string{modulePath + "/game/session"}}, ""},
-		{"engine module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/core/contracts/world"}}, ""},
-		{"test-only module from a test", gameFile{rel: "game/x/x_test.go", test: true, imports: []string{"github.com/trogonengine/editor/merge"}}, ""},
+		{"engine module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/trogon/core/contracts/world"}}, ""},
+		{"test-only module from a test", gameFile{rel: "game/x/x_test.go", test: true, imports: []string{"github.com/trogonengine/trogon/editor/merge"}}, ""},
 		{"os/exec", gameFile{rel: "game/x/x.go", imports: []string{"os/exec"}}, `"os/exec": starts processes`},
 		{"net subpackage", gameFile{rel: "game/x/x.go", imports: []string{"net/http"}}, `"net/http": opens network connections`},
 		{"unsafe", gameFile{rel: "game/x/x.go", imports: []string{"unsafe"}}, "bypasses memory safety"},
@@ -132,8 +132,8 @@ func TestGameImportRulesCatchViolations(t *testing.T) {
 		{"reflect in a test", gameFile{rel: "game/x/x_test.go", test: true, imports: []string{"reflect"}}, `"reflect"`},
 		{"cgo", gameFile{rel: "game/x/x.go", imports: []string{"C"}}, "CGO_ENABLED=0"},
 		{"denied match is by path element", gameFile{rel: "game/x/x.go", imports: []string{"network/x"}}, ""},
-		{"test-only module from production", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/text"}},
-			"only test files may import github.com/trogonengine/text"},
+		{"test-only module from production", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/trogon/text"}},
+			"only test files may import github.com/trogonengine/trogon/text"},
 		{"unlisted module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/gpu"}}, "not on the game/ import allowlist"},
 		{"module prefix is not a module", gameFile{rel: "game/x/x.go", imports: []string{"github.com/trogonengine/corex"}}, "not on the game/ import allowlist"},
 		{"exception for its file", gameFile{rel: "game/components/components_test.go", test: true, imports: []string{"os/exec"}}, ""},

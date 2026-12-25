@@ -5,8 +5,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/trogonengine/text"
-	"github.com/trogonengine/text/fonts"
+	"github.com/trogonengine/trogon/text"
+	"github.com/trogonengine/trogon/text/fonts"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"golang.org/x/image/font/sfnt"
 )

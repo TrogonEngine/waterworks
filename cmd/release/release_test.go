@@ -25,7 +25,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/assets"
 	"github.com/trogonengine/waterworks/game/content"
 	"github.com/trogonengine/waterworks/game/settings"
 )

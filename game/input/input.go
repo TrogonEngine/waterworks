@@ -5,7 +5,7 @@ package input
 import (
 	_ "embed"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 )
 
 //go:embed actions.json
