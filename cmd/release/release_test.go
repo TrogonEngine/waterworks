@@ -696,3 +696,20 @@ func TestReproducibleRelease(t *testing.T) {
 		t.Error("the archives differ")
 	}
 }
+
+func TestNativeReleaseToolchain(t *testing.T) {
+	dir := t.TempDir()
+	for _, pin := range []string{"go1.27.1", "go1.27.2", ""} {
+		if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.com/test\ntoolchain "+pin+"\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		got, err := pinnedToolchain(dir)
+		if pin == "go1.27.1" {
+			if err != nil || got != "go1.27.5-trogon13" {
+				t.Fatalf("release compiler = %q, %v", got, err)
+			}
+		} else if err == nil {
+			t.Errorf("accepted unsupported bootstrap %q", pin)
+		}
+	}
+}

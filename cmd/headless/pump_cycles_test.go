@@ -25,8 +25,8 @@ import (
 // This is a level restart, complementary to the per-room body cycles.
 func TestPumpGPUCycles(t *testing.T) { pumpCycles(t, false) }
 
-// Rewind a single live world between two points with the sluice active:
-// the running pumps and the entry hall after the north door closes.
+// Rewind one world through the running pumps and the entry hall with
+// the north door open, then closed. Keep the sluice active throughout.
 func TestPumpViewCycles(t *testing.T) { pumpCycles(t, true) }
 
 func pumpCycles(t *testing.T, isolated bool) {
@@ -102,21 +102,37 @@ func pumpCycles(t *testing.T, isolated bool) {
 				t.Fatal("stream did not settle")
 			}
 			check(r.ReadView(0, pixels))
-
 		}
 		// The route capture left the hall loaded. Start every measured
 		// cycle, including the first, from the same unloaded presentation.
 		draw()
 		baseline := st.Len()
-		var reference [2][32]byte
-		var counts [2]int
+		// At the pump checkpoint the depot replaces the yard. Compare the
+		// open and closed entry views to isolate the pump hall itself.
+		phases := [...]session.Checkpoint{full, open, cold}
+		residents := [...]roomview.Parts{
+			roomview.PartSluice | roomview.PartDepot | roomview.PartPumps,
+			roomview.PartSluice | roomview.PartYard | roomview.PartPumps,
+			roomview.PartSluice | roomview.PartYard,
+		}
+		// Prime all three presentations before recording pixel references.
+		// The initial route capture has never streamed the depot back in.
+		for _, cp := range phases {
+			check(host.sim.Restore(cp))
+			draw()
+		}
+		var reference [3][32]byte
+		var counts [3]int
 		cycle = func(i int) {
-			for j, cp := range [...]session.Checkpoint{full, cold} {
+			for j, cp := range phases {
 				check(host.sim.Restore(cp))
 				if !host.sim.SluiceActive() || (j == 0 && host.sim.Hash() != hash) {
 					t.Fatal("unexpected rewind", i, j)
 				}
 				draw()
+				if got := host.view.Resident(); got != residents[j] {
+					t.Fatalf("cycle %d phase %d resident %b, want %b", i+1, j, got, residents[j])
+				}
 				digest := sha256.Sum256(pixels)
 				if i == 0 {
 					reference[j] = digest
@@ -127,9 +143,12 @@ func pumpCycles(t *testing.T, isolated bool) {
 				}
 			}
 			if i == 0 {
-				active, absent := reference[0], reference[1]
-				t.Logf("room 3 active/absent entities %v images %x %x", counts, active, absent)
-				if counts[1] != baseline || counts[0]-counts[1] != 91 || active == absent {
+				active, absent := reference[0], reference[2]
+				t.Logf("pump hall, open entry and closed entry entities %v images %x %x", counts, active, absent)
+				if counts[0]-counts[1] != 204 || active == absent || active == reference[1] {
+					t.Fatal("expected depot to replace yard and add 204 net entities")
+				}
+				if counts[2] != baseline || counts[1]-counts[2] != 91 || reference[1] == absent {
 					t.Fatal("expected 56 authored meshes, 12 window and roof parts, 9 valve parts, analyser, socket and 12 pump parts")
 				}
 			}
@@ -166,26 +185,42 @@ func pumpCycles(t *testing.T, isolated bool) {
 			host.sim = nil
 		}
 	}
-	for i := range cycles {
-		cycle(i)
+	// The first world rebuilds prime the Vulkan allocator and the command
+	// encoder pools. Run an extra sampling interval before measuring heap
+	// drift. Check the route hash and live VRAM from the very first frame.
+	warmup := 0
+	if !isolated {
+		warmup = 25
+	}
+	for iteration := range warmup + cycles {
+		cycle(iteration)
 		stats := r.Stats().Memory
 		if stats.Total == 0 || stats.Total != stats.Live.Total() {
 			t.Fatal("untracked VRAM", stats)
 		}
-		if i == 0 {
+		if iteration == 0 {
 			initial = stats.Live
 		}
-		x := float64(i) - float64(cycles-1)/2
-		xx += x * x
 		for tag, n := range stats.Live {
 			if n*100 > initial[tag]*101 || n*100 < initial[tag]*99 {
-				t.Fatalf("cycle %d %s %d vs %d", i+1, gfx.MemoryTag(tag), n, initial[tag])
+				t.Fatalf("cycle %d %s %d vs %d", iteration+1, gfx.MemoryTag(tag), n, initial[tag])
 			}
-			slopes[tag] += x * float64(n)
 		}
 		runtime.GC()
 		runtime.GC()
 		runtime.ReadMemStats(&mem)
+		if iteration < warmup {
+			if iteration == 0 || iteration+1 == warmup {
+				t.Logf("warmup %d heap %d VRAM %v", iteration+1, mem.HeapAlloc, stats.Live)
+			}
+			continue
+		}
+		i := iteration - warmup
+		x := float64(i) - float64(cycles-1)/2
+		xx += x * x
+		for tag, n := range stats.Live {
+			slopes[tag] += x * float64(n)
+		}
 		heap[i] = float64(mem.HeapAlloc)
 		xy += x * heap[i]
 		if i == 0 || (i+1)%25 == 0 {

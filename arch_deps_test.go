@@ -42,6 +42,8 @@ var crossTargets = []string{
 // cgo bindings an agent might reach for. A module is matched with its
 // subpaths, so github.com/go-gl/glfw covers github.com/go-gl/glfw/v3.3.
 var moduleDenylist = map[string]string{
+	"github.com/trogonengine/goffi":       "external provider replaced by runtime/native",
+	"github.com/go-webgpu/goffi":          "external provider replaced by runtime/native",
 	"github.com/go-webgpu/webgpu":         "wgpu-native bindings, the backend of gogpu's banned -tags rust build",
 	"github.com/cogentcore/webgpu":        "wgpu-native bindings: a bundled native library",
 	"github.com/rajveermalviya/go-webgpu": "wgpu-native bindings through cgo",
@@ -80,16 +82,7 @@ func TestDependencyGraph(t *testing.T) {
 			}
 			var v []string
 			if cgo {
-				if strings.HasPrefix(target, "linux/") {
-					// When the probe enables cgo on Linux, goffi swaps its
-					// pure Go loader for dl_cgo.go. Check both graphs. Only
-					// that exact probe-only file may disappear in the second.
-					v = checkNoCgo(slices.DeleteFunc(pkgs, probeLoader))
-					shipped := listDeps(t, target, true, []string{"-tags=goffi_dynimport"}, mains...)
-					v = append(v, checkNoCgo(shipped)...)
-				} else {
-					v = checkNoCgo(pkgs)
-				}
+				v = checkNoCgo(pkgs)
 			} else {
 				v = checkDenylist(pkgs)
 			}
@@ -100,36 +93,10 @@ func TestDependencyGraph(t *testing.T) {
 	}
 }
 
-func probeLoader(p depPackage) bool {
-	const mod = "github.com/trogonengine/goffi"
-	// Go may qualify a package with the main package it is built for.
-	path, _, _ := strings.Cut(p.ImportPath, " [")
-	return p.Module != nil && p.Module.Path == mod && path == mod+"/internal/dl" &&
-		slices.Equal(p.CgoFiles, []string{"dl_cgo.go"})
-}
-
 // TestDependencyRulesCatchViolations proves each dependency rule fires.
 func TestDependencyRulesCatchViolations(t *testing.T) {
 	mod := func(p string) *struct{ Path, Version string } {
 		return &struct{ Path, Version string }{Path: p, Version: "v1.0.0"}
-	}
-	const goffi = "github.com/trogonengine/goffi"
-	loader := depPackage{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}}
-	if !probeLoader(loader) || len(checkNoCgo([]depPackage{loader})) != 1 {
-		t.Error("only the default cgo probe may use the alternate goffi loader")
-	}
-	loader.ImportPath += " [github.com/trogonengine/waterworks/cmd/game]"
-	if !probeLoader(loader) {
-		t.Error("qualified loader was not recognized")
-	}
-	for _, p := range []depPackage{
-		{ImportPath: goffi + "/internal/dl", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go", "another.go"}},
-		{ImportPath: goffi + "/other", Module: mod(goffi), CgoFiles: []string{"dl_cgo.go"}},
-		{ImportPath: goffi + "/internal/dl", Module: mod("example.com/other"), CgoFiles: []string{"dl_cgo.go"}},
-	} {
-		if probeLoader(p) {
-			t.Errorf("unrelated cgo imports escaped the probe: %v", p)
-		}
 	}
 	tests := []struct {
 		name string
@@ -137,6 +104,8 @@ func TestDependencyRulesCatchViolations(t *testing.T) {
 		cgo  string // substring of the cgo rule's single violation; "" for none
 		deny string // the same for the denylist rule
 	}{
+		{"Trogon GoFFI", depPackage{ImportPath: "github.com/trogonengine/goffi/ffi", Module: mod("github.com/trogonengine/goffi")}, "", "on the denylist"},
+		{"webgpu GoFFI", depPackage{ImportPath: "github.com/go-webgpu/goffi/ffi", Module: mod("github.com/go-webgpu/goffi")}, "", "on the denylist"},
 		{"standard library with cgo", depPackage{ImportPath: "net", Standard: true, CgoFiles: []string{"cgo_linux.go"}}, "", ""},
 		{"pure third party", depPackage{ImportPath: "github.com/gogpu/wgpu", Module: mod("github.com/gogpu/wgpu")}, "", ""},
 		{"third party with cgo", depPackage{ImportPath: "github.com/x/y", Module: mod("github.com/x/y"), CgoFiles: []string{"c.go"}},

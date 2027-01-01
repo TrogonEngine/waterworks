@@ -54,9 +54,8 @@ const (
 // reviewed change. No package of the module imports unsafe today.
 var unsafeAllowlist = map[string]string{}
 
-// ffiModules are the modules that call foreign code without cgo: goffi, the
-// FFI layer under gogpu, and purego, the one under oto.
-var ffiModules = []string{"github.com/trogonengine/goffi", "github.com/ebitengine/purego"}
+// ffiModules identifies native bridges subject to the plugin allowlist.
+var ffiModules = []string{"runtime/native", "github.com/go-webgpu/goffi", "github.com/trogonengine/goffi", "github.com/ebitengine/purego"}
 
 // ffiAllowlist names the packages that may import an FFI module, with the
 // reason. Only Tier 2 platform plugins (under plugins/) may be listed. No
