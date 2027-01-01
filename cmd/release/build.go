@@ -130,7 +130,9 @@ func compile(ctx context.Context, root, bin, toolchain string, flags ...string) 
 	return buildinfo.ReadFile(bin)
 }
 
-// pinnedToolchain returns the toolchain line of root's go.mod.
+// pinnedToolchain pairs the go.mod bootstrap version with the exact
+// Trogon release compiler built by CI. Asking the Go driver for the
+// bootstrap version here would switch away from runtime/native.
 func pinnedToolchain(root string) (string, error) {
 	b, err := os.ReadFile(filepath.Join(root, "go.mod"))
 	if err != nil {
@@ -138,7 +140,10 @@ func pinnedToolchain(root string) (string, error) {
 	}
 	for line := range strings.Lines(string(b)) {
 		if f := strings.Fields(line); len(f) == 2 && f[0] == "toolchain" {
-			return f[1], nil
+			if f[1] != "go1.27.1" {
+				return "", fmt.Errorf("no pinned Trogon Go compiler for bootstrap %s", f[1])
+			}
+			return "go1.27.5-trogon13", nil
 		}
 	}
 	return "", errors.New("go.mod pins no toolchain")
@@ -162,7 +167,7 @@ func checkBuild(info *debug.BuildInfo, toolchain string, allowModified bool) err
 		errs = append(errs, fmt.Errorf("built %s", info.Path))
 	}
 	if info.GoVersion != toolchain {
-		errs = append(errs, fmt.Errorf("built with %s, go.mod pins %s", info.GoVersion, toolchain))
+		errs = append(errs, fmt.Errorf("built with %s, release requires %s", info.GoVersion, toolchain))
 	}
 	want := map[string]string{
 		"-buildmode": "exe", "-compiler": "gc", "-pgo": "default.pgo", "-trimpath": "true", "CGO_ENABLED": "0",
