@@ -32,6 +32,8 @@ jobs:
         with:
           go-version: '1.27.1'
           cache: false
+      - name: Build Trogon Go from pinned source
+        uses: TrogonEngine/trogon-go/trogon@236ccc7ed9e2e141f4d59c4b33043469541f84d8
       - name: Run 1,000 seeds per route and check scenario mutations
         if: github.event_name != 'pull_request'
         run: |
@@ -84,4 +86,6 @@ jobs:
         with:
           go-version: '1.27.1'
           cache: false
+      - name: Build Trogon Go from pinned source
+        uses: TrogonEngine/trogon-go/trogon@236ccc7ed9e2e141f4d59c4b33043469541f84d8
       - uses: TrogonEngine/trogon/.github/actions/guard@d2bb444847ccad37be1fd5c523e9fc0863f709cf

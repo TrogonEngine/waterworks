@@ -16,11 +16,10 @@ require (
 	github.com/trogonengine/audio3d v0.1.0 // indirect
 	github.com/trogonengine/canvas v0.1.1 // indirect
 	github.com/trogonengine/characters v0.1.0 // indirect
-	github.com/trogonengine/goffi v0.6.9-0.20261221175308-7685795abdbd // indirect
-	github.com/trogonengine/gpu v0.1.0 // indirect
+	github.com/trogonengine/gpu v0.2.0-native.1 // indirect
 	github.com/trogonengine/mods v0.1.0 // indirect
-	github.com/trogonengine/platform v0.56.1-0.20261221183326-d3a4de2cb7ef // indirect
-	github.com/trogonengine/shader v0.22.9-0.20261221153513-71211c0b575c // indirect
+	github.com/trogonengine/platform v0.57.0-native.1 // indirect
+	github.com/trogonengine/shader v0.22.9-0.20261224184219-0667a3184d7b // indirect
 	github.com/trogonengine/ui/style v0.0.0-20261221184452-d39a9c2061fd // indirect
 )
 
@@ -29,7 +28,7 @@ require (
 	github.com/trogonengine/agents v0.1.0
 	github.com/trogonengine/animation v0.1.0
 	github.com/trogonengine/assets v0.1.0
-	github.com/trogonengine/audio v0.1.1-0.20261221181543-feb5eafed152
+	github.com/trogonengine/audio v0.2.0-native.1
 	github.com/trogonengine/core v0.1.0
 	github.com/trogonengine/diagnostics v0.1.0
 	github.com/trogonengine/editor v0.1.0
@@ -45,4 +44,12 @@ require (
 	golang.org/x/image v0.45.0
 	golang.org/x/sys v0.47.0
 	golang.org/x/text v0.41.0
+)
+
+exclude github.com/go-webgpu/goffi v0.6.9
+
+exclude (
+	github.com/trogonengine/goffi v0.6.9-0.20261215015804-0008ff855f52
+	github.com/trogonengine/goffi v0.6.9-0.20261216030932-c763cf27edd2
+	github.com/trogonengine/goffi v0.6.9-0.20261221175308-7685795abdbd
 )
