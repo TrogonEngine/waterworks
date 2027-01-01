@@ -9,17 +9,17 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 )
 
 // Transparent areas must preserve the scene. A half fade is blended
 // after tone mapping in linear space, then encoded for the surface.
 func TestGoldenHUDFade(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			check := func(err error) {
 				t.Helper()

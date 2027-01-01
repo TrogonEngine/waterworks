@@ -5,7 +5,7 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 )
 
 // The grid only sends segments the camera can see, and still sends the

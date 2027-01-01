@@ -57,7 +57,8 @@ The times are first runs on a software driver with other work on the machine. Th
 
 | System | Result |
 | --- | --- |
-| Windows amd64, macOS | The code compiles. Never started; no packages exist |
+| Windows amd64 | Packages exist. `-version` and `-print-paths` run under Wine 11.23. Never played on Windows |
+| macOS | The code compiles. Never started; no packages exist |
 | Linux arm64 | The code compiles. Never started |
 | CPUs | Any amd64. The release is built for the first level (`GOAMD64=v1`) |
 

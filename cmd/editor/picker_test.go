@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
-	widgets "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	widgets "github.com/trogonengine/trogon/editor/ui"
 )
 
 func TestScenePicker(t *testing.T) {

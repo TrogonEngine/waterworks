@@ -10,8 +10,8 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/trogonengine/assets/bake"
-	"github.com/trogonengine/assets/pak"
+	"github.com/trogonengine/trogon/assets/bake"
+	"github.com/trogonengine/trogon/assets/pak"
 )
 
 // Write bakes every source under root (the repository's assets/) with a

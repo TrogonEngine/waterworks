@@ -7,8 +7,8 @@ import (
 
 	"github.com/trogonengine/ui/widget"
 
-	"github.com/trogonengine/core"
-	viewui "github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core"
+	viewui "github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 	menu "github.com/trogonengine/waterworks/game/ui"

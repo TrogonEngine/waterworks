@@ -24,8 +24,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core/contracts/agent"
-	"github.com/trogonengine/render/testscene"
+	"github.com/trogonengine/trogon/core/contracts/agent"
+	"github.com/trogonengine/trogon/render/testscene"
 )
 
 // Token is the builder agent's token in every host test.
@@ -83,7 +83,7 @@ func Build(t testing.TB, out, pkg, tags string) {
 func BuildBridge(t testing.TB, dir string) string {
 	t.Helper()
 	bin := filepath.Join(dir, "mcp-bridge")
-	Build(t, bin, "github.com/trogonengine/agents/cmd/mcp-bridge", "")
+	Build(t, bin, "github.com/trogonengine/trogon/agents/cmd/mcp-bridge", "")
 	return bin
 }
 

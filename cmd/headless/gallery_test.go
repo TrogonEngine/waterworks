@@ -9,13 +9,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 
 func TestGoldenGallerySwitches(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan for gallery captures")
 	}
 	f, err := os.Open("../../testdata/scenarios/refgame/gallery.json")

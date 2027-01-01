@@ -4,7 +4,7 @@ import (
 	"image"
 	"math"
 
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 )
 
 // The overlay uses logical coordinates. Round each edge once in the

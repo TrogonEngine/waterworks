@@ -4,12 +4,12 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/editor/document"
 )
 
 func TestInspectorLightComponents(t *testing.T) {

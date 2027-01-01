@@ -3,7 +3,7 @@ package ui
 import (
 	"strconv"
 
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 

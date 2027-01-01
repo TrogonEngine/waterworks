@@ -13,9 +13,9 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/autopilot"
 )
 
@@ -25,7 +25,7 @@ import (
 // occlusion culling.
 func TestGoldenStoreMeshletCulling(t *testing.T) {
 	const w, h = 1280, 720
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}
@@ -96,7 +96,7 @@ func TestGoldenStoreMeshletCulling(t *testing.T) {
 // second view may have them, beside the sample on both sides.
 func TestGoldenStoreFocus(t *testing.T) {
 	const w, h = 1280, 720
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

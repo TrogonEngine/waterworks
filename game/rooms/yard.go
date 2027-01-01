@@ -7,8 +7,8 @@ import (
 	"github.com/go-gl/mathgl/mgl32"
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 )
 
 // # Room 8: the reservoir yard

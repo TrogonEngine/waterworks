@@ -11,10 +11,10 @@ import (
 	"time"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/session"
 )
 
@@ -41,7 +41,7 @@ const (
 // four fixed cameras, each facing one board from the gallery's middle,
 // count every chase frame.
 func TestGoldenGalleryFlashes(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	player := flashRun(t, "gallery", -1)
@@ -121,7 +121,7 @@ func TestGoldenPlaythroughFlashes(t *testing.T) {
 	if testing.Short() {
 		t.Skip("draws every tick of the playthrough")
 	}
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	all := flashRun(t, "playthrough", -1)

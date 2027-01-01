@@ -3,10 +3,10 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/editor/document"
 )
 
 // TestEditorHumanUndoSkipsAgent is the M5 exit gate against the live

@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
 )
 
 // pressKey sends a key press through the editor's input path, as the window

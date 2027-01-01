@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
-	"github.com/trogonengine/editor/document"
-	"github.com/trogonengine/editor/merge"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	"github.com/trogonengine/trogon/editor/document"
+	"github.com/trogonengine/trogon/editor/merge"
 )
 
 type conflictView struct {

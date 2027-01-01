@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
 )
 
 // Interrupt normal editing after a background checkpoint, or Save All

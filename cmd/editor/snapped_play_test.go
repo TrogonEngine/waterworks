@@ -7,9 +7,9 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/world"
 )
 
 // Drive a picked edit through both exits from Play. The preview uses generated

@@ -7,12 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/world"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
 )
@@ -21,7 +21,7 @@ import (
 // Use two real session positions to drive the same streaming queue as Play.
 // Only the view cycles here, not the simulation or a full door traversal.
 func TestStoreGPUCycles(t *testing.T) {
-	if testing.Short() || !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if testing.Short() || !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("200 cycles require GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

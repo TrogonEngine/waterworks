@@ -3,13 +3,13 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 )
 
 // Room 7: with all sixty tenders awake in view, the skinned palettes stay
 // within the 64 budget and the joint buffer never overflows.
 func TestGoldenDepotSkinned(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

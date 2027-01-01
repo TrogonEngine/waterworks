@@ -14,9 +14,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	widgets "github.com/trogonengine/editor/ui"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	widgets "github.com/trogonengine/trogon/editor/ui"
 )
 
 // Input recording, replay and probes for the shell checks (M4a.16): a live

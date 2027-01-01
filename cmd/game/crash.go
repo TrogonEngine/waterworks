@@ -18,9 +18,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/perf"
-	diag "github.com/trogonengine/diagnostics"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/perf"
+	diag "github.com/trogonengine/trogon/diagnostics"
 	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/game/session"
 )

@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core/contracts/agent"
+	"github.com/trogonengine/trogon/core/contracts/agent"
 	"github.com/trogonengine/waterworks/cmd/internal/agenthost"
 )
 

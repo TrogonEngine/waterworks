@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	a "github.com/trogonengine/core/contracts/audio"
-	audio "github.com/trogonengine/mixer"
+	a "github.com/trogonengine/trogon/core/contracts/audio"
+	audio "github.com/trogonengine/trogon/mixer"
 )
 
 // Re-exec before loading libpulse. With cgo disabled the native library

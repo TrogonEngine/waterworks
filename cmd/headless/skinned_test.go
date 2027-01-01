@@ -7,14 +7,14 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 )
 
 func TestGoldenSkinned(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			r := renderGolden(t, backend, goldenCase{scene: "m3-skinned", width: 320, height: 180})
 			if r == nil {

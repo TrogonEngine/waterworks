@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/game/session"
 )
 
@@ -56,7 +56,7 @@ func TestGoldenAnimationEvents(t *testing.T) {
 		return events
 	}
 	want := trace(gfx.BackendNull, 3)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

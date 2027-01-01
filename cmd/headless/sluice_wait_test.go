@@ -15,17 +15,17 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 )
 
 // Keep the real sluice request pending while inspecting the door sign.
 func TestGoldenSluiceWait(t *testing.T) {
-	if !slices.Contains(goldenBackends(), gfx.BackendVulkan) {
+	if !slices.Contains(goldenBackends(t), gfx.BackendVulkan) {
 		t.Skip("enable GOD3_GOLDEN_BACKENDS=vulkan")
 	}
 	check := func(err error) {

@@ -10,10 +10,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/cmd/internal/roomgi"
 )
 
@@ -21,7 +21,7 @@ import (
 // A background change alone cannot pass: compare a crop inside the floor.
 func TestGoldenEntrySky(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendSoftware && backend != gfx.BackendVulkan {
 			continue
 		}

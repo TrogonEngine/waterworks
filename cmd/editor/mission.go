@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/trogonengine/agents/proposal"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/agents/proposal"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 )
 
 func (l *playtestLab) logEvent(text string) {

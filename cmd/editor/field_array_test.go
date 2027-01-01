@@ -8,11 +8,11 @@ import (
 	"testing"
 	"uuid"
 
-	loader "github.com/trogonengine/assets"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/core/contracts/world/worldtest"
+	loader "github.com/trogonengine/trogon/assets"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/core/contracts/world/worldtest"
 )
 
 type arrayPlugin struct{ core.BasePlugin }

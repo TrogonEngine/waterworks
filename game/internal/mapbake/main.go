@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/trogonengine/assets/bake"
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/assets/bake"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/waterworks/game/mapart"
 	"github.com/trogonengine/waterworks/game/rooms"
 	"github.com/trogonengine/waterworks/game/session"

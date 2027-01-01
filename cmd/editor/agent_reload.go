@@ -12,10 +12,10 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/editor/browser"
-	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/editor/browser"
+	"github.com/trogonengine/trogon/editor/document"
 )
 
 // reloadScene implements [agentapi.Config.ReloadScene]: it refuses while the

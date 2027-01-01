@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
 )
 
 // Remappable actions, in the order the Controls screens list them. The

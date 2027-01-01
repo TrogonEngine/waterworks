@@ -12,13 +12,13 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/ui"
-	editorui "github.com/trogonengine/editor/ui"
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	editorui "github.com/trogonengine/trogon/editor/ui"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 )
 
@@ -120,7 +120,7 @@ func checkTextHUD(t *testing.T, name string, img *image.NRGBA, hud *image.RGBA, 
 func TestGoldenTextHUD(t *testing.T) {
 	skipUnderRace(t)
 	en, pt := textHUD(t, "en"), textHUD(t, "pt-BR")
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			app := core.NewApp(headless.DevicePlugin(headless.Options{Backend: backend}))
 			if err := app.Start(); err != nil {

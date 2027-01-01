@@ -10,11 +10,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/trogonengine/assets/bake"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/assets"
-	a "github.com/trogonengine/core/contracts/audio"
-	audio "github.com/trogonengine/mixer"
+	"github.com/trogonengine/trogon/assets/bake"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	a "github.com/trogonengine/trogon/core/contracts/audio"
+	audio "github.com/trogonengine/trogon/mixer"
 )
 
 // Preview an owner-supplied track without creating .meta files, scanning

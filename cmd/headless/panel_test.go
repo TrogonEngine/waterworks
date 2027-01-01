@@ -7,10 +7,10 @@ import (
 	"image"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 )
 
@@ -19,7 +19,7 @@ import (
 // shrink must neither filter the scene nor expose its allocation bucket.
 func TestGoldenViewportPanel(t *testing.T) {
 	skipUnderRace(t)
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			check := func(err error) {
 				t.Helper()

@@ -5,7 +5,7 @@ package main
 import (
 	"uuid"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 )
 
 // prefabRoot answers agentapi.Config.PrefabRoot for the editor's worlds:

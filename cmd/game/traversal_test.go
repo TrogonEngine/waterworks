@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	a "github.com/trogonengine/core/contracts/audio"
-	audio "github.com/trogonengine/mixer"
+	"github.com/trogonengine/trogon/core"
+	a "github.com/trogonengine/trogon/core/contracts/audio"
+	audio "github.com/trogonengine/trogon/mixer"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

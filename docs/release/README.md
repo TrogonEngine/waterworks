@@ -2,7 +2,7 @@
 
 For each release, work down the list on the commit to be tagged. Write the date, the commit and the machine beside each line. **Nobody has signed a release yet.**
 
-Until the Windows and macOS work resumes, releases are labelled *Linux only*.
+Tags publish Linux and Windows files. Windows builds have run under Wine only, so label them *experimental* until someone plays to the credits on a Windows machine. There are no macOS files.
 
 ## Automatic
 

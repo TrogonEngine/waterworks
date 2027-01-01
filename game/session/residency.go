@@ -7,8 +7,8 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/world"
 )
 
 // Only absent rooms have entries. Published slices are immutable so an

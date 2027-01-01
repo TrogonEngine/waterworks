@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/editor/browser"
-	"github.com/trogonengine/editor/material"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/editor/browser"
+	"github.com/trogonengine/trogon/editor/material"
 )
 
 type sphereRequest struct {

@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	webaudio "github.com/trogonengine/audio"
-	"github.com/trogonengine/core/contracts/audio"
+	"github.com/trogonengine/trogon/core/contracts/audio"
 )
 
 func playbackDevice() audio.Device { return &webDevice{} }

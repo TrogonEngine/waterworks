@@ -83,6 +83,18 @@ go run -tags dev ./cmd/game -screens cmd/game/screens
 
 `uiscreen edit` of the UI module opens any of them in a visual editor.
 
+### Change the code while you play
+
+`uiscreen run` of the UI module builds the game again when its code, a shader or a text is saved, also in an engine module of your `go.work`:
+
+```sh
+GOFLAGS=-tags=dev go run github.com/trogonengine/ui/cmd/uiscreen run ./cmd/game -screens cmd/game/screens
+```
+
+The new game goes on at the place and in the menu where the old one is, after about three seconds. It replays what you did with the new rules, so after a change of them you can stand somewhere else. If the code does not build, or the new game ends before it shows, the old one goes on. It uses your own saved game, as each run does.
+
+On Wayland the desktop gives the keyboard to each new window. Put `env -u WAYLAND_DISPLAY` before the command to keep it in your editor.
+
 ## Run an editor extension
 
 Press **Ctrl+Shift+P** and type the command name. Studio lists commands registered by plugins under **Extensions**. They run on the active room and its current selection. Stop Play before running a command. If the command fails, read the status line for the reason.
@@ -107,7 +119,7 @@ An editor built with `-tags agentapi` lets an MCP client edit the open scene whi
 go run -tags agentapi ./cmd/editor -agent-socket /tmp/agent.sock -token-file tokens.json
 ```
 
-Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "…", "scopes": ["read", "capture", "edit:game/rooms/waterworks.scene"]}]}`, the last scope naming the open scene. Point the client at [`mcp-bridge`](https://github.com/TrogonEngine/agents/tree/main/cmd/mcp-bridge) with the same socket and token file.
+Keep `tokens.json` at mode 0600: `{"tokens": [{"agent_id": "claude", "token": "…", "scopes": ["read", "capture", "edit:game/rooms/waterworks.scene"]}]}`, the last scope naming the open scene. Point the client at [`mcp-bridge`](https://github.com/TrogonEngine/trogon/tree/main/agents/cmd/mcp-bridge) with the same socket and token file.
 
 What the agent selects gets a halo with its name, and a change glows for a moment. While it works the viewport's border lights up, a bar says what it last did, and the agent trace lists each change. **Pause** on the bar holds every agent in the scene until you press **Resume**. The agent also sees what you selected, so you can say "make this bigger". Moves, turns and resizes are saved with the scene. Ctrl+Z takes back only your own edits; ask the agent to undo its own.
 
@@ -151,6 +163,16 @@ Keep the file names intact so the desktop can match the game window to its launc
 
 The game logs to `waterworks.log` and leaves a folder in `crashes` for each crash. `waterworks -print-paths` shows where. A crash folder hides your home path and user name, and the game sends it nowhere.
 
+### Release for Linux and Windows
+
+Push a tag such as `v0.2.0` to publish Linux and Windows archives and installers on its GitHub release. To build the same files locally, commit your changes and run this from the repository, with the SDK checkout beside it.
+
+```sh
+python3 -B ../trogon/packaging/game.py build . ../waterworks-dist
+```
+
+The [release guide](https://github.com/TrogonEngine/trogon/blob/main/packaging/README.md) covers the settings in `release.json`.
+
 ## Run the browser demo
 
 `CGO_ENABLED=0 go run ./cmd/web` builds rooms 1 to 3 and serves them at http://127.0.0.1:8080/. Open that address in a browser with WebGPU. Saves stay in the browser.
@@ -168,6 +190,14 @@ CGO_ENABLED=0 go run ./cmd/playtest -scenario slice
 bash examples/pumps/demo.sh
 bash tools/check.sh -short
 ```
+
+CI has no graphics card and draws one test picture only. Before a merge, compare the pictures on a card:
+
+```sh
+GOD3_TEST_SOFTWARE=0 GOD3_GOLDEN_BACKENDS=vulkan GOD3_GOLDEN_REQUIRE=1 go test -count=1 ./cmd/headless
+```
+
+`GOD3_TEST_SOFTWARE=0` leaves out the software renderer, which takes minutes. Without it, the tests draw in software too.
 
 - [Replay scenarios](../cmd/playtest) or [test step heights](../cmd/traversal) from the command line.
 - [Replay a blocked fuse drop](placement-replay.md) from a single seed.

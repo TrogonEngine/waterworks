@@ -12,13 +12,13 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/trogonengine/text/fonts"
+	"github.com/trogonengine/trogon/text/fonts"
 )
 
 // Inspect the bytes the game links, even when the engine comes from the
 // module cache. Its fonts/OFL.txt carries the copyright notices.
 func TestAssetInventory(t *testing.T) {
-	const prefix = "github.com/trogonengine/text/fonts/"
+	const prefix = "github.com/trogonengine/trogon/text/fonts/"
 	err := checkInventory(os.DirFS("assets"), map[string][]byte{
 		prefix + "Inter-Regular.ttf":      fonts.InterRegular,
 		prefix + "Inter-Bold.ttf":         fonts.InterBold,

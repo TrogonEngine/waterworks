@@ -7,8 +7,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/navigation"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	"github.com/trogonengine/trogon/navigation"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 

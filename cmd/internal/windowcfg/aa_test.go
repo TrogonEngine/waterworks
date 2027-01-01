@@ -5,7 +5,7 @@ import (
 	"io"
 	"testing"
 
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/render"
 )
 
 func TestAntiAliasing(t *testing.T) {

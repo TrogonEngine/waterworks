@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/waterworks/cmd/internal/gamepad"
 	desktop "github.com/trogonengine/waterworks/cmd/internal/session"
 )

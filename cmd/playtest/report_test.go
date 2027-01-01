@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	runner "github.com/trogonengine/playtest"
+	runner "github.com/trogonengine/trogon/playtest"
 )
 
 // lab is the slice route edited to leave the fuse behind (LAB-02). Its
@@ -136,7 +136,7 @@ func TestBundleReplaysInSecondCheckout(t *testing.T) {
 			t.Fatalf("input %s at %q", in.Name, in.Path)
 		}
 	}
-	if level != 1 || sources < 8 || b.Build.Modules["github.com/trogonengine/core"] == "" || len(b.Build.Modules) == 0 {
+	if level != 1 || sources < 8 || b.Build.Modules["github.com/trogonengine/trogon"] == "" {
 		t.Fatalf("level %d, sources %d, modules %v", level, sources, b.Build.Modules)
 	}
 	for path, version := range b.Build.Modules {

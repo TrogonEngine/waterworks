@@ -3,9 +3,9 @@ package ui_test
 import (
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/editor/ui/null"
-	"github.com/trogonengine/text"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/editor/ui/null"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"

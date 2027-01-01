@@ -1,11 +1,11 @@
 package roomview
 
 import (
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	particles "github.com/trogonengine/effects"
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/render/scenerender"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	particles "github.com/trogonengine/trogon/effects"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/render/scenerender"
 	"github.com/trogonengine/waterworks/game/session"
 )
 

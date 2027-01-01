@@ -17,20 +17,20 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/trogonengine/assets"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/perf"
-	"github.com/trogonengine/core/script"
-	worldplugin "github.com/trogonengine/core/world"
-	diag "github.com/trogonengine/diagnostics"
-	audio "github.com/trogonengine/mixer"
-	"github.com/trogonengine/render"
-	"github.com/trogonengine/render/scenerender"
-	"github.com/trogonengine/render/wgpu"
-	"github.com/trogonengine/render/window"
-	"github.com/trogonengine/text"
 	"github.com/trogonengine/trogon"
+	"github.com/trogonengine/trogon/assets"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/perf"
+	"github.com/trogonengine/trogon/core/script"
+	worldplugin "github.com/trogonengine/trogon/core/world"
+	diag "github.com/trogonengine/trogon/diagnostics"
+	audio "github.com/trogonengine/trogon/mixer"
+	"github.com/trogonengine/trogon/render"
+	"github.com/trogonengine/trogon/render/scenerender"
+	"github.com/trogonengine/trogon/render/wgpu"
+	"github.com/trogonengine/trogon/render/window"
+	"github.com/trogonengine/trogon/text"
 	"github.com/trogonengine/waterworks/assets/loc"
 	"github.com/trogonengine/waterworks/cmd/internal/buildinfo"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
@@ -94,7 +94,7 @@ func runClient(ctx context.Context, args []string, observe func(*client)) (err e
 		return json.NewEncoder(os.Stdout).Encode(writtenPaths(paths))
 	}
 	// One running copy per user, so saves never interleave (§15.19).
-	lock, err := lockInstance(paths.Lock)
+	lock, err := dev.takeLock(paths.Lock)
 	if err != nil {
 		return err
 	}

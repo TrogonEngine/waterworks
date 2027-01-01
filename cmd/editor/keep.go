@@ -6,7 +6,7 @@ import (
 	"slices"
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/world"
+	"github.com/trogonengine/trogon/core/contracts/world"
 )
 
 func (e *editor) selectPlay(id uuid.UUID, add bool) {

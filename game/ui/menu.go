@@ -3,8 +3,8 @@
 package ui
 
 import (
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 	"github.com/trogonengine/waterworks/game/input"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -132,6 +132,25 @@ func (m *Menu) ShowMain() {
 
 // ShowPlay enters the game, after the host has loaded a save.
 func (m *Menu) ShowPlay() { m.open(Play) }
+
+// Return opens a screen that another program of the game was at, after the
+// host has loaded its state. One that belongs to more than that, such as a
+// question, becomes the pause or the main menu.
+func (m *Menu) Return(screen Screen, playing bool) {
+	m.back, m.from = Main, Main
+	if playing {
+		m.back, m.from = Paused, Paused
+	}
+	switch screen {
+	case Main, Paused, Audio, Settings, Video, Display, Controls, Keys, Pads, Language, Access, Credits:
+		m.open(screen)
+	default:
+		m.open(m.back)
+	}
+}
+
+// DropNotices forgets the notices that are not open yet.
+func (m *Menu) DropNotices() { m.notices = nil }
 
 // Warn queues a one-button notice. It opens over the main menu or over
 // play, which it pauses.

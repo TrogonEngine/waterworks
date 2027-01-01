@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/trogonengine/core"
+	"github.com/trogonengine/trogon/core"
 	"github.com/trogonengine/waterworks/game/save"
 	"github.com/trogonengine/waterworks/game/session"
 )

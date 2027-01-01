@@ -17,10 +17,10 @@ import (
 	"testing"
 	"time"
 
-	loader "github.com/trogonengine/assets"
-	"github.com/trogonengine/core/contracts/agent"
-	"github.com/trogonengine/core/contracts/assets"
-	"github.com/trogonengine/editor/checkout"
+	loader "github.com/trogonengine/trogon/assets"
+	"github.com/trogonengine/trogon/core/contracts/agent"
+	"github.com/trogonengine/trogon/core/contracts/assets"
+	"github.com/trogonengine/trogon/editor/checkout"
 	"github.com/trogonengine/waterworks/cmd/internal/agenthost"
 )
 

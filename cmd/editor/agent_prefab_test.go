@@ -6,7 +6,7 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/editor/document"
+	"github.com/trogonengine/trogon/editor/document"
 )
 
 // TestEditorPrefabRoot: the host hook asks the document that owns the

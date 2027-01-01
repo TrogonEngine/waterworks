@@ -11,9 +11,9 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 )
 
 // TestGoldenShadowsMovingCamera is the moving-camera shadow gate (§6
@@ -53,7 +53,7 @@ import (
 // a failure.
 func TestGoldenShadowsMovingCamera(t *testing.T) {
 	skipUnderRace(t)
-	for _, b := range goldenBackends() {
+	for _, b := range goldenBackends(t) {
 		t.Run(string(b), func(t *testing.T) { testShadowsMovingCamera(t, b) })
 	}
 }

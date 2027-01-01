@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	audio "github.com/trogonengine/mixer"
+	audio "github.com/trogonengine/trogon/mixer"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"

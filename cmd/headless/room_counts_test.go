@@ -8,13 +8,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/perf"
-	"github.com/trogonengine/core/contracts/world"
-	diag "github.com/trogonengine/diagnostics"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/perf"
+	"github.com/trogonengine/trogon/core/contracts/world"
+	diag "github.com/trogonengine/trogon/diagnostics"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/game/session"
 )
 
@@ -93,7 +93,7 @@ func (c roomDraws) check(room, limit int) error {
 
 func TestRoomDrawCounts(t *testing.T) {
 	t.Run("null", func(t *testing.T) { measureRoomDraws(t, gfx.BackendNull) })
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend == gfx.BackendSoftware {
 			t.Run(string(backend), func(t *testing.T) {
 				skipUnderRace(t)

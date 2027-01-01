@@ -3,7 +3,7 @@ package main
 import (
 	"log/slog"
 
-	audio "github.com/trogonengine/mixer"
+	audio "github.com/trogonengine/trogon/mixer"
 )
 
 // Call after the device has closed so final callbacks are included.

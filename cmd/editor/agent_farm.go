@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/trogonengine/agents/agentapi"
+	"github.com/trogonengine/trogon/agents/agentapi"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/game/rooms"
 )

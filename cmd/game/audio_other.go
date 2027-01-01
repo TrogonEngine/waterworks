@@ -2,6 +2,6 @@
 
 package main
 
-import "github.com/trogonengine/core/contracts/audio"
+import "github.com/trogonengine/trogon/core/contracts/audio"
 
 func playbackDevice() audio.Device { return nil }

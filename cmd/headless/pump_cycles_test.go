@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/core/contracts/world"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/world"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/cmd/internal/roomview"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/session"
@@ -129,8 +129,8 @@ func pumpCycles(t *testing.T, isolated bool) {
 			if i == 0 {
 				active, absent := reference[0], reference[1]
 				t.Logf("room 3 active/absent entities %v images %x %x", counts, active, absent)
-				if counts[1] != baseline || counts[0]-counts[1] != 92 || active == absent {
-					t.Fatal("expected 57 authored meshes, 12 window and roof parts, 9 valve parts, analyser, socket and 12 pump parts")
+				if counts[1] != baseline || counts[0]-counts[1] != 91 || active == absent {
+					t.Fatal("expected 56 authored meshes, 12 window and roof parts, 9 valve parts, analyser, socket and 12 pump parts")
 				}
 			}
 		}

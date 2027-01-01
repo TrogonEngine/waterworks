@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/trogonengine/core/contracts/gfx"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 )
 
 // firstPreset picks the video preset of a first launch. A software

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing/fstest"
 
-	runner "github.com/trogonengine/playtest"
+	runner "github.com/trogonengine/trogon/playtest"
 	"github.com/trogonengine/waterworks/cmd/internal/playtest"
 	"github.com/trogonengine/waterworks/game/autopilot"
 	"github.com/trogonengine/waterworks/game/rooms"

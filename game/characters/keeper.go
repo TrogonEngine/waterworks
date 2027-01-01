@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/trogonengine/animation"
-	"github.com/trogonengine/core/contracts/assets"
+	"github.com/trogonengine/trogon/animation"
+	"github.com/trogonengine/trogon/core/contracts/assets"
 )
 
 // Keeper is the Keeper's hierarchy and clips, with the joints that the

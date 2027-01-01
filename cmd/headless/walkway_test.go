@@ -12,15 +12,15 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 )
 
 // Keep simulation and exposure fixed. Advance one 60 Hz step at 1.2 m/s
 // along the pump walkway, looking past the central gauge.
 func TestGoldenWalkwayShimmer(t *testing.T) {
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		if backend != gfx.BackendVulkan {
 			continue
 		}

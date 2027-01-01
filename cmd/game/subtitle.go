@@ -11,9 +11,9 @@ import (
 	"github.com/trogonengine/ui/primitives"
 	"github.com/trogonengine/ui/widget"
 
-	"github.com/trogonengine/core/contracts/ui"
-	toolkit "github.com/trogonengine/editor/ui"
-	"github.com/trogonengine/text/shape"
+	"github.com/trogonengine/trogon/core/contracts/ui"
+	toolkit "github.com/trogonengine/trogon/editor/ui"
+	"github.com/trogonengine/trogon/text/shape"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 

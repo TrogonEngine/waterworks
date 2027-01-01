@@ -9,9 +9,9 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 )
 
 // The original 64-actor grid is a visual regression scene. The budget is
@@ -114,7 +114,7 @@ func TestSkinningLimit(t *testing.T) {
 	}
 	const tile = 48
 	references := map[string]*image.NRGBA{}
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			capture := func(label string, img *image.NRGBA) {
 				if dir := os.Getenv("GOD3_GOLDEN_OUT"); dir != "" {

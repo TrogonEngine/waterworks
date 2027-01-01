@@ -3,10 +3,10 @@ package main
 import (
 	"testing"
 
-	"github.com/trogonengine/agents/proposal"
-	"github.com/trogonengine/core"
-	"github.com/trogonengine/core/contracts/platform"
-	"github.com/trogonengine/core/contracts/ui"
+	"github.com/trogonengine/trogon/agents/proposal"
+	"github.com/trogonengine/trogon/core"
+	"github.com/trogonengine/trogon/core/contracts/platform"
+	"github.com/trogonengine/trogon/core/contracts/ui"
 )
 
 func TestMissionManualTools(t *testing.T) {

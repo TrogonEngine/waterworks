@@ -9,9 +9,9 @@ import (
 	"uuid"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/trogonengine/core/contracts/gfx"
-	"github.com/trogonengine/render"
+	"github.com/trogonengine/trogon/core/contracts/gfx"
 	"github.com/trogonengine/trogon/headless"
+	"github.com/trogonengine/trogon/render"
 	"github.com/trogonengine/waterworks/cmd/internal/testscene"
 	"github.com/trogonengine/waterworks/game/session"
 	"github.com/trogonengine/waterworks/game/settings"
@@ -25,7 +25,7 @@ func TestPickUnderCursor(t *testing.T) {
 	defer sim.Close()
 	stock := sim.Inventory()
 	const w, h = 97, 61
-	for _, backend := range goldenBackends() {
+	for _, backend := range goldenBackends(t) {
 		t.Run(string(backend), func(t *testing.T) {
 			res, err := headless.RenderScene(headless.Options{Backend: backend, Width: w, Height: h, ShadowSize: 64, Render: func(r *render.Renderer, p *gfx.FramePacket, img *image.NRGBA) error {
 				bottle, err := r.CreateMesh(testscene.BottleMesh())

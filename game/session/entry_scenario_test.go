@@ -5,7 +5,7 @@ import (
 	"testing"
 	"uuid"
 
-	"github.com/trogonengine/core/contracts/physics"
+	"github.com/trogonengine/trogon/core/contracts/physics"
 	"github.com/trogonengine/waterworks/game/settings"
 )
 
